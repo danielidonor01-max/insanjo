@@ -245,6 +245,17 @@ export async function fetchCurrentUser() {
   };
 }
 
+
+/**
+ * Request a password reset link.
+ */
+export async function requestPasswordReset(email) {
+  return post("/pages/request-reset-link", {
+    email: email.trim().toLowerCase(),
+  });
+}
+
+
 /**
  * Referral endpoint has not yet been confirmed.
  */

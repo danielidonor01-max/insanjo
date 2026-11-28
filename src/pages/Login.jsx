@@ -245,6 +245,8 @@ export default function Login() {
                     )}
                   </button>
                 </div>
+               
+               <p> Forgot Password? <Link to={"/vendors/forgot-password"} className="font-medium text-accent hover:underline">Reset it here</Link></p>
               </div>
 
               {notice && (

@@ -5,6 +5,7 @@ import { Routes, Route } from "react-router-dom";
 import Home from "./pages/Home";
 import CustomerResetPassword from "./pages/CustomerResetPassword";
 import VendorResetPassword from "./pages/VendorResetPassword";
+import VendorForgotpassword from "./pages/vendor/Forgotpassword";
 import AccountDeletion from "./pages/AccountDeletion";
 import TermsAndPrivacy from "./pages/TermsAndPrivacy";
 import PublicStore from "./pages/PublicStore";
@@ -56,6 +57,11 @@ const App = () => {
         <Route
           path="/vendors/reset-password"
           element={<VendorResetPassword />}
+        />
+
+        <Route
+          path="/vendors/forgot-password"
+          element={<VendorForgotpassword />}
         />
 
         <Route
