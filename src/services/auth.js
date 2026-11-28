@@ -1,207 +1,255 @@
-import webApi from './webApi';
-import { ENV } from '../config/env';
 
-/**
- * Vendor auth for the website. Every function resolves to plain data and
- * rejects with an Error carrying `userMessage`, whichever backend is used.
- *
- * Expected API contract (TODO: confirm all routes + shapes with backend):
- *   POST /vendors/register  { businessName, fullName, email, phone, password, referralCode? }
- *                           -> { token, user }
- *   POST /vendors/login     { identifier, password } -> { token, user }
- *   GET  /vendors/me        -> { user }
- *   GET  /vendors/referrals -> { referrals: [{ businessName, fullName, joinedAt }] }
- * where user = { id, businessName, fullName, email, phone, referralCode }.
- */
+import webApi from "./webApi";
 
-const TOKEN_KEY = 'authToken'; // also read by the webApi request interceptor
+const TOKEN_KEY = "authToken";
+const DEVICE_ID_KEY = "insanjoBrowserDeviceId";
 
 export function getToken() {
   try {
-    return localStorage.getItem(TOKEN_KEY) || '';
+    return localStorage.getItem(TOKEN_KEY) || "";
   } catch {
-    return '';
+    return "";
   }
 }
 
 function setToken(token) {
   try {
-    if (token) localStorage.setItem(TOKEN_KEY, token);
-    else localStorage.removeItem(TOKEN_KEY);
+    if (token) {
+      localStorage.setItem(TOKEN_KEY, token);
+    } else {
+      localStorage.removeItem(TOKEN_KEY);
+    }
   } catch {
-    // Storage unavailable — the session just won't survive a reload.
+    // storage may be unavailable
   }
-}
-
-// ── Real API ─────────────────────────────────────────────
-
-const unwrap = (res) => res.data?.data ?? res.data;
-
-function toUserError(err, fallback) {
-  const error = new Error(err.response?.data?.message || err.userMessage || fallback);
-  error.userMessage = error.message;
-  return error;
-}
-
-const apiBackend = {
-  async signup(payload) {
-    try {
-      return unwrap(await webApi.post('/vendors/register', payload));
-    } catch (err) {
-      throw toUserError(err, 'Sign up failed. Please try again.');
-    }
-  },
-  async login(identifier, password) {
-    try {
-      return unwrap(await webApi.post('/vendors/login', { identifier, password }));
-    } catch (err) {
-      throw toUserError(err, 'Login failed. Please try again.');
-    }
-  },
-  async me() {
-    try {
-      return unwrap(await webApi.get('/vendors/me'));
-    } catch (err) {
-      throw toUserError(err, 'Could not load your account.');
-    }
-  },
-  async referrals() {
-    try {
-      return unwrap(await webApi.get('/vendors/referrals'));
-    } catch (err) {
-      throw toUserError(err, 'Could not load your invites.');
-    }
-  },
-};
-
-// ── Demo backend (this browser only) ─────────────────────
-// Stands in for the API so the signup → login → invite flow can be tried end
-// to end. Not secure: everything, passwords included, lives in localStorage.
-
-const MOCK_DB_KEY = 'insanjo:mock:vendors';
-const MOCK_TOKEN_PREFIX = 'mock.';
-
-const delay = (ms = 400) => new Promise((r) => setTimeout(r, ms));
-
-function mockError(message) {
-  const error = new Error(message);
-  error.userMessage = message;
-  return error;
-}
-
-function readDb() {
-  try {
-    return JSON.parse(localStorage.getItem(MOCK_DB_KEY)) || [];
-  } catch {
-    return [];
-  }
-}
-
-function writeDb(vendors) {
-  localStorage.setItem(MOCK_DB_KEY, JSON.stringify(vendors));
-}
-
-function randomHex(length) {
-  const bytes = crypto.getRandomValues(new Uint8Array(length / 2));
-  return [...bytes].map((b) => b.toString(16).padStart(2, '0')).join('').toUpperCase();
-}
-
-function generateReferralCode(vendors) {
-  let code;
-  do {
-    code = `INS${randomHex(8)}`;
-  } while (vendors.some((v) => v.referralCode === code));
-  return code;
-}
-
-const publicUser = ({ password, ...user }) => user;
-
-function vendorFromToken(vendors) {
-  const token = getToken();
-  if (!token.startsWith(MOCK_TOKEN_PREFIX)) return null;
-  const id = token.slice(MOCK_TOKEN_PREFIX.length);
-  return vendors.find((v) => v.id === id) || null;
-}
-
-const mockBackend = {
-  async signup({ businessName, fullName, email, phone, password, referralCode }) {
-    await delay();
-    const vendors = readDb();
-    if (vendors.some((v) => v.email.toLowerCase() === email.toLowerCase())) {
-      throw mockError('An account with this email already exists. Try logging in.');
-    }
-    if (vendors.some((v) => v.phone === phone)) {
-      throw mockError('An account with this phone number already exists. Try logging in.');
-    }
-    const vendor = {
-      id: randomHex(16),
-      businessName,
-      fullName,
-      email,
-      phone,
-      password,
-      referralCode: generateReferralCode(vendors),
-      referredBy: referralCode || null,
-      joinedAt: new Date().toISOString(),
-    };
-    writeDb([...vendors, vendor]);
-    return { token: MOCK_TOKEN_PREFIX + vendor.id, user: publicUser(vendor) };
-  },
-  async login(identifier, password) {
-    await delay();
-    const id = identifier.trim().toLowerCase();
-    const vendor = readDb().find((v) => v.email.toLowerCase() === id || v.phone === id);
-    if (!vendor || vendor.password !== password) {
-      throw mockError('Incorrect email/phone or password.');
-    }
-    return { token: MOCK_TOKEN_PREFIX + vendor.id, user: publicUser(vendor) };
-  },
-  async me() {
-    await delay(150);
-    const vendor = vendorFromToken(readDb());
-    if (!vendor) throw mockError('Session expired. Please log in again.');
-    return { user: publicUser(vendor) };
-  },
-  async referrals() {
-    await delay(150);
-    const vendors = readDb();
-    const me = vendorFromToken(vendors);
-    if (!me) throw mockError('Session expired. Please log in again.');
-    return {
-      referrals: vendors
-        .filter((v) => v.referredBy === me.referralCode)
-        .map(({ businessName, fullName, joinedAt }) => ({ businessName, fullName, joinedAt })),
-    };
-  },
-};
-
-const backend = ENV.useMockAuth ? mockBackend : apiBackend;
-export const isDemoAuth = ENV.useMockAuth;
-
-// ── Public API ───────────────────────────────────────────
-
-export async function signup(payload) {
-  const { token, user } = await backend.signup(payload);
-  setToken(token);
-  return user;
-}
-
-export async function login(identifier, password) {
-  const { token, user } = await backend.login(identifier, password);
-  setToken(token);
-  return user;
-}
-
-export async function fetchCurrentUser() {
-  const { user } = await backend.me();
-  return user;
-}
-
-export async function fetchReferrals() {
-  const { referrals } = await backend.referrals();
-  return referrals || [];
 }
 
 export function logout() {
-  setToken('');
+  setToken("");
 }
+
+function unwrap(response) {
+  return response?.data?.data ?? response?.data ?? {};
+}
+
+function createUserError(error, fallback) {
+  const message =
+    error?.response?.data?.message ||
+    error?.response?.data?.error ||
+    error?.userMessage ||
+    error?.message ||
+    fallback;
+
+  const result = new Error(message);
+  result.userMessage = message;
+  result.status = error?.response?.status;
+  result.data = error?.response?.data;
+
+  return result;
+}
+
+async function post(url, payload) {
+  try {
+    const response = await webApi.post(url, payload);
+    return unwrap(response);
+  } catch (error) {
+    throw createUserError(error, "Something went wrong. Please try again.");
+  }
+}
+
+async function get(url, config) {
+  try {
+    const response = await webApi.get(url, config);
+    return unwrap(response);
+  } catch (error) {
+    throw createUserError(error, "Something went wrong. Please try again.");
+  }
+}
+
+/**
+ * Generate and persist a stable browser device ID.
+ */
+export function getBrowserDeviceId() {
+  try {
+    let deviceId = localStorage.getItem(DEVICE_ID_KEY);
+
+    if (!deviceId) {
+      deviceId =
+        globalThis.crypto?.randomUUID?.() ||
+        `web-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+
+      localStorage.setItem(DEVICE_ID_KEY, deviceId);
+    }
+
+    return deviceId;
+  } catch {
+    return `web-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+  }
+}
+
+/**
+ * Check whether an email is already registered.
+ */
+export async function checkEmail(email) {
+  return post("/pages/check-email", {
+    email: email.trim().toLowerCase(),
+  });
+}
+
+/**
+ * Validate a referral code.
+ */
+export async function checkReferralCode(code, email) {
+  const response = await get("/pages/check-referral-code", {
+    params: {
+      code: code.trim().toUpperCase(),
+      email: email.trim().toLowerCase(),
+    },
+  });
+
+  return typeof response.valid === "boolean"
+    ? response.valid
+    : Boolean(response.data?.valid ?? response.valid);
+}
+
+/**
+ * Request an OTP for a new vendor account.
+ */
+export async function requestOtp({
+  firstName,
+  lastName,
+  email,
+  password,
+  referredBy = null,
+}) {
+  return post("/pages/request-otp", {
+    firstName: firstName.trim(),
+    lastName: lastName.trim(),
+    email: email.trim().toLowerCase(),
+    password,
+    referredBy: referredBy || null,
+    policyAccepted: true,
+  });
+}
+
+/**
+ * Verify registration OTP.
+ */
+export async function verifyOtp({ email, otp }) {
+  return post("/pages/verify-otp", {
+    email: email.trim().toLowerCase(),
+    otp: String(otp).trim(),
+  });
+}
+
+/**
+ * Resend registration OTP.
+ */
+export async function resendOtp(email) {
+  return post("/pages/resend-otp", {
+    email: email.trim().toLowerCase(),
+  });
+}
+
+/**
+ * Browser login.
+ *
+ * Device approval responses are returned without saving a token.
+ * The token is saved only after normal login or approval.
+ */
+export async function login(identifier, password) {
+  const value = identifier.trim();
+  const isEmail = value.includes("@");
+
+  const response = await post("/pages/login", {
+    [isEmail ? "email" : "username"]: isEmail
+      ? value.toLowerCase()
+      : value,
+    password,
+    deviceId: getBrowserDeviceId(),
+    deviceInfo: {
+      deviceType: "DESKTOP",
+      platform: "web",
+      browser: navigator.userAgent,
+      deviceName: navigator.platform || "Web Browser",
+    },
+  });
+
+  if (
+    response.requiresDeviceApproval ||
+    response.requiresReactivation
+  ) {
+    return {
+      ...response,
+      token: null,
+      user: null,
+    };
+  }
+
+  if (response.token) {
+    setToken(response.token);
+  }
+
+  return {
+    ...response,
+    user: response.user ?? null,
+  };
+}
+
+/**
+ * Check the status of a pending device approval.
+ */
+export async function getDeviceApprovalStatus(approvalId) {
+  if (!approvalId) {
+    throw new Error("Missing device approval ID.");
+  }
+
+  return get(
+    `/device-approvals/${encodeURIComponent(approvalId)}/status`
+  );
+}
+
+/**
+ * Save the session after the new device has been approved.
+ */
+export function completeDeviceApproval({ token, deviceId, user }) {
+  if (!token) {
+    throw new Error("The approval response did not contain an authentication token.");
+  }
+
+  setToken(token);
+
+  if (deviceId) {
+    try {
+      localStorage.setItem(DEVICE_ID_KEY, deviceId);
+    } catch {
+      // storage may be unavailable
+    }
+  }
+
+  return user ?? null;
+}
+
+/**
+ * Get the currently authenticated user's profile.
+ */
+export async function fetchCurrentUser() {
+  const response = await get("/pages/profile");
+
+  return {
+    user:
+      response.user ??
+      response.data?.user ??
+      response.data ??
+      response,
+  };
+}
+
+/**
+ * Referral endpoint has not yet been confirmed.
+ */
+export async function fetchReferrals() {
+  return [];
+}
+
+export const isDemoAuth = false;

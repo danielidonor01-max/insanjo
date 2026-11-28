@@ -1,27 +1,50 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
+
 import * as auth from "../services/auth";
 
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
-  // "loading" until a stored token has been checked against the backend.
-  const [status, setStatus] = useState(() => (auth.getToken() ? "loading" : "anonymous"));
+
+  const [status, setStatus] = useState(() =>
+    auth.getToken() ? "loading" : "anonymous"
+  );
 
   useEffect(() => {
     if (status !== "loading") return;
 
     let cancelled = false;
+
     auth
       .fetchCurrentUser()
-      .then((me) => {
+      .then((result) => {
         if (cancelled) return;
-        setUser(me);
-        setStatus("authenticated");
+
+        const currentUser = result?.user ?? null;
+
+        if (currentUser) {
+          setUser(currentUser);
+          setStatus("authenticated");
+        } else {
+          auth.logout();
+          setUser(null);
+          setStatus("anonymous");
+        }
       })
       .catch(() => {
         if (cancelled) return;
+
         auth.logout();
+        setUser(null);
         setStatus("anonymous");
       });
 
@@ -31,29 +54,88 @@ export function AuthProvider({ children }) {
   }, [status]);
 
   const signIn = useCallback((nextUser) => {
-    if (nextUser) {
-      setUser(nextUser);
-      setStatus("authenticated");
-    }
+    if (!nextUser) return;
+
+    setUser(nextUser);
+    setStatus("authenticated");
   }, []);
 
   const login = useCallback(
     async (identifier, password) => {
-      const me = await auth.login(identifier, password);
-      signIn(me);
-      return me;
+      const result = await auth.login(identifier, password);
+
+      if (result?.requiresReactivation) {
+        auth.logout();
+        setUser(null);
+        setStatus("anonymous");
+        return result;
+      }
+
+      if (result?.requiresDeviceApproval) {
+        auth.logout();
+        setUser(null);
+        setStatus("anonymous");
+
+        return {
+          ...result,
+          approvalId:
+            result.approvalId ??
+            result.approval?.id ??
+            null,
+        };
+      }
+
+      if (!result?.user || !result?.token) {
+        auth.logout();
+        setUser(null);
+        setStatus("anonymous");
+        return result;
+      }
+
+      signIn(result.user);
+
+      return result;
     },
     [signIn]
   );
 
-  const signup = useCallback(
-    async (payload) => {
-      const me = await auth.signup(payload);
-      signIn(me);
-      return me;
+  const completeDeviceApproval = useCallback(
+    async ({ token, deviceId, user: approvedUser }) => {
+      auth.completeDeviceApproval({
+        token,
+        deviceId,
+        user: approvedUser,
+      });
+
+      let nextUser = approvedUser ?? null;
+
+      if (!nextUser) {
+        try {
+          const profile = await auth.fetchCurrentUser();
+          nextUser = profile?.user ?? null;
+        } catch (error) {
+          auth.logout();
+          throw error;
+        }
+      }
+
+      if (!nextUser) {
+        auth.logout();
+        throw new Error(
+          "Your device was approved, but we couldn't retrieve your account."
+        );
+      }
+
+      signIn(nextUser);
+
+      return nextUser;
     },
     [signIn]
   );
+
+  const signup = useCallback(async (payload) => {
+    return auth.requestOtp(payload);
+  }, []);
 
   const logout = useCallback(() => {
     auth.logout();
@@ -70,18 +152,31 @@ export function AuthProvider({ children }) {
       login,
       signup,
       logout,
+      completeDeviceApproval,
+      getDeviceApprovalStatus: auth.getDeviceApprovalStatus,
     }),
-    [user, status, login, signup, logout]
+    [
+      user,
+      status,
+      login,
+      signup,
+      logout,
+      completeDeviceApproval,
+    ]
   );
 
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+  return (
+    <AuthContext.Provider value={value}>
+      {children}
+    </AuthContext.Provider>
+  );
 }
 
 export function useAuthContext() {
   const context = useContext(AuthContext);
 
   if (!context) {
-    throw new Error("useAuthContext must be used inside AuthProvider.");
+    throw new Error("useAuth must be used within an AuthProvider");
   }
 
   return context;

@@ -1,63 +1,88 @@
-import React from 'react'
-import { Routes, Route } from 'react-router-dom'
-import Home from './pages/Home'
 
-import CustomerResetPassword from './pages/CustomerResetPassword'
-import VendorResetPassword from './pages/VendorResetPassword'
-import AccountDeletion from './pages/AccountDeletion'
-import TermsAndPrivacy from './pages/TermsAndPrivacy'
-import PublicStore from './pages/PublicStore'
-import ViewProduct from './pages/ViewProduct'
-import Analytics from './components/Analytics'
-import HashScrollHandler from './components/HashScrollHandler'
-import CustomerSetPassword from './pages/CustomerSetPassword'
-import VendorSetPassword from './pages/VendorSetPassword'
-import Newtest from './pages/newtest'
-import FindStores from './pages/FindStores'
-import Download from './pages/Download'
-import VendorSignup from './pages/VendorSignup'
-import InviteVendors from './pages/InviteVendors'
-import Login from './pages/Login'
-import CustomerReferral from './pages/CustomerReferral'
-import VendorReferral from './pages/VendorReferral'
+import React from "react";
+import { Routes, Route } from "react-router-dom";
+
+import Home from "./pages/Home";
+import CustomerResetPassword from "./pages/CustomerResetPassword";
+import VendorResetPassword from "./pages/VendorResetPassword";
+import AccountDeletion from "./pages/AccountDeletion";
+import TermsAndPrivacy from "./pages/TermsAndPrivacy";
+import PublicStore from "./pages/PublicStore";
+import ViewProduct from "./pages/ViewProduct";
+import Analytics from "./components/Analytics";
+import HashScrollHandler from "./components/HashScrollHandler";
+import CustomerSetPassword from "./pages/CustomerSetPassword";
+import VendorSetPassword from "./pages/VendorSetPassword";
+import Newtest from "./pages/newtest";
+import FindStores from "./pages/FindStores";
+import Download from "./pages/Download";
+import VendorSignup from "./pages/VendorSignup";
+import InviteVendors from "./pages/InviteVendors";
+import Login from "./pages/Login";
+import CustomerReferral from "./pages/CustomerReferral";
+import VendorReferral from "./pages/VendorReferral";
+import DeviceApproval from "./pages/vendor/DeviceApproval";
 
 const App = () => {
   return (
-    < >
+    <>
       <Analytics />
       <HashScrollHandler />
+
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/test" element={<Newtest />} />
         <Route path="/stores" element={<FindStores />} />
         <Route path="/download" element={<Download />} />
 
-        {/* /auth.html is the referral link shared from the app: /auth.html?ref=INS… */}
-        <Route path={"/auth.html"||"/signup"} element={<VendorSignup />} />
+        <Route path="/auth.html" element={<VendorSignup />} />
         <Route path="/signup" element={<VendorSignup />} />
         <Route path="/login" element={<Login />} />
 
-        {/* Dedicated app referral landing pages: /auth/cus?ref=… and /auth/ven?ref=… */}
+        <Route
+          path="/device-approval"
+          element={<DeviceApproval />}
+        />
+
         <Route path="/auth/cus" element={<CustomerReferral />} />
         <Route path="/auth/ven" element={<VendorReferral />} />
 
         <Route path="/invite" element={<InviteVendors />} />
 
+        <Route
+          path="/customers/reset-password"
+          element={<CustomerResetPassword />}
+        />
+        <Route
+          path="/vendors/reset-password"
+          element={<VendorResetPassword />}
+        />
 
-        <Route path="/customers/reset-password" element={<CustomerResetPassword />} />
-        <Route path="/vendors/reset-password" element={<VendorResetPassword />} />
+        <Route
+          path="/customers/set-password"
+          element={<CustomerSetPassword />}
+        />
+        <Route
+          path="/vendors/set-password"
+          element={<VendorSetPassword />}
+        />
 
-        <Route path="/customers/set-password" element={<CustomerSetPassword />} />
-        <Route path="/vendors/set-password" element={<VendorSetPassword />} />
+        <Route
+          path="/legal/account-deletion"
+          element={<AccountDeletion />}
+        />
+        <Route
+          path="/legal/terms-and-privacy"
+          element={<TermsAndPrivacy />}
+        />
 
-        <Route path="/legal/account-deletion" element={<AccountDeletion />} />
-        <Route path="/legal/terms-and-privacy" element={<TermsAndPrivacy />} />
         <Route path="/store/:storeId" element={<PublicStore />} />
         <Route path="/product/:productId" element={<ViewProduct />} />
+
         <Route path="*" element={<Home />} />
       </Routes>
     </>
-  )
-}
+  );
+};
 
-export default App
+export default App;
