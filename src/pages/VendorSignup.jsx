@@ -386,7 +386,7 @@ export default function VendorSignup() {
                   type="checkbox"
                   checked={form.acceptTerms}
                   onChange={update('acceptTerms')}
-                  className="mt-0.5 h-4 w-4 shrink-0 accent-[var(--color-accent)]"
+                  className="mt-0.5 h-4 w-4 shrink-0 accent-(--color-accent)"
                 />
                 <span>
                   I agree to Insanjo's{' '}

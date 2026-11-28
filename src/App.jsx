@@ -33,7 +33,7 @@ const App = () => {
         <Route path="/download" element={<Download />} />
 
         {/* /auth.html is the referral link shared from the app: /auth.html?ref=INS… */}
-        <Route path="/auth.html" element={<VendorSignup />} />
+        <Route path={"/auth.html"||"/signup"} element={<VendorSignup />} />
         <Route path="/signup" element={<VendorSignup />} />
         <Route path="/login" element={<Login />} />
 
