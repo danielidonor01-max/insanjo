@@ -137,33 +137,52 @@ export function AuthProvider({ children }) {
     return auth.requestOtp(payload);
   }, []);
 
+  const completeReactivation = useCallback(async (result) => {
+  const token = result?.data?.token ?? result?.token;
+
+  if (!token) {
+    throw new Error(
+      "Your account was reactivated, but no authentication token was returned."
+    );
+  }
+
+  auth.saveAuthToken(token);
+
+  setUser(null);
+  setStatus("anonymous");
+
+  return result;
+}, []);
+
   const logout = useCallback(() => {
     auth.logout();
     setUser(null);
     setStatus("anonymous");
   }, []);
 
-  const value = useMemo(
-    () => ({
-      user,
-      status,
-      isAuthenticated: status === "authenticated",
-      isDemo: auth.isDemoAuth,
-      login,
-      signup,
-      logout,
-      completeDeviceApproval,
-      getDeviceApprovalStatus: auth.getDeviceApprovalStatus,
-    }),
-    [
-      user,
-      status,
-      login,
-      signup,
-      logout,
-      completeDeviceApproval,
-    ]
-  );
+ const value = useMemo(
+  () => ({
+    user,
+    status,
+    isAuthenticated: status === "authenticated",
+    isDemo: auth.isDemoAuth,
+    login,
+    signup,
+    logout,
+    completeDeviceApproval,
+    completeReactivation,
+    getDeviceApprovalStatus: auth.getDeviceApprovalStatus,
+  }),
+  [
+    user,
+    status,
+    login,
+    signup,
+    logout,
+    completeDeviceApproval,
+    completeReactivation,
+  ]
+);
 
   return (
     <AuthContext.Provider value={value}>

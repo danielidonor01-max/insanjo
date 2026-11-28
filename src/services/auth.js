@@ -4,6 +4,8 @@ import webApi from "./webApi";
 const TOKEN_KEY = "authToken";
 const DEVICE_ID_KEY = "insanjoBrowserDeviceId";
 
+export const REACTIVATE_PHRASE = "REACTIVATE MY ACCOUNT";
+
 export function getToken() {
   try {
     return localStorage.getItem(TOKEN_KEY) || "";
@@ -22,6 +24,14 @@ function setToken(token) {
   } catch {
     // storage may be unavailable
   }
+}
+
+export function saveAuthToken(token) {
+  if (!token) {
+    throw new Error("Authentication token is required.");
+  }
+
+  setToken(token);
 }
 
 export function logout() {
@@ -66,9 +76,6 @@ async function get(url, config) {
   }
 }
 
-/**
- * Generate and persist a stable browser device ID.
- */
 export function getBrowserDeviceId() {
   try {
     let deviceId = localStorage.getItem(DEVICE_ID_KEY);
@@ -87,18 +94,12 @@ export function getBrowserDeviceId() {
   }
 }
 
-/**
- * Check whether an email is already registered.
- */
 export async function checkEmail(email) {
   return post("/pages/check-email", {
     email: email.trim().toLowerCase(),
   });
 }
 
-/**
- * Validate a referral code.
- */
 export async function checkReferralCode(code, email) {
   const response = await get("/pages/check-referral-code", {
     params: {
@@ -112,9 +113,6 @@ export async function checkReferralCode(code, email) {
     : Boolean(response.data?.valid ?? response.valid);
 }
 
-/**
- * Request an OTP for a new vendor account.
- */
 export async function requestOtp({
   firstName,
   lastName,
@@ -132,9 +130,6 @@ export async function requestOtp({
   });
 }
 
-/**
- * Verify registration OTP.
- */
 export async function verifyOtp({ email, otp }) {
   return post("/pages/verify-otp", {
     email: email.trim().toLowerCase(),
@@ -142,21 +137,12 @@ export async function verifyOtp({ email, otp }) {
   });
 }
 
-/**
- * Resend registration OTP.
- */
 export async function resendOtp(email) {
   return post("/pages/resend-otp", {
     email: email.trim().toLowerCase(),
   });
 }
 
-/**
- * Browser login.
- *
- * Device approval responses are returned without saving a token.
- * The token is saved only after normal login or approval.
- */
 export async function login(identifier, password) {
   const value = identifier.trim();
   const isEmail = value.includes("@");
@@ -196,9 +182,6 @@ export async function login(identifier, password) {
   };
 }
 
-/**
- * Check the status of a pending device approval.
- */
 export async function getDeviceApprovalStatus(approvalId) {
   if (!approvalId) {
     throw new Error("Missing device approval ID.");
@@ -209,12 +192,11 @@ export async function getDeviceApprovalStatus(approvalId) {
   );
 }
 
-/**
- * Save the session after the new device has been approved.
- */
 export function completeDeviceApproval({ token, deviceId, user }) {
   if (!token) {
-    throw new Error("The approval response did not contain an authentication token.");
+    throw new Error(
+      "The approval response did not contain an authentication token."
+    );
   }
 
   setToken(token);
@@ -230,9 +212,37 @@ export function completeDeviceApproval({ token, deviceId, user }) {
   return user ?? null;
 }
 
-/**
- * Get the currently authenticated user's profile.
- */
+export async function sendReactivateOtp(params) {
+  const body = {
+    phrase: params.phrase || REACTIVATE_PHRASE,
+  };
+
+  if (params.idToken) {
+    body.idToken = params.idToken;
+  } else {
+    body.email = params.email?.trim().toLowerCase();
+    body.password = params.password;
+  }
+
+  return post("/pages/reactivate-vendor/request", body);
+}
+
+export async function reactivateAccount({
+  requestId,
+  otp,
+  phrase = REACTIVATE_PHRASE,
+}) {
+  if (!requestId) {
+    throw new Error("Missing reactivation request ID.");
+  }
+
+  return post("/pages/reactivate-vendor", {
+    requestId,
+    otp: String(otp).trim(),
+    phrase,
+  });
+}
+
 export async function fetchCurrentUser() {
   const response = await get("/pages/profile");
 
@@ -245,20 +255,12 @@ export async function fetchCurrentUser() {
   };
 }
 
-
-/**
- * Request a password reset link.
- */
 export async function requestPasswordReset(email) {
   return post("/pages/request-reset-link", {
     email: email.trim().toLowerCase(),
   });
 }
 
-
-/**
- * Referral endpoint has not yet been confirmed.
- */
 export async function fetchReferrals() {
   return [];
 }

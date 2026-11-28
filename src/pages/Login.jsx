@@ -1,6 +1,11 @@
 
 import { useEffect, useRef, useState } from "react";
-import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
+import {
+  Link,
+  Navigate,
+  useNavigate,
+  useSearchParams,
+} from "react-router-dom";
 import {
   Lock,
   Eye,
@@ -81,7 +86,9 @@ export default function Login() {
 
       if (result?.requiresDeviceApproval) {
         if (!result.approvalId) {
-          setError("Unable to start device verification. Please try again.");
+          setError(
+            "Unable to start device verification. Please try again."
+          );
           return;
         }
 
@@ -98,25 +105,36 @@ export default function Login() {
       }
 
       if (result?.requiresReactivation) {
-        setNotice(
-          result.message ||
-          "Your account requires reactivation before you can log in."
-        );
-        return;
-      }
+        const accountEmail =
+          result.email ||
+          result.user?.email ||
+          result.account?.email ||
+          (identifier.includes("@") ? identifier : "");
 
-      if (result?.requiresDeviceApproval) {
-        setNotice(
-          result.message ||
-          "This login requires approval of your device. Please complete the device approval process before continuing."
-        );
+        if (!accountEmail) {
+          setError(
+            "Your account requires reactivation, but we couldn't retrieve its email address. Please contact support."
+          );
+          return;
+        }
+
+        const params = new URLSearchParams({
+          email: accountEmail,
+          loginMethod: "email",
+        });
+
+        if (next) {
+          params.set("next", next);
+        }
+
+        navigate(`/reactivate-account?${params.toString()}`);
         return;
       }
 
       if (!result?.user) {
         throw new Error(
           result?.message ||
-          "Login was not completed. Please check your details and try again."
+            "Login was not completed. Please check your details and try again."
         );
       }
 
@@ -124,8 +142,8 @@ export default function Login() {
     } catch (err) {
       setError(
         err.userMessage ||
-        err.message ||
-        "Something went wrong. Please try again."
+          err.message ||
+          "Something went wrong. Please try again."
       );
     } finally {
       setLoading(false);
@@ -245,8 +263,15 @@ export default function Login() {
                     )}
                   </button>
                 </div>
-               
-               <p> Forgot Password? <Link to={"/vendors/forgot-password"} className="font-medium text-accent hover:underline">Reset it here</Link></p>
+
+                <div className="mt-2 flex justify-end">
+                  <Link
+                    to="/vendors/forgot-password"
+                    className="text-xs font-medium text-accent hover:underline"
+                  >
+                    Forgot password?
+                  </Link>
+                </div>
               </div>
 
               {notice && (

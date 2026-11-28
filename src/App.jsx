@@ -6,6 +6,7 @@ import Home from "./pages/Home";
 import CustomerResetPassword from "./pages/CustomerResetPassword";
 import VendorResetPassword from "./pages/VendorResetPassword";
 import VendorForgotpassword from "./pages/vendor/Forgotpassword";
+import ReactivateAccount from "./pages/vendor/ReactivateAccount";
 import AccountDeletion from "./pages/AccountDeletion";
 import TermsAndPrivacy from "./pages/TermsAndPrivacy";
 import PublicStore from "./pages/PublicStore";
@@ -58,7 +59,10 @@ const App = () => {
           path="/vendors/reset-password"
           element={<VendorResetPassword />}
         />
-
+<Route
+  path="/reactivate-account"
+  element={<ReactivateAccount />}
+/>
         <Route
           path="/vendors/forgot-password"
           element={<VendorForgotpassword />}
