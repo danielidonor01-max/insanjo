@@ -25,7 +25,11 @@ import CustomerReferral from "./pages/CustomerReferral";
 import VendorReferral from "./pages/VendorReferral";
 import DeviceApproval from "./pages/vendor/DeviceApproval";
 
-import VendorHome from "./pages/VendorHome";
+import VendorHome from "./pages/vendor/VendorHome";
+import VendorInventory from "./pages/vendor/VendorInventory";
+import AddNewItem from "./pages/vendor/AddNewItem";
+import ShareInventory from "./pages/vendor/ShareInventory";
+
 import ProtectedRoute from "./components/ProtectedRoute";
 
 const App = () => {
@@ -45,10 +49,7 @@ const App = () => {
         <Route path="/signup" element={<VendorSignup />} />
         <Route path="/login" element={<Login />} />
 
-        <Route
-          path="/device-approval"
-          element={<DeviceApproval />}
-        />
+        <Route path="/device-approval" element={<DeviceApproval />} />
 
         <Route path="/auth/cus" element={<CustomerReferral />} />
         <Route path="/auth/ven" element={<VendorReferral />} />
@@ -101,6 +102,33 @@ const App = () => {
           element={
             <ProtectedRoute>
               <VendorHome />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/vendor/products"
+          element={
+            <ProtectedRoute>
+              <VendorInventory />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/vendor/products/add"
+          element={
+            <ProtectedRoute>
+              <AddNewItem />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/vendor/products/share"
+          element={
+            <ProtectedRoute>
+              <ShareInventory />
             </ProtectedRoute>
           }
         />

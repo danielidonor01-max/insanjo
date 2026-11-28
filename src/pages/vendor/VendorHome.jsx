@@ -2,24 +2,24 @@
 import { useMemo, useCallback } from "react";
 import { CircleAlert } from "lucide-react";
 
-import { useAuthContext } from "../context/AuthContext";
-import useVendorDashboard from "../hooks/vendor/useVendorDashboard";
+import { useAuthContext } from "../../context/AuthContext";
+import useVendorDashboard from "../../hooks/vendor/useVendorDashboard";
 
-import DashboardHeader from "../components/vendor/dashboard/DashboardHeader";
-import DashboardSkeleton from "../components/vendor/dashboard/DashboardSkeleton";
-import ProfileCompletionCard from "../components/vendor/dashboard/ProfileCompletionCard";
-import SalesMetricsCarousel from "../components/vendor/dashboard/SalesMetricsCarousel";
-import QuickActions from "../components/vendor/dashboard/QuickActions";
-import RecentSales from "../components/vendor/dashboard/RecentSales";
+import DashboardHeader from "../../components/vendor/dashboard/DashboardHeader";
+import DashboardSkeleton from "../../components/vendor/dashboard/DashboardSkeleton";
+import ProfileCompletionCard from "../../components/vendor/dashboard/ProfileCompletionCard";
+import SalesMetricsCarousel from "../../components/vendor/dashboard/SalesMetricsCarousel";
+import QuickActions from "../../components/vendor/dashboard/QuickActions";
+import RecentSales from "../../components/vendor/dashboard/RecentSales";
 
-import { calculateSalesAnalytics } from "../utils/vendor/salesAnalytics";
+import { calculateSalesAnalytics } from "../../utils/vendor/salesAnalytics";
 import {
   getBusinessName,
   getProfileCompletion,
   isBusinessProfileComplete,
-} from "../utils/vendor/businessProfile";
+} from "../../utils/vendor/businessProfile";
 
-import { getCurrencyCode } from "../utils/vendor/currency";
+import { getCurrencyCode } from "../../utils/vendor/currency";
 
 function getUserName(...sources) {
   for (const user of sources) {

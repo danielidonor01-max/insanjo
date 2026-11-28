@@ -155,7 +155,7 @@ export default function DeviceApproval() {
         <div className="rounded-2xl border border-border bg-card px-6 py-10 sm:px-10 text-center">
           {status === "pending" && (
             <>
-              <div className="mx-auto mb-7 flex h-20 w-20 items-center justify-center rounded-full bg-primary/10">
+              <div className="mx-auto mb-7 flex h-20 w-20 items-center justify-center rounded-full bg-store-primary/10">
                 <LoaderCircle
                   size={36}
                   className="animate-spin text-primary"
@@ -173,7 +173,7 @@ export default function DeviceApproval() {
               </p>
 
               <div className="mt-8 flex items-center justify-center gap-2 rounded-xl border border-border bg-bg px-4 py-3">
-                <span className="h-2 w-2 rounded-full bg-primary animate-pulse" />
+                <span className="h-2 w-2 rounded-full bg-store-primary animate-pulse" />
                 <span className="text-sm text-muted">
                   Checking verification status...
                 </span>
@@ -226,7 +226,7 @@ export default function DeviceApproval() {
               <button
                 type="button"
                 onClick={goToLogin}
-                className="mt-8 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3.5 text-sm font-medium text-white transition-opacity hover:opacity-90"
+                className="mt-8 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-store-primary px-5 py-3.5 text-sm font-medium text-white transition-opacity hover:opacity-90"
               >
                 <ArrowLeft size={17} />
                 Back to login

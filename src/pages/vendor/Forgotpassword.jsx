@@ -39,22 +39,22 @@ export default function ForgotPassword() {
       if (response?.success === false) {
         setError(
           response.message ||
-            response.data?.message ||
-            "We couldn't process your request. Please try again."
+          response.data?.message ||
+          "We couldn't process your request. Please try again."
         );
         return;
       }
 
       setSuccess(
         response?.message ||
-          response?.data?.message ||
-          "If an eligible account exists for this email, a password reset link will be sent shortly. Please check your inbox."
+        response?.data?.message ||
+        "If an eligible account exists for this email, a password reset link will be sent shortly. Please check your inbox."
       );
     } catch (err) {
       setError(
         err?.userMessage ||
-          err?.message ||
-          "Unable to send the reset link. Please try again."
+        err?.message ||
+        "Unable to send the reset link. Please try again."
       );
     } finally {
       setLoading(false);
@@ -88,7 +88,7 @@ export default function ForgotPassword() {
           </Link>
 
           <div className="mb-7">
-            <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 text-primary">
+            <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-xl bg-store-primary/10 text-primary">
               <Mail size={23} />
             </div>
 
@@ -174,20 +174,20 @@ export default function ForgotPassword() {
                 </p>
               )}
 
-            <button
-  type="submit"
-  disabled={loading}
-  className="w-full min-h-13 flex items-center justify-center gap-2 rounded-xl bg-blue px-5 py-3.5 text-sm font-semibold text-white hover:bg-[#033575] transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
->
-  {loading ? (
-    <>
-      <LoaderCircle size={18} className="animate-spin" />
-      Sending reset link...
-    </>
-  ) : (
-    "Send reset link"
-  )}
-</button>
+              <button
+                type="submit"
+                disabled={loading}
+                className="w-full min-h-13 flex items-center justify-center gap-2 rounded-xl bg-blue px-5 py-3.5 text-sm font-semibold text-white hover:bg-[#033575] transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+              >
+                {loading ? (
+                  <>
+                    <LoaderCircle size={18} className="animate-spin" />
+                    Sending reset link...
+                  </>
+                ) : (
+                  "Send reset link"
+                )}
+              </button>
             </form>
           )}
         </div>
