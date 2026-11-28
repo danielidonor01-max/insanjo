@@ -25,6 +25,9 @@ import CustomerReferral from "./pages/CustomerReferral";
 import VendorReferral from "./pages/VendorReferral";
 import DeviceApproval from "./pages/vendor/DeviceApproval";
 
+import VendorHome from "./pages/VendorHome";
+import ProtectedRoute from "./components/ProtectedRoute";
+
 const App = () => {
   return (
     <>
@@ -32,6 +35,7 @@ const App = () => {
       <HashScrollHandler />
 
       <Routes>
+        {/* Public pages */}
         <Route path="/" element={<Home />} />
         <Route path="/test" element={<Newtest />} />
         <Route path="/stores" element={<FindStores />} />
@@ -55,14 +59,17 @@ const App = () => {
           path="/customers/reset-password"
           element={<CustomerResetPassword />}
         />
+
         <Route
           path="/vendors/reset-password"
           element={<VendorResetPassword />}
         />
-<Route
-  path="/reactivate-account"
-  element={<ReactivateAccount />}
-/>
+
+        <Route
+          path="/reactivate-account"
+          element={<ReactivateAccount />}
+        />
+
         <Route
           path="/vendors/forgot-password"
           element={<VendorForgotpassword />}
@@ -72,6 +79,7 @@ const App = () => {
           path="/customers/set-password"
           element={<CustomerSetPassword />}
         />
+
         <Route
           path="/vendors/set-password"
           element={<VendorSetPassword />}
@@ -81,11 +89,23 @@ const App = () => {
           path="/legal/account-deletion"
           element={<AccountDeletion />}
         />
+
         <Route
           path="/legal/terms-and-privacy"
           element={<TermsAndPrivacy />}
         />
 
+        {/* Protected vendor pages */}
+        <Route
+          path="/vendor/dashboard"
+          element={
+            <ProtectedRoute>
+              <VendorHome />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Public store and product pages */}
         <Route path="/store/:storeId" element={<PublicStore />} />
         <Route path="/product/:productId" element={<ViewProduct />} />
 
