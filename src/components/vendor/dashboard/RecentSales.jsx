@@ -1,5 +1,5 @@
 
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowDownRight,
@@ -19,6 +19,7 @@ import {
 } from "../../../utils/vendor/salesHelpers";
 
 import { formatCurrency } from "../../../utils/vendor/currency";
+import { convertCurrency } from "../../../utils/vendor/currencyConversion";
 
 function formatSaleDate(date) {
   if (!date) return "Date unavailable";
@@ -62,14 +63,77 @@ function formatSaleDate(date) {
   return `${prefix}, ${time}`;
 }
 
-function RecentSaleItem({ sale, currency }) {
+function RecentSaleItem({ sale, currency, baseCurrency }) {
   const isReturn = isReturnSale(sale);
 
   const date = getSaleDate(sale);
   const itemCount = getSaleItemCount(sale);
-  const amount = Math.abs(getSaleAmount(sale));
+  const amount = Math.abs(Number(getSaleAmount(sale)) || 0);
   const paymentMethod = getSalePaymentMethod(sale);
   const title = getSaleTitle(sale);
+
+  const originalCurrency = String(
+    sale?.originalCurrency ||
+      sale?.original_currency ||
+      sale?.currency ||
+      baseCurrency ||
+      "NGN"
+  ).trim().toUpperCase();
+
+  const displayCurrency = String(currency || "NGN")
+    .trim()
+    .toUpperCase();
+
+  const [convertedAmount, setConvertedAmount] = useState(null);
+
+  useEffect(() => {
+    let active = true;
+
+    const performConversion = async () => {
+      if (!Number.isFinite(amount)) {
+        if (active) setConvertedAmount(0);
+        return;
+      }
+
+      if (originalCurrency === displayCurrency) {
+     
+        setConvertedAmount(amount);
+        return;
+      }
+
+      setConvertedAmount(null);
+
+      
+
+      try {
+        const result = await convertCurrency(
+          amount,
+          originalCurrency,
+          displayCurrency
+        );
+
+        if (active) {
+          setConvertedAmount(
+            typeof result === "number" && Number.isFinite(result)
+              ? result
+              : amount
+          );
+        }
+      } catch (error) {
+        console.error("Sales currency conversion failed:", error);
+
+        if (active) {
+          setConvertedAmount(amount);
+        }
+      }
+    };
+
+    performConversion();
+
+    return () => {
+      active = false;
+    };
+  }, [amount, originalCurrency, displayCurrency]);
 
   return (
     <article className="rounded-2xl border border-line bg-surface px-4 py-4 transition-colors hover:bg-canvas sm:px-5">
@@ -114,10 +178,9 @@ function RecentSaleItem({ sale, currency }) {
           }`}
         >
           {isReturn ? "-" : "+"}
-          {formatCurrency(
-            amount,
-            sale?.originalCurrency || currency
-          )}
+          {convertedAmount === null
+            ? "Converting..."
+            : formatCurrency(convertedAmount, displayCurrency)}
         </p>
       </div>
     </article>
@@ -127,6 +190,7 @@ function RecentSaleItem({ sale, currency }) {
 export default function RecentSales({
   sales = [],
   currency = "NGN",
+  baseCurrency = "NGN",
 }) {
   const recentSales = useMemo(() => {
     return [...sales]
@@ -183,6 +247,7 @@ export default function RecentSales({
               key={getSaleId(sale, index)}
               sale={sale}
               currency={currency}
+              baseCurrency={baseCurrency}
             />
           ))}
         </div>

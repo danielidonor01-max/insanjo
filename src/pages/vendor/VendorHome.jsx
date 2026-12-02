@@ -4,21 +4,16 @@ import { CircleAlert } from "lucide-react";
 
 import { useAuthContext } from "../../context/AuthContext";
 import useVendorDashboard from "../../hooks/vendor/useVendorDashboard";
+import useCurrency from "../../hooks/useCurrency";
 
 import DashboardHeader from "../../components/vendor/dashboard/DashboardHeader";
 import DashboardSkeleton from "../../components/vendor/dashboard/DashboardSkeleton";
-import ProfileCompletionCard from "../../components/vendor/dashboard/ProfileCompletionCard";
 import SalesMetricsCarousel from "../../components/vendor/dashboard/SalesMetricsCarousel";
 import QuickActions from "../../components/vendor/dashboard/QuickActions";
 import RecentSales from "../../components/vendor/dashboard/RecentSales";
 
 import { calculateSalesAnalytics } from "../../utils/vendor/salesAnalytics";
-import {
-  getBusinessName,
-  getProfileCompletion,
-  isBusinessProfileComplete,
-} from "../../utils/vendor/businessProfile";
-
+import { isBusinessProfileComplete } from "../../utils/vendor/businessProfile";
 import { getCurrencyCode } from "../../utils/vendor/currency";
 
 function getUserName(...sources) {
@@ -42,10 +37,7 @@ function DashboardError({ message, onRetry }) {
 
   return (
     <div className="mb-6 flex items-start gap-3 rounded-xl border border-line bg-surface p-4">
-      <CircleAlert
-        size={18}
-        className="mt-0.5 shrink-0 text-muted"
-      />
+      <CircleAlert size={18} className="mt-0.5 shrink-0 text-muted" />
 
       <p className="min-w-0 flex-1 text-sm text-ink">
         {message}
@@ -75,7 +67,6 @@ export default function VendorHome() {
   const {
     dashboard,
     loading,
-    refreshing,
     error,
     refresh,
   } = useVendorDashboard(userId);
@@ -85,41 +76,30 @@ export default function VendorHome() {
     [user, dashboard.profile]
   );
 
-  const businessName = useMemo(
-    () => getBusinessName(dashboard.business),
-    [dashboard.business]
+  const businessProfile = useMemo(
+    () => ({
+      ...user,
+      ...dashboard.profile,
+      ...dashboard.business,
+    }),
+    [user, dashboard.profile, dashboard.business]
   );
 
-
-const businessProfile = useMemo(
-  () => ({
-    ...user,
-    ...dashboard.profile,
-    ...dashboard.business,
-  }),
-  [user, dashboard.profile, dashboard.business]
-);
-
-const profileCompletion = useMemo(
-  () => getProfileCompletion(businessProfile),
-  [businessProfile]
-);
-
-const isComplete = useMemo(
-  () => isBusinessProfileComplete(businessProfile),
-  [businessProfile]
-);
-
-
-  const currency = useMemo(
-    () =>
-      getCurrencyCode(
-        dashboard.business?.currency,
-        dashboard.business?.business?.currency,
-        dashboard.profile?.currency
-      ),
-    [dashboard.business, dashboard.profile]
+  const isComplete = useMemo(
+    () => isBusinessProfileComplete(businessProfile),
+    [businessProfile]
   );
+
+  const baseCurrency = getCurrencyCode(
+    dashboard.business?.businessProfile?.base_currency
+  );
+
+  const {
+    displayCurrency,
+    loading: currencyLoading,
+  } = useCurrency(baseCurrency);
+
+  const currency = displayCurrency || baseCurrency || "NGN";
 
   const analytics = useMemo(
     () => calculateSalesAnalytics(dashboard.sales),
@@ -147,22 +127,18 @@ const isComplete = useMemo(
           <DashboardSkeleton />
         ) : (
           <>
-            {/* <ProfileCompletionCard
-              percentage={profileCompletion}
-            /> */}
-
             <SalesMetricsCarousel
               analytics={analytics}
               currency={currency}
+              baseCurrency={baseCurrency}
             />
 
-            <QuickActions
-              isComplete={isComplete}
-            />
+            <QuickActions isComplete={isComplete} />
 
             <RecentSales
               sales={dashboard.sales}
               currency={currency}
+              baseCurrency={baseCurrency}
             />
 
             <footer className="mt-8 flex flex-col justify-between gap-2 border-t border-line pt-5 text-xs text-muted sm:flex-row">

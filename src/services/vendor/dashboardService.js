@@ -1,4 +1,3 @@
-
 import api from "../webApi";
 
 function unwrapResponse(response) {
@@ -37,16 +36,8 @@ function findArray(value, keys) {
     }
   }
 
-  for (const key of [
-    "result",
-    "payload",
-    "response",
-    "data",
-  ]) {
-    if (
-      data[key] &&
-      typeof data[key] === "object"
-    ) {
+  for (const key of ["result", "payload", "response", "data"]) {
+    if (data[key] && typeof data[key] === "object") {
       const nested = findArray(data[key], keys);
 
       if (nested.length) {
@@ -84,9 +75,10 @@ async function requestSafely(request, fallback) {
 
     return {
       success: true,
-      data: fallback === "array"
-        ? findArray(response, [])
-        : unwrapResponse(response),
+      data:
+        fallback === "array"
+          ? findArray(response, [])
+          : unwrapResponse(response),
       error: null,
     };
   } catch (error) {
@@ -103,17 +95,11 @@ async function requestSafely(request, fallback) {
 }
 
 export async function getVendorProfile() {
-  return requestSafely(
-    () => api.get("/pages/profile"),
-    "object"
-  );
+  return requestSafely(() => api.get("/pages/profile"), "object");
 }
 
 export async function getVendorBusinessProfile() {
-  return requestSafely(
-    () => api.get("/pages/business-profile"),
-    "object"
-  );
+  return requestSafely(() => api.get("/pages/business-profile"), "object");
 }
 
 export async function getVendorProducts() {
@@ -122,11 +108,7 @@ export async function getVendorProducts() {
 
     return {
       success: true,
-      data: findArray(response, [
-        "products",
-        "inventory",
-        "items",
-      ]),
+      data: findArray(response, ["products", "inventory", "items"]),
       error: null,
     };
   } catch (error) {
@@ -144,15 +126,59 @@ export async function getVendorProducts() {
 
 export async function getVendorSales(params = {}) {
   try {
-    const response = await api.get("/sales", { params });
+    const [salesResponse, returnsResponse] = await Promise.all([
+      api.get("/sales", { params }),
+      api.get("/returnSales"),
+    ]);
+
+    const sales = findArray(salesResponse, ["sales", "transactions", "items"]);
+
+    const returns = findArray(returnsResponse, [
+      "returns",
+      "returnSales",
+      "items",
+      "transactions",
+    ]);
+
+    const normalizedSales = sales.map((sale) => ({
+      ...sale,
+      id: sale.saleId ?? sale.id,
+      type: "sale",
+      date: sale.saleDate ?? sale.date,
+    }));
+
+    const normalizedReturns = returns.map((item) => ({
+      ...item,
+      id: item.returnId ?? item.id,
+      type: "return",
+      date: item.returnDate ?? item.date,
+      paymentType: "return",
+      items: [
+        {
+          name: item.productName || item.name || "Unknown product",
+          productName: item.productName || item.name || "Unknown product",
+          quantity: Number(item.quantity) || 0,
+          price: Number(item.price) || 0,
+          discount: 0,
+          totalAmount: Number(item.totalAmount) || 0,
+          productId: item.productId || "",
+        },
+      ],
+    }));
+
+    const combined = [...normalizedSales, ...normalizedReturns].sort((a, b) => {
+      const dateA = new Date(a.date).getTime();
+      const dateB = new Date(b.date).getTime();
+
+      return (
+        (Number.isFinite(dateB) ? dateB : 0) -
+        (Number.isFinite(dateA) ? dateA : 0)
+      );
+    });
 
     return {
       success: true,
-      data: findArray(response, [
-        "sales",
-        "transactions",
-        "items",
-      ]),
+      data: combined,
       error: null,
     };
   } catch (error) {
@@ -179,7 +205,7 @@ export async function getVendorNotificationCount(userId) {
 
   try {
     const response = await api.get(
-      `/notifications/count/${encodeURIComponent(String(userId))}`
+      `/notifications/count/${encodeURIComponent(String(userId))}`,
     );
 
     return {
@@ -201,27 +227,17 @@ export async function getVendorNotificationCount(userId) {
 }
 
 export async function getVendorDashboardData(userId) {
-  const [
-    profile,
-    business,
-    products,
-    sales,
-    notifications,
-  ] = await Promise.all([
-    getVendorProfile(),
-    getVendorBusinessProfile(),
-    getVendorProducts(),
-    getVendorSales(),
-    getVendorNotificationCount(userId),
-  ]);
+  const [profile, business, products, sales, notifications] = await Promise.all(
+    [
+      getVendorProfile(),
+      getVendorBusinessProfile(),
+      getVendorProducts(),
+      getVendorSales(),
+      getVendorNotificationCount(userId),
+    ],
+  );
 
-  const results = [
-    profile,
-    business,
-    products,
-    sales,
-    notifications,
-  ];
+  const results = [profile, business, products, sales, notifications];
 
   return {
     profile: profile.data,
