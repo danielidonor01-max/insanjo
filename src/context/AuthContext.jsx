@@ -14,6 +14,8 @@ const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
+  // "vendor" | "customer": which audience the current session belongs to.
+  const [role, setRole] = useState(() => auth.getSessionRole());
 
   const [status, setStatus] = useState(() =>
     auth.getToken() ? "loading" : "anonymous"
@@ -53,12 +55,36 @@ export function AuthProvider({ children }) {
     };
   }, [status]);
 
-  const signIn = useCallback((nextUser) => {
+  const signIn = useCallback((nextUser, nextRole = "vendor") => {
     if (!nextUser) return;
 
     setUser(nextUser);
+    setRole(nextRole);
     setStatus("authenticated");
   }, []);
+
+  /**
+   * Adopt a session whose token a role's auth service has already stored
+   * (e.g. customerAuth.login). Prefers the full profile; falls back to the
+   * user object the login response carried.
+   */
+  const startSession = useCallback(
+    async ({ user: sessionUser = null, role: sessionRole }) => {
+      let nextUser = sessionUser;
+
+      try {
+        const profile = await auth.fetchCurrentUser(sessionRole);
+        nextUser = profile?.user ?? sessionUser;
+      } catch {
+        nextUser = sessionUser;
+      }
+
+      // The token is valid even if the profile call failed; keep the user signed in.
+      signIn(nextUser || {}, sessionRole);
+      return nextUser;
+    },
+    [signIn]
+  );
 
   const login = useCallback(
     async (identifier, password) => {
@@ -92,7 +118,7 @@ export function AuthProvider({ children }) {
         return result;
       }
 
-      signIn(result.user);
+      signIn(result.user, "vendor");
 
       return result;
     },
@@ -126,7 +152,7 @@ export function AuthProvider({ children }) {
         );
       }
 
-      signIn(nextUser);
+      signIn(nextUser, "vendor");
 
       return nextUser;
     },
@@ -163,24 +189,28 @@ export function AuthProvider({ children }) {
  const value = useMemo(
   () => ({
     user,
+    role,
     status,
     isAuthenticated: status === "authenticated",
     isDemo: auth.isDemoAuth,
     login,
     signup,
     logout,
+    startSession,
     completeDeviceApproval,
     completeReactivation,
     getDeviceApprovalStatus: auth.getDeviceApprovalStatus,
   }),
   [
     user,
+    role,
     status,
     login,
     signup,
     logout,
     completeDeviceApproval,
     completeReactivation,
+    startSession,
   ]
 );
 

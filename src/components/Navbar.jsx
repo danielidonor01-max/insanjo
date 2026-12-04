@@ -13,12 +13,15 @@ export default function Navbar() {
   const [open, setOpen] = useState(false);
   const { isDark, toggleTheme } = useTheme();
   const { scrollToSection } = useSectionNav();
-  const { isAuthenticated, logout } = useAuth();
+  const { isAuthenticated, role, logout } = useAuth();
 
-  // Logged out: just Sign up (the signup page links to Log in). Logged in: Invite vendors + Log out.
-  const accountLink = isAuthenticated
-    ? { to: "/invite", label: "Invite vendors" }
-    : { to: "/signup", label: "Sign up" };
+  // Logged out: just Sign up (the signup page links to Log in).
+  // Logged in: Invite vendors (vendors) or My account (customers), plus Log out.
+  const accountLink = !isAuthenticated
+    ? { to: "/signup", label: "Sign up" }
+    : role === "customer"
+      ? { to: "/customer/home", label: "My account" }
+      : { to: "/invite", label: "Invite vendors" };
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12);

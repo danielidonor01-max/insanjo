@@ -32,6 +32,17 @@ import ShareInventory from "./pages/vendor/ShareInventory";
 
 import ProtectedRoute from "./components/ProtectedRoute";
 
+// Customer web auth (mirrors the mobile app)
+import GuestRoute from "./components/auth/GuestRoute";
+import AccountType from "./pages/auth/AccountType";
+import CustomerGetStarted from "./pages/customer/GetStarted";
+import CustomerLogin from "./pages/customer/Login";
+import CustomerSignup from "./pages/customer/Signup";
+import CustomerForgotPassword from "./pages/customer/ForgotPassword";
+import CustomerResetPasswordForm from "./pages/customer/ResetPassword";
+import CustomerHome from "./pages/customer/Home";
+import VendorGetStarted from "./pages/vendor/GetStarted";
+
 const App = () => {
   return (
     <>
@@ -50,6 +61,28 @@ const App = () => {
         <Route path="/login" element={<Login />} />
 
         <Route path="/device-approval" element={<DeviceApproval />} />
+
+        {/* Customer web auth: guests only (signed-in customers go home) */}
+        <Route element={<GuestRoute role="customer" />}>
+          <Route path="/get-started" element={<AccountType />} />
+          <Route path="/vendor/get-started" element={<VendorGetStarted />} />
+          <Route path="/customer" element={<CustomerGetStarted />} />
+          <Route path="/customer/login" element={<CustomerLogin />} />
+          <Route path="/customer/signup" element={<CustomerSignup />} />
+          <Route path="/customer/forgot-password" element={<CustomerForgotPassword />} />
+        </Route>
+
+        {/* Reached from the reset email, so it works signed in or not */}
+        <Route path="/customer/reset-password" element={<CustomerResetPasswordForm />} />
+
+        <Route
+          path="/customer/home"
+          element={
+            <ProtectedRoute role="customer">
+              <CustomerHome />
+            </ProtectedRoute>
+          }
+        />
 
         <Route path="/auth/cus" element={<CustomerReferral />} />
         <Route path="/auth/ven" element={<VendorReferral />} />

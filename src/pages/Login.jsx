@@ -29,7 +29,7 @@ export default function Login() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
 
-  const { login, isAuthenticated } = useAuth();
+  const { login, isAuthenticated, role } = useAuth();
   const next = getSafeNext(searchParams);
 
   const [form, setForm] = useState({
@@ -48,7 +48,8 @@ export default function Login() {
     identifierRef.current?.focus();
   }, []);
 
-  if (isAuthenticated && !loading) {
+  // Only a vendor session skips this page; a signed-in customer may still log in as a vendor.
+  if (isAuthenticated && role === "vendor" && !loading) {
     return <Navigate to={next} replace />;
   }
 

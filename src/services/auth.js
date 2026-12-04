@@ -2,6 +2,9 @@
 import webApi from "./webApi";
 
 const TOKEN_KEY = "authToken";
+// Which audience the stored token belongs to: "vendor" | "customer".
+// Sessions saved before this key existed are vendor sessions.
+const ROLE_KEY = "authRole";
 const DEVICE_ID_KEY = "insanjoBrowserDeviceId";
 
 export const REACTIVATE_PHRASE = "REACTIVATE MY ACCOUNT";
@@ -14,24 +17,35 @@ export function getToken() {
   }
 }
 
-function setToken(token) {
+/** @returns {"vendor" | "customer"} */
+export function getSessionRole() {
+  try {
+    return localStorage.getItem(ROLE_KEY) === "customer" ? "customer" : "vendor";
+  } catch {
+    return "vendor";
+  }
+}
+
+function setToken(token, role = "vendor") {
   try {
     if (token) {
       localStorage.setItem(TOKEN_KEY, token);
+      localStorage.setItem(ROLE_KEY, role);
     } else {
       localStorage.removeItem(TOKEN_KEY);
+      localStorage.removeItem(ROLE_KEY);
     }
   } catch {
     // storage may be unavailable
   }
 }
 
-export function saveAuthToken(token) {
+export function saveAuthToken(token, role = "vendor") {
   if (!token) {
     throw new Error("Authentication token is required.");
   }
 
-  setToken(token);
+  setToken(token, role);
 }
 
 export function logout() {
@@ -243,8 +257,10 @@ export async function reactivateAccount({
   });
 }
 
-export async function fetchCurrentUser() {
-  const response = await get("/pages/profile");
+export async function fetchCurrentUser(role = getSessionRole()) {
+  const response = await get(
+    role === "customer" ? "/customers/profile" : "/pages/profile"
+  );
 
   return {
     user:

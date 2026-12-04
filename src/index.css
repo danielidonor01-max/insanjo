@@ -55,6 +55,36 @@
   --radius-store-button: 0.6875rem;
   --radius-store-card: 1rem;
   --radius-store-section: 1.375rem;
+
+  /* ── Auth design system ─────────────────────────────────
+     Scoped tokens for the customer/vendor auth flow. Always dark,
+     independent of the site's light/dark toggle (the app is dark). */
+  /* Navy family shared with the main site's dark theme (--canvas, --surface…) */
+  --color-auth-bg: #071321;
+  --color-auth-panel: #0a1828;
+  --color-auth-surface: #0d1b2a;
+  --color-auth-surface-hover: #12243a;
+  --color-auth-input: #0a1726;
+  --color-auth-line: #1b2d42;
+  --color-auth-line-strong: #283f58;
+  --color-auth-line-hover: #36506d;
+  --color-auth-fg: #f7f9fc;
+  --color-auth-label: #c2cedd;
+  --color-auth-muted: #8d9db2;
+  --color-auth-placeholder: #5d6f86;
+  --color-auth-danger: #f2555a;
+  --color-auth-success: #3dd68c;
+  /* Brand blue: links, focus, selection */
+  --color-auth-primary: #4e98fc;
+  --color-auth-link: #5b9df5;
+  /* Button blue: deeper than #4E98FC so white text passes AA */
+  --color-auth-action: #0a6cf0;
+  --color-auth-action-hover: #0b5fd6;
+  --color-auth-cyan: #2dfce4;
+  --color-auth-deep: #0b2b60;
+
+  --radius-auth-control: 8px;
+  --radius-auth-card: 12px;
 }
 
 
@@ -245,7 +275,8 @@
     transition: none !important;
   }
   .animate-float-slow,
-  .animate-breathe {
+  .animate-breathe,
+  .animate-overlay-in {
     animation: none !important;
   }
 }
