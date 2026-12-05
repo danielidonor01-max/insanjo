@@ -257,6 +257,43 @@ export async function reactivateAccount({
   });
 }
 
+export async function googleLogin(idToken) {
+  if (!idToken) {
+    throw new Error("Google authentication token is required.");
+  }
+
+  const response = await post("/pages/google-login", {
+    idToken,
+    deviceId: getBrowserDeviceId(),
+    deviceInfo: {
+      deviceType: "DESKTOP",
+      platform: "web",
+      browser: navigator.userAgent,
+      deviceName: navigator.platform || "Web Browser",
+    },
+  });
+
+  if (
+    response.requiresDeviceApproval ||
+    response.requiresReactivation
+  ) {
+    return {
+      ...response,
+      token: null,
+      user: null,
+    };
+  }
+
+  if (response.token) {
+    setToken(response.token, "vendor");
+  }
+
+  return {
+    ...response,
+    user: response.user ?? null,
+  };
+}
+
 export async function fetchCurrentUser(role = getSessionRole()) {
   const response = await get(
     role === "customer" ? "/customers/profile" : "/pages/profile"

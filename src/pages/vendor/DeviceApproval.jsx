@@ -18,6 +18,7 @@ export default function DeviceApproval() {
   const [searchParams] = useSearchParams();
 
   const approvalId = searchParams.get("approvalId");
+  const role = searchParams.get("role");
   const requestedNext = searchParams.get("next");
 
   const nextPath = useMemo(() => {
@@ -29,8 +30,10 @@ export default function DeviceApproval() {
       return requestedNext;
     }
 
-    return "/";
-  }, [requestedNext]);
+    return role === "customer"
+      ? "/customer/home"
+      : "/vendor/dashboard";
+  }, [requestedNext, role]);
 
   const {
     getDeviceApprovalStatus,
@@ -43,7 +46,9 @@ export default function DeviceApproval() {
   useEffect(() => {
     if (!approvalId) {
       setStatus("failed");
-      setErrorMessage("We couldn't find your device verification request.");
+      setErrorMessage(
+        "We couldn't find your device verification request."
+      );
       return;
     }
 
@@ -132,7 +137,10 @@ export default function DeviceApproval() {
   }, [status, navigate, nextPath]);
 
   const goToLogin = () => {
-    navigate("/login", { replace: true });
+    navigate(
+      role === "customer" ? "/customer/login" : "/vendor/login",
+      { replace: true }
+    );
   };
 
   return (

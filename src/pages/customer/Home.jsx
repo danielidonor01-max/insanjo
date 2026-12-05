@@ -40,7 +40,7 @@ export default function CustomerHome() {
       <SEO title="Home | Insanjo" description="Your Insanjo customer home." url="https://insanjo.com/customer/home" />
 
       <header className="border-b border-auth-line pt-[env(safe-area-inset-top)]">
-        <div className="mx-auto flex h-16 max-w-[1120px] items-center gap-4 px-5 sm:px-8">
+        <div className="mx-auto flex h-16 max-w-280 items-center gap-4 px-5 sm:px-8">
           <Wordmark />
           <div className="ml-auto flex items-center gap-3">
             <span
@@ -62,7 +62,7 @@ export default function CustomerHome() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-[1120px] px-5 py-10 sm:px-8 sm:py-14">
+      <main className="mx-auto max-w-280 px-5 py-10 sm:px-8 sm:py-14">
         <p className="flex items-center gap-1.5 text-[13.5px] text-auth-muted">
           <MapPin size={14} aria-hidden="true" /> Location not set
         </p>
@@ -70,14 +70,14 @@ export default function CustomerHome() {
           {firstName ? `Welcome, ${firstName}.` : 'Welcome.'} What would you like to do?
         </h1>
 
-        <div className="mt-6 flex h-12 max-w-[560px] items-center gap-3 rounded-auth-control border border-auth-line bg-auth-input px-4 text-[15px] text-auth-placeholder">
+        <div className="mt-6 flex h-12 max-w-140 items-center gap-3 rounded-auth-control border border-auth-line bg-auth-input px-4 text-[15px] text-auth-placeholder">
           <Search size={17} aria-hidden="true" />
           Search for an item
         </div>
 
         <section className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <div className="rounded-auth-card border border-auth-line bg-auth-panel p-5">
-            <span className="flex h-10 w-10 items-center justify-center rounded-[9px] border border-auth-line-strong text-auth-label">
+            <span className="flex h-10 w-10 items-center justify-center rounded-store-control border border-auth-line-strong text-auth-label">
               <Store size={19} aria-hidden="true" />
             </span>
             <h2 className="mt-4 text-[16px] font-semibold">Discover shops around you</h2>

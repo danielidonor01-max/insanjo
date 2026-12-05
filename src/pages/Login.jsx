@@ -4,7 +4,6 @@ import {
   Link,
   Navigate,
   useNavigate,
-  useSearchParams,
 } from "react-router-dom";
 import {
   Lock,
@@ -22,15 +21,17 @@ import {
 import AuthBrandPanel from "../components/auth/AuthBrandPanel";
 import SEO from "../components/SEO";
 import Logo from "../components/Logo";
+import { GoogleButton } from "../components/auth/ui";
+
 import { useAuth } from "../hooks/useAuth";
-import { getSafeNext, withNext } from "../utils/authRedirect";
+import { useGoogleSignIn } from "../hooks/useGoogleSignIn";
+
+const VENDOR_DASHBOARD = "/vendor/dashboard";
 
 export default function Login() {
-  const [searchParams] = useSearchParams();
   const navigate = useNavigate();
 
   const { login, isAuthenticated, role } = useAuth();
-  const next = getSafeNext(searchParams);
 
   const [form, setForm] = useState({
     identifier: "",
@@ -44,14 +45,21 @@ export default function Login() {
 
   const identifierRef = useRef(null);
 
+  const google = useGoogleSignIn({
+    role: "vendor",
+    onError: setError,
+  });
+
   useEffect(() => {
     identifierRef.current?.focus();
   }, []);
 
-  // Only a vendor session skips this page; a signed-in customer may still log in as a vendor.
+  // Only an authenticated vendor skips this page.
   if (isAuthenticated && role === "vendor" && !loading) {
-    return <Navigate to={next} replace />;
+    return <Navigate to={VENDOR_DASHBOARD} replace />;
   }
+
+  const busy = loading || google.busy;
 
   const update = (field) => (event) => {
     setForm((previous) => ({
@@ -95,11 +103,8 @@ export default function Login() {
 
         const params = new URLSearchParams({
           approvalId: result.approvalId,
+          role: "vendor",
         });
-
-        if (next) {
-          params.set("next", next);
-        }
 
         navigate(`/device-approval?${params.toString()}`);
         return;
@@ -124,10 +129,6 @@ export default function Login() {
           loginMethod: "email",
         });
 
-        if (next) {
-          params.set("next", next);
-        }
-
         navigate(`/reactivate-account?${params.toString()}`);
         return;
       }
@@ -139,7 +140,7 @@ export default function Login() {
         );
       }
 
-      navigate(next, { replace: true });
+      navigate(VENDOR_DASHBOARD, { replace: true });
     } catch (err) {
       setError(
         err.userMessage ||
@@ -197,9 +198,7 @@ export default function Login() {
             </h1>
 
             <p className="mt-1.5 text-sm leading-relaxed text-muted">
-              {searchParams.get("next")
-                ? "Log in to continue. Your invite link is waiting."
-                : "Welcome back to Insanjo."}
+              Welcome back to Insanjo.
             </p>
 
             <form
@@ -223,6 +222,7 @@ export default function Login() {
                     placeholder="you@business.com or username"
                     value={form.identifier}
                     onChange={update("identifier")}
+                    disabled={busy}
                     className={inputClass}
                   />
                 </div>
@@ -243,6 +243,7 @@ export default function Login() {
                     placeholder="Your password"
                     value={form.password}
                     onChange={update("password")}
+                    disabled={busy}
                     className={`${inputClass} pr-11`}
                   />
 
@@ -251,11 +252,12 @@ export default function Login() {
                     onClick={() =>
                       setShowPassword((previous) => !previous)
                     }
+                    disabled={busy}
                     tabIndex={-1}
                     aria-label={
                       showPassword ? "Hide password" : "Show password"
                     }
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-faint transition-colors hover:text-muted"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-faint transition-colors hover:text-muted disabled:opacity-50"
                   >
                     {showPassword ? (
                       <EyeOff size={16} />
@@ -309,7 +311,7 @@ export default function Login() {
 
               <button
                 type="submit"
-                disabled={loading}
+                disabled={busy}
                 className="flex w-full items-center justify-center gap-2 rounded-lg bg-ink px-5 py-3 text-sm font-semibold text-canvas transition-all duration-300 hover:bg-accent disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {loading ? (
@@ -323,10 +325,25 @@ export default function Login() {
               </button>
             </form>
 
+            <div className="my-6 flex items-center gap-4">
+              <div className="h-px flex-1 bg-line" />
+              <span className="text-xs font-medium text-faint">
+                OR
+              </span>
+              <div className="h-px flex-1 bg-line" />
+            </div>
+
+            <GoogleButton
+              onCredential={google.handleCredential}
+              onError={setError}
+              busy={google.busy}
+              disabled={loading}
+            />
+
             <p className="mt-8 text-center text-xs text-faint">
               New to Insanjo?{" "}
               <Link
-                to={withNext("/signup", searchParams)}
+                to="/signup"
                 className="font-medium text-accent hover:underline"
               >
                 Create a vendor account

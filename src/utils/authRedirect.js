@@ -1,10 +1,9 @@
-/**
- * Where to send the vendor after login/signup. Only same-site paths are allowed,
- * so a crafted ?next=https://evil.example link can't bounce users off-site.
- */
-export function getSafeNext(searchParams, fallback = '/invite') {
+export function getSafeNext(searchParams, fallback = '/vendor/dashboard') {
   const next = searchParams.get('next') || '';
-  return next.startsWith('/') && !next.startsWith('//') ? next : fallback;
+
+  return next.startsWith('/') && !next.startsWith('//')
+    ? next
+    : fallback;
 }
 
 /** Carry ?next= across the login <-> signup links. */

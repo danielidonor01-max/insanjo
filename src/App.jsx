@@ -3,6 +3,7 @@ import React from "react";
 import { Routes, Route } from "react-router-dom";
 
 import Home from "./pages/Home";
+import CustomerReactivateAccount from './pages/customer/CustomerReactivateAccount';
 import CustomerResetPassword from "./pages/CustomerResetPassword";
 import VendorResetPassword from "./pages/VendorResetPassword";
 import VendorForgotpassword from "./pages/vendor/Forgotpassword";
@@ -70,6 +71,10 @@ const App = () => {
           <Route path="/customer/login" element={<CustomerLogin />} />
           <Route path="/customer/signup" element={<CustomerSignup />} />
           <Route path="/customer/forgot-password" element={<CustomerForgotPassword />} />
+          <Route
+  path="/customer/reactivate-account"
+  element={<CustomerReactivateAccount />}
+/>
         </Route>
 
         {/* Reached from the reset email, so it works signed in or not */}

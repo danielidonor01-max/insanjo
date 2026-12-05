@@ -150,8 +150,10 @@ export async function verifyOTP(email, otp) {
  * Email + password login. Stores the session on success.
  * @returns {Promise<CustomerSession>}
  */
+
 export async function login(email, password) {
   let data;
+
   try {
     const res = await webApi.post('/customers/login', {
       email: normalizeEmail(email),
@@ -164,24 +166,58 @@ export async function login(email, password) {
         deviceName: navigator.platform || 'Web Browser',
       },
     });
+
     data = unwrap(res);
   } catch (err) {
-    // The API answers a wrong password with a 400 "Invalid credentials".
-    const fallback = 'Incorrect email or password.';
-    const error = toUserError(err, fallback);
-    if (/invalid credentials/i.test(error.userMessage)) {
-      error.userMessage = error.message = fallback;
+    const responseData = unwrap(err.response);
+    
+    // Preserve special authentication responses if the API returns
+    // them with an error status.
+    if (
+      responseData?.requiresDeviceApproval ||
+      responseData?.requiresReactivation
+    ) {
+      data = responseData;
+    } else {
+      const fallback = 'Incorrect email or password.';
+      const error = toUserError(err, fallback);
+
+      if (/invalid credentials/i.test(error.userMessage)) {
+        error.userMessage = error.message = fallback;
+      }
+
+      throw error;
     }
-    throw error;
+  }
+
+  if (data?.requiresDeviceApproval) {
+    return {
+      requiresDeviceApproval: true,
+      approvalId: data.approvalId ?? data.approval?.id ?? null,
+    };
+  }
+
+  if (data?.requiresReactivation) {
+    return {
+      requiresReactivation: true,
+      email: data.email || data.user?.email || data.customer?.email || normalizeEmail(email),
+    };
   }
 
   const session = normalizeSession(data);
+
   if (!session) {
-    const message = data?.message || 'We couldn’t sign you in. Please try again.';
-    throw Object.assign(new Error(message), { userMessage: message });
+    const message =
+      data?.message || 'We couldn’t sign you in. Please try again.';
+
+    throw Object.assign(new Error(message), {
+      userMessage: message,
+    });
   }
+
   return persist(session);
 }
+
 
 /**
  * Starts sign-up: checks the email is free, then has the server email an OTP.
@@ -241,22 +277,52 @@ export async function resendOTP(email) {
  * @param {string} idToken
  * @returns {Promise<CustomerSession>}
  */
+
 export async function googleLogin(idToken) {
   let data;
+
   try {
     const res = await webApi.post('/customers/google-login', { idToken });
     data = unwrap(res);
   } catch (err) {
-    throw toUserError(err, 'Google sign-in failed. Please try again.');
+    const responseData = unwrap(err.response);
+
+    if (responseData?.requiresDeviceApproval) {
+      data = responseData;
+    } else if (responseData?.requiresReactivation) {
+      data = responseData;
+    } else {
+      throw toUserError(err, 'Google sign-in failed. Please try again.');
+    }
+  }
+
+  if (data?.requiresDeviceApproval) {
+    return {
+      requiresDeviceApproval: true,
+      approvalId: data.approvalId ?? data.approval?.id ?? null,
+    };
+  }
+
+  if (data?.requiresReactivation) {
+    return {
+      requiresReactivation: true,
+      email: data.email || data.user?.email || data.customer?.email || '',
+    };
   }
 
   const session = normalizeSession(data);
+
   if (!session) {
     const message = data?.message || 'Google sign-in failed. Please try again.';
-    throw Object.assign(new Error(message), { userMessage: message });
+
+    throw Object.assign(new Error(message), {
+      userMessage: message,
+    });
   }
+
   return persist(session);
 }
+
 
 /** Emails a password-reset link (the link opens /customer/reset-password?token=…). */
 export async function requestPasswordReset(email) {
@@ -275,5 +341,78 @@ export async function resetPassword(token, newPassword) {
     return unwrap(res);
   } catch (err) {
     throw toUserError(err, 'This reset link is invalid or has expired.');
+  }
+}
+
+const REACTIVATE_PHRASE = 'REACTIVATE MY ACCOUNT';
+
+/**
+ * Sends a customer reactivation OTP.
+ * Supports email/password and Google ID-token authentication.
+ */
+export async function sendCustomerReactivateOtp(params) {
+  const body = {
+    phrase: params.phrase || REACTIVATE_PHRASE,
+  };
+
+  if (params.idToken) {
+    body.idToken = params.idToken;
+  } else {
+    body.email = normalizeEmail(params.email);
+    body.password = params.password;
+  }
+
+  try {
+    const res = await webApi.post(
+      '/customers/reactivate-customer/request',
+      body
+    );
+
+    return unwrap(res);
+  } catch (err) {
+    throw toUserError(
+      err,
+      'Failed to send the verification code. Please try again.'
+    );
+  }
+}
+
+/**
+ * Completes customer account reactivation using the OTP request ID.
+ */
+export async function reactivateCustomerAccount({
+  requestId,
+  otp,
+  phrase = REACTIVATE_PHRASE,
+}) {
+  try {
+    const res = await webApi.post('/customers/reactivate-customer', {
+      requestId,
+      otp,
+      phrase,
+    });
+
+    const data = unwrap(res);
+
+    if (!data?.token && !data?.accessToken) {
+      const message =
+        data?.message || 'Your account was reactivated, but no session token was returned.';
+
+      throw Object.assign(new Error(message), {
+        userMessage: message,
+      });
+    }
+
+    return persist({
+      ...normalizeSession(data),
+      isNewUser: false,
+    });
+  } catch (err) {
+    if (err.userMessage) throw err;
+
+    throw toUserError(
+      err,
+      'Failed to reactivate your account. Please try again.'
+    );
   }
 }
