@@ -33,6 +33,8 @@ export function AuthProvider({ children }) {
 
         const currentUser = result?.user ?? null;
 
+       
+
         if (currentUser) {
           setUser(currentUser);
           setStatus("authenticated");

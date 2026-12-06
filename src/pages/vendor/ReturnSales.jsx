@@ -151,7 +151,7 @@ function ReturnSales() {
 
     try {
       const dateQuery = getDateQuery(selectedDate);
-      console.log("Dates", selectedDate, dateQuery);
+      
 
 
       const response = await api.get(

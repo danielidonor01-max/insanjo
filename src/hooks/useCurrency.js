@@ -176,7 +176,7 @@ export default function useCurrency(baseCurrency = "NGN") {
     getCurrencySnapshot
   );
 
-  console.log("useCurrency state:", state);
+  // console.log("useCurrency state:", state);
 
   const displayCurrency =
     state.displayCurrency || "NGN";

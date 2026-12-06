@@ -299,12 +299,14 @@ export async function fetchCurrentUser(role = getSessionRole()) {
     role === "customer" ? "/customers/profile" : "/pages/profile"
   );
 
+  
+
   return {
-    user:
+    user:response??
       response.user ??
       response.data?.user ??
-      response.data ??
-      response,
+      response.data 
+      
   };
 }
 
@@ -319,3 +321,19 @@ export async function fetchReferrals() {
 }
 
 export const isDemoAuth = false;
+
+
+
+export async function linkGoogle(idToken) {
+  if (!idToken) {
+    throw new Error("Google authentication token is required.");
+  }
+
+  return post("/pages/link-google", {
+    token: idToken,
+  });
+}
+
+export async function unlinkGoogle() {
+  return post("/pages/unlink-google", {});
+}

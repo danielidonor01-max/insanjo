@@ -2,16 +2,24 @@
 import React from "react";
 import { Routes, Route } from "react-router-dom";
 import ProductDetails from "./pages/vendor/ProductDetails";
+import BusinessProfile from "./pages/vendor/BusinessProfile";
+import DeleteAccount from "./pages/vendor/DeleteAccount";
+import Support from "./pages/vendor/Support";
+import TrackSupport from "./pages/vendor/TrackSupport";
 
 import Home from "./pages/Home";
 import TransactionDetails from "./pages/vendor/TransactionDetails";
 import Receipt from "./pages/vendor/Receipt";
 import ReturnSales from "./pages/vendor/ReturnSales";
+import Notifications from "./pages/vendor/Notifications";
+import NotificationSettings from "./pages/vendor/NotificationSettings";
+
 import Sales from "./pages/vendor/Sales";
 import NewSale from "./pages/vendor/NewSale";
 import CustomerReactivateAccount from "./pages/customer/CustomerReactivateAccount";
 import CustomerResetPassword from "./pages/CustomerResetPassword";
 import VendorResetPassword from "./pages/VendorResetPassword";
+import Settings from "./pages/vendor/Settings";
 import VendorForgotpassword from "./pages/vendor/Forgotpassword";
 import ReactivateAccount from "./pages/vendor/ReactivateAccount";
 import AccountDeletion from "./pages/AccountDeletion";
@@ -162,6 +170,7 @@ const App = () => {
             path="sales/:saleId"
             element={<TransactionDetails documentType="sale" />}
           />
+          <Route path="notifications" element={<Notifications />} />
           <Route
             path="returns/:returnId"
             element={<TransactionDetails documentType="return" />}
@@ -172,6 +181,13 @@ const App = () => {
           <Route path="products/add" element={<AddNewItem />} />
           <Route path="products/share" element={<ShareInventory />} />
           <Route path="products/:productPublicId" element={<ProductDetails />} />
+          <Route path="settings" element={<Settings />} />
+
+          <Route path="business-profile" element={<BusinessProfile />} />
+          <Route path="support" element={<Support />} />
+          <Route path="settings/delete-account" element={<DeleteAccount />} />
+          <Route path="support/track" element={<TrackSupport />} />
+          <Route path="notifications/settings" element={<NotificationSettings />} />
         </Route>
 
         {/* Public store and product pages */}

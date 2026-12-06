@@ -50,14 +50,16 @@ function findArray(value, keys) {
 }
 
 function getNotificationCount(response) {
+ 
   const data = unwrapResponse(response);
+  
 
   if (typeof data === "number") {
     return data;
   }
 
   const value =
-    data?.unreadCount ??
+    data?.unread ??
     data?.unread_count ??
     data?.count ??
     data?.total ??
