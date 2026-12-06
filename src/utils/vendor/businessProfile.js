@@ -1,3 +1,4 @@
+
 export const BUSINESS_PROFILE_FIELDS = [
   "businessName",
   "businessEmail",
@@ -7,8 +8,19 @@ export const BUSINESS_PROFILE_FIELDS = [
   "closingTime",
 ];
 
+export const BUSINESS_PROFILE_LABELS = {
+  businessName: "Business name",
+  businessEmail: "Business email",
+  businessPhone: "Phone number",
+  businessAddress: "Business address",
+  openingTime: "Opening time",
+  closingTime: "Closing time",
+};
+
 function hasValue(value) {
-  return typeof value === "string" ? value.trim().length > 0 : Boolean(value);
+  return typeof value === "string"
+    ? value.trim().length > 0
+    : Boolean(value);
 }
 
 export function getBusinessName(business) {
@@ -30,12 +42,17 @@ export function getProfileCompletion(user) {
     hasValue(user[field]),
   ).length;
 
-  return Math.round((completed / BUSINESS_PROFILE_FIELDS.length) * 100);
+  return Math.round(
+    (completed / BUSINESS_PROFILE_FIELDS.length) * 100,
+  );
+}
+
+export function getMissingProfileFields(user) {
+  return BUSINESS_PROFILE_FIELDS.filter(
+    (field) => !hasValue(user?.[field]),
+  );
 }
 
 export function isBusinessProfileComplete(user) {
-  console.log("received", user);
-  if (!user) return false;
-
-  return BUSINESS_PROFILE_FIELDS.every((field) => hasValue(user[field]));
+  return getProfileCompletion(user) === 100;
 }

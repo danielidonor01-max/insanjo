@@ -9,6 +9,7 @@ import useCurrency from "../../hooks/useCurrency";
 import DashboardHeader from "../../components/vendor/dashboard/DashboardHeader";
 import DashboardSkeleton from "../../components/vendor/dashboard/DashboardSkeleton";
 import SalesMetricsCarousel from "../../components/vendor/dashboard/SalesMetricsCarousel";
+import BusinessProfileAside from "../../components/vendor/dashboard/BusinessProfileAside";
 import QuickActions from "../../components/vendor/dashboard/QuickActions";
 import RecentSales from "../../components/vendor/dashboard/RecentSales";
 
@@ -84,22 +85,19 @@ export default function VendorHome() {
     [user, dashboard.profile, dashboard.business]
   );
 
-  const isComplete = useMemo(
-    () => isBusinessProfileComplete(businessProfile.businessProfile),
-    [businessProfile]
-  );
+  const profileDetails =
+    businessProfile.businessProfile ?? businessProfile;
 
-  console.log("Business profile Complete:", isComplete);
-  console.log("Business profile:", businessProfile);
+  const isComplete = useMemo(
+    () => isBusinessProfileComplete(profileDetails),
+    [profileDetails]
+  );
 
   const baseCurrency = getCurrencyCode(
     dashboard.business?.businessProfile?.base_currency
   );
 
-  const {
-    displayCurrency,
-    loading: currencyLoading,
-  } = useCurrency(baseCurrency);
+  const { displayCurrency } = useCurrency(baseCurrency);
 
   const currency = displayCurrency || baseCurrency || "NGN";
 
@@ -119,7 +117,7 @@ export default function VendorHome() {
         notificationCount={dashboard.notifications}
       />
 
-      <main className="mx-auto max-w-360 px-4 py-8 sm:px-6 lg:px-8">
+      <main className="mx-auto max-w-360 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
         <DashboardError
           message={error}
           onRetry={handleRefresh}
@@ -128,26 +126,36 @@ export default function VendorHome() {
         {loading ? (
           <DashboardSkeleton />
         ) : (
-          <>
-            <SalesMetricsCarousel
-              analytics={analytics}
-              currency={currency}
-              baseCurrency={baseCurrency}
+          <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_280px] xl:gap-8">
+
+            {/* Main dashboard */}
+            <div className="min-w-0 space-y-6">
+              <SalesMetricsCarousel
+                analytics={analytics}
+                currency={currency}
+                baseCurrency={baseCurrency}
+              />
+
+              <QuickActions isComplete={isComplete} />
+
+              <RecentSales
+                sales={dashboard.sales}
+                currency={currency}
+                baseCurrency={baseCurrency}
+              />
+
+              <footer className="flex flex-col justify-between gap-2 border-t border-line pt-5 text-xs text-muted sm:flex-row">
+                <span>Insanjo Vendor Workspace</span>
+                <span>Manage your business in one place.</span>
+              </footer>
+            </div>
+
+            {/* Desktop aside; naturally moves below content on smaller screens */}
+            <BusinessProfileAside
+              businessProfile={profileDetails}
             />
 
-            <QuickActions isComplete={isComplete} />
-
-            <RecentSales
-              sales={dashboard.sales}
-              currency={currency}
-              baseCurrency={baseCurrency}
-            />
-
-            <footer className="mt-8 flex flex-col justify-between gap-2 border-t border-line pt-5 text-xs text-muted sm:flex-row">
-              <span>Insanjo Vendor Workspace</span>
-              <span>Manage your business in one place.</span>
-            </footer>
-          </>
+          </div>
         )}
       </main>
     </div>

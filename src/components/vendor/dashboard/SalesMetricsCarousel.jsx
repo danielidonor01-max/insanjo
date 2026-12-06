@@ -34,6 +34,7 @@ function SalesMetricCard({
   metric,
   currency,
   hidden,
+  dashboard = false,
 }) {
   const isPositive = metric.change >= 0;
   const TrendIcon = isPositive ? TrendingUp : TrendingDown;
