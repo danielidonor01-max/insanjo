@@ -57,17 +57,17 @@ export default function Hero() {
 
         <div className="reveal mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
           <a
-            href="#waitlist"
+            href="/customer/login"
             className="group inline-flex w-full items-center justify-center gap-2 rounded-full bg-ink px-7 py-3.5 text-sm font-semibold text-canvas transition-all duration-300 hover:bg-accent sm:w-auto"
           >
-            Join Now
+            Find Products & Stores
             <ArrowRight size={16} className="transition-transform duration-300 group-hover:translate-x-1" />
           </a>
           <a
-            href="#how"
+            href="/login"
             className="inline-flex w-full items-center justify-center rounded-full border border-line-strong bg-surface px-7 py-3.5 text-sm font-semibold text-ink transition-colors hover:border-ink sm:w-auto"
           >
-            See how it works
+            Manage your Store
           </a>
         </div>
       </motion.div>

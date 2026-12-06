@@ -73,11 +73,7 @@ function RecentSaleItem({ sale, currency, baseCurrency }) {
   const title = getSaleTitle(sale);
 
   const originalCurrency = String(
-    sale?.originalCurrency ||
-      sale?.original_currency ||
-      sale?.currency ||
-      baseCurrency ||
-      "NGN"
+    baseCurrency || "NGN"
   ).trim().toUpperCase();
 
   const displayCurrency = String(currency || "NGN")
@@ -96,14 +92,14 @@ function RecentSaleItem({ sale, currency, baseCurrency }) {
       }
 
       if (originalCurrency === displayCurrency) {
-     
+
         setConvertedAmount(amount);
         return;
       }
 
       setConvertedAmount(null);
 
-      
+
 
       try {
         const result = await convertCurrency(
@@ -151,11 +147,10 @@ function RecentSaleItem({ sale, currency, baseCurrency }) {
         </div>
 
         <span
-          className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1.5 text-[11px] font-semibold ${
-            isReturn
+          className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1.5 text-[11px] font-semibold ${isReturn
               ? "bg-[#FFE0E0] text-[#EF3D3D]"
               : "bg-[#C7FFE7] text-[#00A861]"
-          }`}
+            }`}
         >
           {isReturn ? (
             <ArrowDownRight size={13} />
@@ -173,9 +168,8 @@ function RecentSaleItem({ sale, currency, baseCurrency }) {
         </p>
 
         <p
-          className={`shrink-0 text-sm font-semibold tabular-nums ${
-            isReturn ? "text-[#EF3D3D]" : "text-[#00A861]"
-          }`}
+          className={`shrink-0 text-sm font-semibold tabular-nums ${isReturn ? "text-[#EF3D3D]" : "text-[#00A861]"
+            }`}
         >
           {isReturn ? "-" : "+"}
           {convertedAmount === null

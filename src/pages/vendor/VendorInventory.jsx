@@ -3,7 +3,6 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import {
     AlertTriangle,
-    ArrowDownUp,
     ArrowRight,
     Barcode,
     Boxes,
@@ -17,6 +16,8 @@ import {
 } from "lucide-react";
 
 import api from "../../services/webApi";
+
+const conversionCache = new Map();
 
 function unwrap(value) {
     let result = value;
@@ -86,11 +87,47 @@ function getImage(product) {
 function getProductId(product, index) {
     return (
         product?.productPublicId ??
+        product?.public_id ??
         product?.product_public_id ??
         product?._id ??
         product?.id ??
         `product-${index}`
     );
+}
+
+function getBaseCurrency(profile, business, user) {
+    // console.log(business)
+    return getCurrencyCode(
+        business?.base_currency,
+        business?.baseCurrency,
+        business?.currency,
+        business?.business?.base_currency,
+        business?.business?.baseCurrency,
+        business?.business?.currency,
+        profile?.base_currency,
+        profile?.baseCurrency,
+        profile?.currency,
+        user?.base_currency,
+        user?.baseCurrency,
+        user?.currency
+    );
+}
+
+function getCurrencyCode(...values) {
+    const currency = values.find(
+        (value) => typeof value === "string" && value.trim()
+    );
+
+    return (currency || "NGN").trim().toUpperCase();
+}
+
+function getProductCurrency(product, baseCurrency) {
+    return String(
+        product?.originalCurrency ??
+        product?.original_currency ??
+        product?.currency ??
+        baseCurrency
+    ).toUpperCase();
 }
 
 function getCurrencyAmount(amount, currency = "NGN") {
@@ -99,21 +136,43 @@ function getCurrencyAmount(amount, currency = "NGN") {
             style: "currency",
             currency,
             maximumFractionDigits: 2,
-        }).format(amount);
+        }).format(Number(amount) || 0);
     } catch {
-        return `${currency} ${Number(amount).toLocaleString()}`;
+        return `${currency} ${(Number(amount) || 0).toLocaleString()}`;
     }
 }
 
-function getCurrency(profile, business) {
-    return (
-        business?.base_currency ??
-        business?.baseCurrency ??
-        profile?.base_currency ??
-        profile?.baseCurrency ??
-        profile?.currency ??
-        "NGN"
-    );
+async function convertAmount(amount, fromCurrency, toCurrency) {
+  const value = Number(amount) || 0;
+  const from = String(fromCurrency || "NGN").toUpperCase();
+  const to = String(toCurrency || "NGN").toUpperCase();
+// console.log(`Converting currency: ${fromCurrency} , to: ${toCurrency} , amount: ${amount}`);
+  if (!value || from === to) return value;
+
+  const cacheKey = `${from}_${to}_${value}`;
+
+  if (conversionCache.has(cacheKey)) {
+    return conversionCache.get(cacheKey);
+  }
+
+  try {
+    const response = await api.get("/pages/convert", {
+      params: { from, to, amount: value },
+    });
+
+    const converted = Number(response.data?.convertedAmount);
+
+    if (Number.isFinite(converted)) {
+      conversionCache.set(cacheKey, converted);
+      return converted;
+    }
+
+    console.error("Currency conversion response:", response.data);
+    return value;
+  } catch (error) {
+    console.error("Currency conversion error:", error?.response?.data || error);
+    return value;
+  }
 }
 
 function StatCard({
@@ -147,10 +206,11 @@ function StatCard({
             type="button"
             onClick={onClick}
             aria-pressed={active}
-            className={`min-w-0 rounded-xl border p-5 text-left transition-colors sm:rounded-2xl sm:p-6 ${active
-                ? colors.active
-                : "border-line bg-surface hover:bg-canvas"
-                }`}
+            className={`min-w-0 rounded-xl border p-5 text-left transition-colors sm:rounded-2xl sm:p-6 ${
+                active
+                    ? colors.active
+                    : "border-line bg-surface hover:bg-canvas"
+            }`}
         >
             <div className="flex items-center justify-between gap-2">
                 <p className="truncate text-[10px] font-medium text-muted sm:text-xs">
@@ -176,14 +236,11 @@ function StatCard({
     );
 }
 
-
-
-
-
-function ProductCard({ product, currency }) {
+function ProductCard({ product, currency, index, displayPrice }) {
     const stock = getStock(product);
     const threshold = getThreshold(product);
     const image = getImage(product);
+    const productId = getProductId(product, index);
 
     const [imageError, setImageError] = useState(false);
 
@@ -218,8 +275,11 @@ function ProductCard({ product, currency }) {
     const showImage = Boolean(image) && !imageError;
 
     return (
-        <article className="group w-full overflow-hidden rounded-xl border border-line bg-surface transition-colors hover:border-line-strong">
-            {/* Product image */}
+        <Link
+            to={`/vendor/products/${encodeURIComponent(productId)}`}
+            aria-label={`View ${product.name || "product"} details`}
+            className="group block w-full overflow-hidden rounded-xl border border-line bg-surface transition-colors hover:border-line-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        >
             <div className="relative aspect-5/4 overflow-hidden bg-canvas">
                 {showImage ? (
                     <img
@@ -240,19 +300,16 @@ function ProductCard({ product, currency }) {
                     </div>
                 )}
 
-                {/* Image gradient */}
                 {showImage && (
                     <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/25 via-transparent to-transparent" />
                 )}
 
-                {/* Stock status */}
                 <span
                     className={`absolute left-3 top-3 rounded-full px-2.5 py-1 text-[10px] font-semibold backdrop-blur-sm ${stockStatus.className}`}
                 >
                     {stockStatus.label}
                 </span>
 
-                {/* Barcode */}
                 {(product.barcode || product.productBarcode) && (
                     <span className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-black/40 text-white backdrop-blur-md">
                         <Barcode size={15} />
@@ -260,7 +317,6 @@ function ProductCard({ product, currency }) {
                 )}
             </div>
 
-            {/* Product details */}
             <div className="p-3.5 sm:p-4">
                 <h3 className="truncate text-sm font-semibold tracking-tight text-ink">
                     {product.name || "Unnamed product"}
@@ -272,7 +328,7 @@ function ProductCard({ product, currency }) {
 
                 <div className="mt-3 flex items-center justify-between gap-2 border-t border-line pt-3">
                     <p className="truncate text-sm font-bold tracking-tight text-ink">
-                        {getCurrencyAmount(getPrice(product), currency)}
+                        {getCurrencyAmount(displayPrice ?? getPrice(product), currency)}
                     </p>
 
                     <div className="flex shrink-0 items-center gap-1.5 text-[11px] text-muted">
@@ -281,11 +337,9 @@ function ProductCard({ product, currency }) {
                     </div>
                 </div>
             </div>
-        </article>
+        </Link>
     );
 }
-
-
 
 function ProductSkeleton() {
     return (
@@ -305,6 +359,9 @@ export default function VendorInventory() {
     const [profile, setProfile] = useState(null);
     const [business, setBusiness] = useState(null);
 
+    const [displayCurrency, setDisplayCurrency] = useState("NGN");
+    const [displayPrices, setDisplayPrices] = useState({});
+
     const [query, setQuery] = useState("");
     const [filter, setFilter] = useState("all");
 
@@ -322,20 +379,23 @@ export default function VendorInventory() {
         setError("");
 
         try {
-            const [productsResponse, profileResponse, businessResponse] =
-                await Promise.allSettled([
-                    api.get("/products"),
-                    api.get("/pages/profile"),
-                    api.get("/pages/business-profile"),
-                ]);
+            const [
+                productsResponse,
+                profileResponse,
+                businessResponse,
+                currencyResponse,
+            ] = await Promise.allSettled([
+                api.get("/products"),
+                api.get("/pages/profile"),
+                api.get("/pages/business-profile"),
+                api.get("/pages/currency"),
+            ]);
 
             if (productsResponse.status !== "fulfilled") {
                 throw productsResponse.reason;
             }
 
-            const productList = getProducts(productsResponse.value);
-
-            setProducts(productList);
+            setProducts(getProducts(productsResponse.value));
 
             if (profileResponse.status === "fulfilled") {
                 setProfile(unwrap(profileResponse.value));
@@ -344,6 +404,15 @@ export default function VendorInventory() {
             if (businessResponse.status === "fulfilled") {
                 const data = unwrap(businessResponse.value);
                 setBusiness(data?.businessProfile ?? data);
+            }
+
+            if (currencyResponse.status === "fulfilled") {
+                const data = unwrap(currencyResponse.value);
+                const selectedCurrency = String(
+                    data?.currency ?? "NGN"
+                ).toUpperCase();
+
+                setDisplayCurrency(selectedCurrency);
             }
         } catch (err) {
             console.error("Inventory loading error:", err);
@@ -362,7 +431,49 @@ export default function VendorInventory() {
         void loadInventory();
     }, [loadInventory]);
 
-    const currency = getCurrency(profile, business);
+    const baseCurrency = getBaseCurrency(profile, business, profile);
+
+    useEffect(() => {
+        let cancelled = false;
+
+        async function loadDisplayPrices() {
+            if (!products.length) {
+                setDisplayPrices({});
+                return;
+            }
+
+            const results = await Promise.all(
+                products.map(async (product, index) => {
+                    const id = getProductId(product, index);
+                    const price = getPrice(product);
+                    const sourceCurrency = getProductCurrency(
+                        product,
+                        baseCurrency
+                    );
+
+                    console.log(product)
+
+                    const convertedPrice = await convertAmount(
+                        price,
+                        baseCurrency,
+                        displayCurrency
+                    );
+
+                    return [id, convertedPrice];
+                })
+            );
+
+            if (cancelled) return;
+
+            setDisplayPrices(Object.fromEntries(results));
+        }
+
+        void loadDisplayPrices();
+
+        return () => {
+            cancelled = true;
+        };
+    }, [products, baseCurrency, displayCurrency]);
 
     const stats = useMemo(() => {
         const totalUnits = products.reduce(
@@ -380,7 +491,13 @@ export default function VendorInventory() {
         ).length;
 
         const inventoryValue = products.reduce(
-            (sum, product) => sum + getStock(product) * getPrice(product),
+            (sum, product, index) => {
+                const id = getProductId(product, index);
+                const price =
+                    displayPrices[id] ?? getPrice(product);
+
+                return sum + getStock(product) * price;
+            },
             0
         );
 
@@ -391,7 +508,7 @@ export default function VendorInventory() {
             outOfStock,
             inventoryValue,
         };
-    }, [products]);
+    }, [products, displayPrices]);
 
     const filteredProducts = useMemo(() => {
         const search = query.trim().toLowerCase();
@@ -426,27 +543,19 @@ export default function VendorInventory() {
 
     return (
         <main className="min-h-screen bg-canvas">
-
-            {/* Top header */}
             <header className="sticky top-0 z-30 border-b border-line bg-canvas/90 backdrop-blur-xl">
                 <div className="mx-auto flex min-h-18 max-w-360 items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
-
                     <div className="min-w-0">
-                        <div className="flex flex-wrap items-center gap-2">
-                            <h1 className=" font-semibold tracking-tight text-ink">
-                                Inventory
-                            </h1>
+                        <h1 className="font-semibold tracking-tight text-ink">
+                            Inventory
+                        </h1>
 
-
-                        </div>
-
-                        <p className="mt-1 text-[11px] text-muted ">
+                        <p className="mt-1 text-[11px] text-muted">
                             Manage your products and stock levels.
                         </p>
                     </div>
 
-                    {/* Actions */}
-                    <div className="flex  shrink-0 items-center gap-2">
+                    <div className="flex shrink-0 items-center gap-2">
                         <button
                             type="button"
                             onClick={() => void loadInventory(true)}
@@ -486,8 +595,6 @@ export default function VendorInventory() {
             </header>
 
             <div className="mx-auto max-w-360 space-y-5 px-4 py-5 sm:space-y-6 sm:px-6 sm:py-6 lg:px-8">
-
-                {/* Stat dashboard */}
                 <section className="grid grid-cols-3 gap-2.5 sm:gap-3">
                     <StatCard
                         title="Total products"
@@ -520,12 +627,8 @@ export default function VendorInventory() {
                     />
                 </section>
 
-
-
                 <section className="space-y-4">
                     <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-
-
                         <div className="relative w-full sm:max-w-sm">
                             <Search
                                 size={16}
@@ -554,10 +657,11 @@ export default function VendorInventory() {
                                 type="button"
                                 onClick={() => setFilter(value)}
                                 aria-pressed={filter === value}
-                                className={`shrink-0 rounded-full border px-3.5 py-2 text-xs font-medium transition-colors ${filter === value
-                                    ? "border-primary bg-store-primary text-white"
-                                    : "border-line bg-surface text-muted hover:bg-canvas"
-                                    }`}
+                                className={`shrink-0 rounded-full border px-3.5 py-2 text-xs font-medium transition-colors ${
+                                    filter === value
+                                        ? "border-primary bg-store-primary text-white"
+                                        : "border-line bg-surface text-muted hover:bg-canvas"
+                                }`}
                             >
                                 {label}
                             </button>
@@ -589,13 +693,19 @@ export default function VendorInventory() {
                         </div>
                     ) : filteredProducts.length > 0 ? (
                         <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-4">
-                            {filteredProducts.map((product, index) => (
-                                <ProductCard
-                                    key={getProductId(product, index)}
-                                    product={product}
-                                    currency={currency}
-                                />
-                            ))}
+                            {filteredProducts.map((product, index) => {
+                                const id = getProductId(product, index);
+
+                                return (
+                                    <ProductCard
+                                        key={id}
+                                        product={product}
+                                        index={index}
+                                        currency={displayCurrency}
+                                        displayPrice={displayPrices[id]}
+                                    />
+                                );
+                            })}
                         </div>
                     ) : (
                         <div className="flex min-h-75 flex-col items-center justify-center rounded-2xl border border-dashed border-line bg-surface px-5 text-center">
@@ -631,7 +741,8 @@ export default function VendorInventory() {
                             )}
                         </div>
                     )}
-                </section></div>
+                </section>
+            </div>
         </main>
     );
 }

@@ -26,9 +26,14 @@ import PasswordStrength from "../components/PasswordStrength";
 import AuthBrandPanel from "../components/auth/AuthBrandPanel";
 import SEO from "../components/SEO";
 import Logo from "../components/Logo";
+import { GoogleButton } from "../components/auth/ui";
+
 import { useAuth } from "../hooks/useAuth";
-import { getSafeNext, withNext } from "../utils/authRedirect";
+import { useGoogleSignIn } from "../hooks/useGoogleSignIn";
+
+import { withNext } from "../utils/authRedirect";
 import { getAppDeepLink, APP_STORE_URL } from "../utils/appLinks";
+
 import {
   REFERRAL_FORMAT,
   normalizeCode,
@@ -80,7 +85,8 @@ export default function VendorSignup() {
 
   const { user, isAuthenticated, logout } = useAuth();
 
-  const next = searchParams.get("next");
+
+
   const linkCode = normalizeCode(searchParams.get("ref"));
   const invitedCode = linkCode || getInvitedByCode();
 
@@ -108,6 +114,11 @@ export default function VendorSignup() {
   const [otp, setOtp] = useState("");
   const [resendCountdown, setResendCountdown] = useState(0);
   const [resending, setResending] = useState(false);
+
+  const google = useGoogleSignIn({
+    role: "vendor",
+    onError: setError,
+  });
 
   const firstFieldRef = useRef(null);
   const otpFieldRef = useRef(null);
@@ -298,8 +309,8 @@ export default function VendorSignup() {
     } catch (err) {
       setError(
         err.userMessage ||
-          err.message ||
-          "Something went wrong. Please try again."
+        err.message ||
+        "Something went wrong. Please try again."
       );
     } finally {
       setLoading(false);
@@ -336,8 +347,8 @@ export default function VendorSignup() {
     } catch (err) {
       setError(
         err.userMessage ||
-          err.message ||
-          "Unable to verify your code. Please try again."
+        err.message ||
+        "Unable to verify your code. Please try again."
       );
     } finally {
       setLoading(false);
@@ -364,8 +375,8 @@ export default function VendorSignup() {
     } catch (err) {
       setError(
         err.userMessage ||
-          err.message ||
-          "Unable to resend your verification code."
+        err.message ||
+        "Unable to resend your verification code."
       );
     } finally {
       setResending(false);
@@ -381,7 +392,7 @@ export default function VendorSignup() {
   const iconClass =
     "pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-faint";
 
-  // ── Verified screen ──
+  // Verified screen
   if (success) {
     return (
       <>
@@ -402,8 +413,9 @@ export default function VendorSignup() {
             </h1>
 
             <p className="mt-2 text-sm leading-relaxed text-muted">
-              Your registration has been verified, {form.fullName.trim().split(" ")[0]}.
-              Continue in the Insanjo app to log in and set up your store.
+              Your registration has been verified,{" "}
+              {form.fullName.trim().split(" ")[0]}. Continue in the Insanjo app
+              to log in and set up your store.
             </p>
 
             <div className="mt-6 rounded-xl border border-line bg-surface px-4 py-3.5">
@@ -454,7 +466,7 @@ export default function VendorSignup() {
     );
   }
 
-  // ── Split-screen layout ──
+  // Split-screen layout
   return (
     <>
       <SEO {...SEO_PROPS} />
@@ -543,7 +555,9 @@ export default function VendorSignup() {
                       value={otp}
                       onChange={(event) => {
                         setOtp(
-                          event.target.value.replace(/\D/g, "").slice(0, OTP_LENGTH)
+                          event.target.value
+                            .replace(/\D/g, "")
+                            .slice(0, OTP_LENGTH)
                         );
                         if (error) setError("");
                       }}
@@ -599,9 +613,9 @@ export default function VendorSignup() {
                         Sending…
                       </>
                     ) : resendCountdown > 0 ? (
-                      `Resend code in ${Math.floor(resendCountdown / 60)}:${String(
-                        resendCountdown % 60
-                      ).padStart(2, "0")}`
+                      `Resend code in ${Math.floor(
+                        resendCountdown / 60
+                      )}:${String(resendCountdown % 60).padStart(2, "0")}`
                     ) : (
                       <>
                         <RefreshCw size={13} />
@@ -882,7 +896,7 @@ export default function VendorSignup() {
 
                   <button
                     type="submit"
-                    disabled={loading}
+                    disabled={loading || google.busy}
                     className="flex w-full items-center justify-center gap-2 rounded-lg bg-ink px-5 py-3 text-sm font-semibold text-canvas transition-all duration-300 hover:bg-accent disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     {loading ? (
@@ -895,6 +909,21 @@ export default function VendorSignup() {
                     )}
                   </button>
                 </form>
+
+                <div className="my-6 flex items-center gap-3">
+                  <div className="h-px flex-1 bg-line" />
+                  <span className="text-xs text-faint">
+                    OR SIGN UP WITH
+                  </span>
+                  <div className="h-px flex-1 bg-line" />
+                </div>
+
+                <GoogleButton
+                  onCredential={google.handleCredential}
+                  onError={setError}
+                  busy={google.busy}
+                  disabled={loading || resending}
+                />
 
                 <p className="mt-8 text-center text-xs text-faint">
                   Already have an account?{" "}

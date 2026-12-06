@@ -1,9 +1,15 @@
 
 import React from "react";
 import { Routes, Route } from "react-router-dom";
+import ProductDetails from "./pages/vendor/ProductDetails";
 
 import Home from "./pages/Home";
-import CustomerReactivateAccount from './pages/customer/CustomerReactivateAccount';
+import TransactionDetails from "./pages/vendor/TransactionDetails";
+import Receipt from "./pages/vendor/Receipt";
+import ReturnSales from "./pages/vendor/ReturnSales";
+import Sales from "./pages/vendor/Sales";
+import NewSale from "./pages/vendor/NewSale";
+import CustomerReactivateAccount from "./pages/customer/CustomerReactivateAccount";
 import CustomerResetPassword from "./pages/CustomerResetPassword";
 import VendorResetPassword from "./pages/VendorResetPassword";
 import VendorForgotpassword from "./pages/vendor/Forgotpassword";
@@ -32,8 +38,9 @@ import AddNewItem from "./pages/vendor/AddNewItem";
 import ShareInventory from "./pages/vendor/ShareInventory";
 
 import ProtectedRoute from "./components/ProtectedRoute";
+import VendorLayout from "./components/vendor/VendorLayout";
 
-// Customer web auth (mirrors the mobile app)
+// Customer web auth
 import GuestRoute from "./components/auth/GuestRoute";
 import AccountType from "./pages/auth/AccountType";
 import CustomerGetStarted from "./pages/customer/GetStarted";
@@ -63,22 +70,28 @@ const App = () => {
 
         <Route path="/device-approval" element={<DeviceApproval />} />
 
-        {/* Customer web auth: guests only (signed-in customers go home) */}
+        {/* Guest authentication routes */}
         <Route element={<GuestRoute role="customer" />}>
           <Route path="/get-started" element={<AccountType />} />
           <Route path="/vendor/get-started" element={<VendorGetStarted />} />
           <Route path="/customer" element={<CustomerGetStarted />} />
           <Route path="/customer/login" element={<CustomerLogin />} />
           <Route path="/customer/signup" element={<CustomerSignup />} />
-          <Route path="/customer/forgot-password" element={<CustomerForgotPassword />} />
           <Route
-  path="/customer/reactivate-account"
-  element={<CustomerReactivateAccount />}
-/>
+            path="/customer/forgot-password"
+            element={<CustomerForgotPassword />}
+          />
+          <Route
+            path="/customer/reactivate-account"
+            element={<CustomerReactivateAccount />}
+          />
         </Route>
 
-        {/* Reached from the reset email, so it works signed in or not */}
-        <Route path="/customer/reset-password" element={<CustomerResetPasswordForm />} />
+        {/* Customer routes */}
+        <Route
+          path="/customer/reset-password"
+          element={<CustomerResetPasswordForm />}
+        />
 
         <Route
           path="/customer/home"
@@ -89,91 +102,82 @@ const App = () => {
           }
         />
 
+        {/* Referral and invitation routes */}
         <Route path="/auth/cus" element={<CustomerReferral />} />
         <Route path="/auth/ven" element={<VendorReferral />} />
-
         <Route path="/invite" element={<InviteVendors />} />
 
+        {/* Password management */}
         <Route
           path="/customers/reset-password"
           element={<CustomerResetPassword />}
         />
-
         <Route
           path="/vendors/reset-password"
           element={<VendorResetPassword />}
         />
-
         <Route
           path="/reactivate-account"
           element={<ReactivateAccount />}
         />
-
         <Route
           path="/vendors/forgot-password"
           element={<VendorForgotpassword />}
         />
-
         <Route
           path="/customers/set-password"
           element={<CustomerSetPassword />}
         />
-
         <Route
           path="/vendors/set-password"
           element={<VendorSetPassword />}
         />
 
+        {/* Legal pages */}
         <Route
           path="/legal/account-deletion"
           element={<AccountDeletion />}
         />
-
         <Route
           path="/legal/terms-and-privacy"
           element={<TermsAndPrivacy />}
         />
 
-        {/* Protected vendor pages */}
+        {/* Protected vendor workspace */}
         <Route
-          path="/vendor/dashboard"
+          path="/vendor"
           element={
             <ProtectedRoute>
-              <VendorHome />
+              <VendorLayout />
             </ProtectedRoute>
           }
-        />
 
-        <Route
-          path="/vendor/products"
-          element={
-            <ProtectedRoute>
-              <VendorInventory />
-            </ProtectedRoute>
-          }
-        />
+        >
+          <Route path="returns" element={<ReturnSales />} />
+          <Route path="dashboard" element={<VendorHome />} />
 
-        <Route
-          path="/vendor/products/add"
-          element={
-            <ProtectedRoute>
-              <AddNewItem />
-            </ProtectedRoute>
-          }
-        />
+          <Route path="sales" element={<Sales />} />
+          <Route path="sales/new" element={<NewSale />} />
+          <Route
+            path="sales/:saleId"
+            element={<TransactionDetails documentType="sale" />}
+          />
+          <Route
+            path="returns/:returnId"
+            element={<TransactionDetails documentType="return" />}
+          />
+          <Route path="receipt" element={<Receipt />} />
 
-        <Route
-          path="/vendor/products/share"
-          element={
-            <ProtectedRoute>
-              <ShareInventory />
-            </ProtectedRoute>
-          }
-        />
+          <Route path="products" element={<VendorInventory />} />
+          <Route path="products/add" element={<AddNewItem />} />
+          <Route path="products/share" element={<ShareInventory />} />
+          <Route path="products/:productPublicId" element={<ProductDetails />} />
+        </Route>
 
         {/* Public store and product pages */}
         <Route path="/store/:storeId" element={<PublicStore />} />
         <Route path="/product/:productId" element={<ViewProduct />} />
+
 
         <Route path="*" element={<Home />} />
       </Routes>

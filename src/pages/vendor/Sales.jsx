@@ -1,0 +1,622 @@
+
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { Link } from "react-router-dom";
+import {
+  ArrowDownRight,
+  ArrowRight,
+  CalendarDays,
+  CheckCircle2,
+  CircleAlert,
+  Download,
+  RefreshCw,
+  Search,
+  Wallet,
+  X,
+} from "lucide-react";
+
+import { useAuthContext } from "../../context/AuthContext";
+import useVendorDashboard from "../../hooks/vendor/useVendorDashboard";
+import useCurrency from "../../hooks/useCurrency";
+
+import SalesMetricsCarousel from "../../components/vendor/dashboard/SalesMetricsCarousel";
+
+import { calculateSalesAnalytics } from "../../utils/vendor/salesAnalytics";
+import {
+  getSaleAmount,
+  getSaleDate,
+  getSaleId,
+  getSaleItemCount,
+  getSalePaymentMethod,
+  getSaleTitle,
+  isReturnSale,
+} from "../../utils/vendor/salesHelpers";
+import { getCurrencyCode, formatCurrency } from "../../utils/vendor/currency";
+import { convertCurrency } from "../../utils/vendor/currencyConversion";
+
+function getUserName(...sources) {
+  for (const user of sources) {
+    const name =
+      user?.firstName ||
+      user?.first_name ||
+      user?.firstname ||
+      user?.name?.split(" ")?.[0] ||
+      user?.fullName?.split(" ")?.[0] ||
+      user?.full_name?.split(" ")?.[0];
+
+    if (name) return name;
+  }
+
+  return "there";
+}
+
+function formatDate(date) {
+  if (!date) return "Date unavailable";
+
+  return date.toLocaleDateString("en-US", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
+}
+
+function formatTime(date) {
+  if (!date) return "";
+
+  return date.toLocaleTimeString("en-US", {
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true,
+  });
+}
+
+function getLocalDateKey(date) {
+  if (!date) return "";
+
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+
+  return `${year}-${month}-${day}`;
+}
+
+function escapeCSV(value) {
+  const text = String(value ?? "");
+  return `"${text.replace(/"/g, '""')}"`;
+}
+
+function downloadSalesCSV(sales, convertedAmounts, currency) {
+  const headers = [
+    "Transaction ID",
+    "Date",
+    "Time",
+    "Type",
+    "Items",
+    "Quantity",
+    "Payment Method",
+    "Amount",
+    "Currency",
+  ];
+
+  const rows = sales.map((sale, index) => {
+    const date = getSaleDate(sale);
+    const isReturn = isReturnSale(sale);
+    const amount = convertedAmounts[index];
+
+    return [
+      getSaleId(sale, index),
+      date ? formatDate(date) : "",
+      date ? formatTime(date) : "",
+      isReturn ? "Return" : "Sale",
+      getSaleTitle(sale),
+      getSaleItemCount(sale),
+      getSalePaymentMethod(sale),
+      amount === undefined ? getSaleAmount(sale) : amount,
+      currency,
+    ];
+  });
+
+  const csv = [headers, ...rows]
+    .map((row) => row.map(escapeCSV).join(","))
+    .join("\r\n");
+
+  const blob = new Blob(["\uFEFF", csv], {
+    type: "text/csv;charset=utf-8;",
+  });
+
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+
+  link.href = url;
+  link.download = `insanjo-sales-${getLocalDateKey(new Date())}.csv`;
+
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+
+  URL.revokeObjectURL(url);
+}
+
+function SaleRow({ sale, index, currency, convertedAmount }) {
+  const isReturn = isReturnSale(sale);
+  const date = getSaleDate(sale);
+  const amount = Math.abs(
+    Number(convertedAmount ?? getSaleAmount(sale)) || 0
+  );
+
+  const transactionId = getSaleId(sale, index);
+  const detailPath = isReturn
+    ? `/vendor/returns/${encodeURIComponent(String(transactionId))}`
+    : `/vendor/sales/${encodeURIComponent(String(transactionId))}`;
+
+  return (
+    <Link
+      to={detailPath}
+      className="group grid grid-cols-1 gap-4 px-4 py-4 transition-colors hover:bg-canvas/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent sm:px-5 lg:grid-cols-[minmax(0,1.7fr)_minmax(115px,0.8fr)_minmax(110px,0.7fr)_minmax(120px,0.8fr)] lg:items-center"
+    >
+      <div className="flex min-w-0 items-center gap-3">
+        <div
+          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
+            isReturn
+              ? "bg-[#FFE0E0] text-[#EF3D3D]"
+              : "bg-[#C7FFE7] text-[#00A861]"
+          }`}
+        >
+          {isReturn ? (
+            <ArrowDownRight size={19} />
+          ) : (
+            <CheckCircle2 size={19} />
+          )}
+        </div>
+
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-sm font-semibold text-ink">
+            {getSaleTitle(sale) || "No items"}
+          </p>
+
+          <p className="mt-1 text-xs text-muted">
+            {getSaleItemCount(sale)} item(s)
+            <span className="mx-1.5 text-faint">·</span>
+            {getSalePaymentMethod(sale)}
+          </p>
+        </div>
+
+        <ArrowRight
+          size={16}
+          className="shrink-0 text-muted transition-transform group-hover:translate-x-1 group-hover:text-accent"
+        />
+      </div>
+
+      <div className="flex items-center justify-between gap-3 lg:block">
+        <span className="text-xs text-muted lg:hidden">Date</span>
+
+        <div className="text-right lg:text-left">
+          <p className="text-sm font-medium text-ink">
+            {formatDate(date)}
+          </p>
+          <p className="mt-1 text-xs text-muted">
+            {formatTime(date)}
+          </p>
+        </div>
+      </div>
+
+      <div className="flex items-center justify-between lg:block">
+        <span className="text-xs text-muted lg:hidden">Status</span>
+
+        <span
+          className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-[11px] font-semibold ${
+            isReturn
+              ? "bg-[#FFE0E0] text-[#EF3D3D]"
+              : "bg-[#C7FFE7] text-[#00A861]"
+          }`}
+        >
+          {isReturn ? "Returned" : "Completed"}
+        </span>
+      </div>
+
+      <div className="flex items-center justify-between lg:block lg:text-right">
+        <span className="text-xs text-muted lg:hidden">Amount</span>
+
+        <p
+          className={`text-sm font-semibold tabular-nums ${
+            isReturn ? "text-[#EF3D3D]" : "text-[#00A861]"
+          }`}
+        >
+          {isReturn ? "-" : "+"}
+          {formatCurrency(amount, currency)}
+        </p>
+      </div>
+    </Link>
+  );
+}
+
+function EmptySales({ filtered }) {
+  return (
+    <div className="flex min-h-64 flex-col items-center justify-center px-5 py-12 text-center">
+      <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-accent-soft text-accent">
+        {filtered ? (
+          <Search size={24} strokeWidth={1.8} />
+        ) : (
+          <Wallet size={24} strokeWidth={1.8} />
+        )}
+      </div>
+
+      <h3 className="mt-4 font-semibold text-ink">
+        {filtered ? "No matching transactions" : "No sales yet"}
+      </h3>
+
+      <p className="mt-2 max-w-sm text-sm leading-6 text-muted">
+        {filtered
+          ? "Try changing your search or date filter to find the transaction you're looking for."
+          : "Your sales and returns will appear here once you start recording transactions."}
+      </p>
+    </div>
+  );
+}
+
+function SalesError({ message, onRetry }) {
+  if (!message) return null;
+
+  return (
+    <div className="mb-6 flex items-start gap-3 rounded-xl border border-line bg-surface p-4">
+      <CircleAlert size={18} className="mt-0.5 shrink-0 text-muted" />
+
+      <p className="min-w-0 flex-1 text-sm text-ink">{message}</p>
+
+      <button
+        type="button"
+        onClick={onRetry}
+        className="shrink-0 text-sm font-medium text-accent hover:underline"
+      >
+        Retry
+      </button>
+    </div>
+  );
+}
+
+export default function Sales() {
+  const { user } = useAuthContext();
+
+  const userId =
+    user?._id ??
+    user?.id ??
+    user?.userId ??
+    user?.user_id ??
+    null;
+
+  const {
+    dashboard,
+    loading,
+    refreshing,
+    error,
+    refresh,
+  } = useVendorDashboard(userId);
+
+  const [searchText, setSearchText] = useState("");
+  const [selectedDate, setSelectedDate] = useState("");
+  const [convertedAmounts, setConvertedAmounts] = useState({});
+  const [conversionLoading, setConversionLoading] = useState(false);
+
+  const baseCurrency = getCurrencyCode(
+    dashboard.business?.businessProfile?.base_currency
+  );
+
+  const {
+    displayCurrency,
+  } = useCurrency(baseCurrency);
+
+  const currency = displayCurrency || baseCurrency || "NGN";
+
+  const sales = useMemo(
+    () => dashboard.sales || [],
+    [dashboard.sales]
+  );
+
+  const analytics = useMemo(
+    () => calculateSalesAnalytics(sales),
+    [sales]
+  );
+
+  useEffect(() => {
+    let active = true;
+
+    const convertSales = async () => {
+      const source = String(baseCurrency || "NGN").toUpperCase();
+      const target = String(currency || "NGN").toUpperCase();
+
+      setConversionLoading(true);
+
+      if (source === target) {
+        const amounts = {};
+
+        sales.forEach((sale, index) => {
+          amounts[index] = getSaleAmount(sale);
+        });
+
+        if (active) {
+          setConvertedAmounts(amounts);
+          setConversionLoading(false);
+        }
+
+        return;
+      }
+
+      try {
+        const results = await Promise.all(
+          sales.map(async (sale, index) => {
+            const amount = getSaleAmount(sale);
+
+            const converted = await convertCurrency(
+              amount,
+              source,
+              target
+            );
+
+            return [index, converted];
+          })
+        );
+
+        if (active) {
+          setConvertedAmounts(Object.fromEntries(results));
+        }
+      } catch (conversionError) {
+        console.error("Sales currency conversion failed:", conversionError);
+
+        if (active) {
+          const fallback = {};
+
+          sales.forEach((sale, index) => {
+            fallback[index] = getSaleAmount(sale);
+          });
+
+          setConvertedAmounts(fallback);
+        }
+      } finally {
+        if (active) {
+          setConversionLoading(false);
+        }
+      }
+    };
+
+    convertSales();
+
+    return () => {
+      active = false;
+    };
+  }, [sales, baseCurrency, currency]);
+
+  const filteredSales = useMemo(() => {
+    const query = searchText.trim().toLowerCase();
+
+    return sales
+      .map((sale, index) => ({ sale, index }))
+      .filter(({ sale }) => {
+        if (!query) return true;
+
+        const items = Array.isArray(sale?.items) ? sale.items : [];
+
+        const itemNames = items
+          .map(
+            (item) =>
+              item?.productName ??
+              item?.product_name ??
+              item?.name ??
+              ""
+          )
+          .join(" ")
+          .toLowerCase();
+
+        const transactionId = String(getSaleId(sale)).toLowerCase();
+        const paymentMethod = String(
+          getSalePaymentMethod(sale)
+        ).toLowerCase();
+
+        return (
+          itemNames.includes(query) ||
+          transactionId.includes(query) ||
+          paymentMethod.includes(query)
+        );
+      })
+      .filter(({ sale }) => {
+        if (!selectedDate) return true;
+
+        return getLocalDateKey(getSaleDate(sale)) === selectedDate;
+      })
+      .sort((a, b) => {
+        const dateA = getSaleDate(a.sale)?.getTime() || 0;
+        const dateB = getSaleDate(b.sale)?.getTime() || 0;
+
+        return dateB - dateA;
+      });
+  }, [sales, searchText, selectedDate]);
+
+  const handleRefresh = useCallback(() => {
+    refresh();
+  }, [refresh]);
+
+  const handleExport = useCallback(() => {
+    const exportSales = filteredSales.map(({ sale }) => sale);
+    const exportAmounts = {};
+
+    filteredSales.forEach(({ index }, exportIndex) => {
+      exportAmounts[exportIndex] = convertedAmounts[index];
+    });
+
+    downloadSalesCSV(
+      exportSales,
+      exportAmounts,
+      currency
+    );
+  }, [filteredSales, convertedAmounts, currency]);
+
+  const clearFilters = useCallback(() => {
+    setSearchText("");
+    setSelectedDate("");
+  }, []);
+
+  const hasFilters = Boolean(searchText || selectedDate);
+
+  return (
+    <div className="min-h-screen bg-canvas">
+      <main className="mx-auto max-w-360 px-4 py-7 sm:px-6 lg:px-8 lg:py-8">
+        <div className="mb-7 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+          <div>
+            <p className="text-sm text-muted">
+              Welcome back, {getUserName(user, dashboard.profile)}.
+            </p>
+
+            <h1 className="mt-1 text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
+              Sales
+            </h1>
+
+            <p className="mt-2 text-sm text-muted">
+              Track your business revenue, transactions and returns.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={handleRefresh}
+              disabled={refreshing || loading}
+              className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-line bg-surface px-4 text-sm font-medium text-ink transition-colors hover:bg-canvas disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              <RefreshCw
+                size={16}
+                className={refreshing ? "animate-spin" : ""}
+              />
+              Refresh
+            </button>
+
+            <button
+              type="button"
+              onClick={handleExport}
+              disabled={!filteredSales.length || conversionLoading}
+              className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-accent px-4 text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <Download size={16} />
+              Export CSV
+            </button>
+          </div>
+        </div>
+
+        <SalesError message={error} onRetry={handleRefresh} />
+
+        {loading ? (
+          <div className="space-y-4">
+            <div className="h-52 animate-pulse rounded-2xl bg-surface" />
+            <div className="h-24 animate-pulse rounded-2xl bg-surface" />
+            <div className="h-80 animate-pulse rounded-2xl bg-surface" />
+          </div>
+        ) : (
+          <>
+            <SalesMetricsCarousel
+              analytics={analytics}
+              currency={currency}
+              baseCurrency={baseCurrency}
+            />
+
+            <section className="mb-8">
+              <div className="mb-4">
+                <h2 className="text-lg font-semibold tracking-tight text-ink">
+                  All transactions
+                </h2>
+
+                <p className="mt-1 text-sm text-muted">
+                  Search and review your sales and returns.
+                </p>
+              </div>
+
+              <div className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-3 sm:flex-row sm:items-center sm:p-4">
+                <div className="relative min-w-0 flex-1">
+                  <Search
+                    size={17}
+                    className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted"
+                  />
+
+                  <input
+                    type="search"
+                    value={searchText}
+                    onChange={(event) => setSearchText(event.target.value)}
+                    placeholder="Search by product, transaction ID or payment method"
+                    className="h-11 w-full rounded-xl border border-line bg-canvas pl-10 pr-4 text-sm text-ink outline-none transition-colors placeholder:text-muted focus:border-accent"
+                  />
+                </div>
+
+                <div className="relative sm:w-52 sm:shrink-0">
+                  <CalendarDays
+                    size={16}
+                    className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted"
+                  />
+
+                  <input
+                    type="date"
+                    value={selectedDate}
+                    onChange={(event) => setSelectedDate(event.target.value)}
+                    aria-label="Filter transactions by date"
+                    className="h-11 w-full rounded-xl border border-line bg-canvas pl-10 pr-3 text-sm text-ink outline-none focus:border-accent"
+                  />
+                </div>
+
+                {hasFilters && (
+                  <button
+                    type="button"
+                    onClick={clearFilters}
+                    className="inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-xl px-3 text-sm font-medium text-muted transition-colors hover:bg-canvas hover:text-ink"
+                  >
+                    <X size={15} />
+                    Clear
+                  </button>
+                )}
+              </div>
+
+              <div className="mt-4 flex items-center justify-between gap-3">
+                <p className="text-sm text-muted">
+                  {filteredSales.length} transaction
+                  {filteredSales.length === 1 ? "" : "s"} found
+                </p>
+
+                {conversionLoading && (
+                  <p className="text-xs text-muted">
+                    Updating currency...
+                  </p>
+                )}
+              </div>
+
+              <div className="mt-3 overflow-hidden rounded-2xl border border-line bg-surface">
+                {filteredSales.length === 0 ? (
+                  <EmptySales filtered={hasFilters} />
+                ) : (
+                  <>
+                    <div className="hidden grid-cols-[minmax(0,1.7fr)_minmax(115px,0.8fr)_minmax(110px,0.7fr)_minmax(120px,0.8fr)] gap-4 border-b border-line bg-canvas px-5 py-3 text-[11px] font-semibold uppercase tracking-wider text-muted lg:grid">
+                      <span>Transaction</span>
+                      <span>Date</span>
+                      <span>Status</span>
+                      <span className="text-right">Amount</span>
+                    </div>
+
+                    <div className="divide-y divide-line">
+                      {filteredSales.map(({ sale, index }) => (
+                        <SaleRow
+                          key={getSaleId(sale, index)}
+                          sale={sale}
+                          index={index}
+                          currency={currency}
+                          convertedAmount={convertedAmounts[index]}
+                        />
+                      ))}
+                    </div>
+                  </>
+                )}
+              </div>
+            </section>
+
+            <footer className="flex flex-col justify-between gap-2 border-t border-line pt-5 text-xs text-muted sm:flex-row">
+              <span>Insanjo Vendor Workspace</span>
+              <span>Manage your business in one place.</span>
+            </footer>
+          </>
+        )}
+      </main>
+    </div>
+  );
+}

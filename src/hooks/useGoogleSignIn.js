@@ -7,6 +7,8 @@ import * as customerAuth from "../services/customerAuth";
 import * as vendorAuth from "../services/auth";
 import { getSafeNext } from "../utils/authRedirect";
 
+const VENDOR_DASHBOARD = "/vendor/dashboard";
+
 export function useGoogleSignIn({
   role = "customer",
   onError,
@@ -17,7 +19,12 @@ export function useGoogleSignIn({
 
   const [busy, setBusy] = useState(false);
 
-  const next = getSafeNext(searchParams);
+  // Vendors always return to their dashboard.
+  // Customers retain the existing next-route behavior.
+  const next =
+    role === "vendor"
+      ? VENDOR_DASHBOARD
+      : getSafeNext(searchParams);
 
   const handleCredential = useCallback(
     async (idToken) => {
@@ -42,11 +49,8 @@ export function useGoogleSignIn({
           const params = new URLSearchParams({
             approvalId: session.approvalId,
             role,
+            next,
           });
-
-          if (next) {
-            params.set("next", next);
-          }
 
           navigate(`/device-approval?${params.toString()}`);
           return;
@@ -67,11 +71,8 @@ export function useGoogleSignIn({
           const params = new URLSearchParams({
             email,
             loginMethod: "google",
+            next,
           });
-
-          if (next) {
-            params.set("next", next);
-          }
 
           const path =
             role === "customer"
@@ -96,6 +97,10 @@ export function useGoogleSignIn({
           user: session.user,
           role,
         });
+
+        if (role === "vendor") {
+          navigate(VENDOR_DASHBOARD, { replace: true });
+        }
       } catch (err) {
         onError?.(
           err.userMessage ||
