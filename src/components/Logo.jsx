@@ -1,7 +1,8 @@
+import { Link } from "react-router-dom";
 import { useTheme } from "../hooks/useTheme";
 
 /** Insanjo icon mark (official asset). */
-export function InsanjoMark({ size = 32, className = '' }) {
+export function InsanjoMark({ size = 32, className = "" }) {
   return (
     <img
       src="/insanjo-icon.svg"
@@ -15,40 +16,22 @@ export function InsanjoMark({ size = 32, className = '' }) {
 }
 
 /** Full Insanjo wordmark + mark (official asset). */
-export default function Logo({ className = '', height = 28 }) {
-  const { isDark} = useTheme()
-
-  if(isDark){
-    return (
-      <a
-        href="#top"
-        className={`inline-flex items-center ${className}`}
-        aria-label="Insanjo home"
-      >
-        <img
-          src="/insanjo-white.svg"
-          alt="Insanjo"
-          height={height}
-          style={{ height }}
-          className="w-auto"
-        />
-      </a>
-    );
-  }
+export default function Logo({ className = "", height = 28 }) {
+  const { isDark } = useTheme();
 
   return (
-    <a
-      href="#top"
+    <Link
+      to="/"
       className={`inline-flex items-center ${className}`}
       aria-label="Insanjo home"
     >
       <img
-        src="/insanjo-logo.svg"
+        src={isDark ? "/insanjo-white.svg" : "/insanjo-logo.svg"}
         alt="Insanjo"
         height={height}
         style={{ height }}
         className="w-auto"
       />
-    </a>
+    </Link>
   );
 }

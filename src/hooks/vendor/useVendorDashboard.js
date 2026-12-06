@@ -50,6 +50,8 @@ export function useVendorDashboard(userId) {
       try {
         const result = await getVendorDashboardData(userId);
 
+        console.log("Dashboard result:", result);
+
         // Ignore outdated requests.
         if (currentRequestId !== requestId.current) {
           return;

@@ -58,9 +58,8 @@ export default function VendorHome() {
   const { user } = useAuthContext();
 
   const userId =
-    user?._id ??
-    user?.id ??
     user?.userId ??
+    user?.id ??
     user?.user_id ??
     null;
 
@@ -86,9 +85,12 @@ export default function VendorHome() {
   );
 
   const isComplete = useMemo(
-    () => isBusinessProfileComplete(businessProfile),
+    () => isBusinessProfileComplete(businessProfile.businessProfile),
     [businessProfile]
   );
+
+  console.log("Business profile Complete:", isComplete);
+  console.log("Business profile:", businessProfile);
 
   const baseCurrency = getCurrencyCode(
     dashboard.business?.businessProfile?.base_currency
