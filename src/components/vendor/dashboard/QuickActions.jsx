@@ -168,9 +168,10 @@ function QuickActionCard({
 export default function QuickActions({
   isComplete = false,
   onProfileBlocked,
+  completionPercentage = 0,
 }) {
   return (
-    <section className="mb-9">
+    <section className="mb-9 bg-canvas flex flex-col p-5 h-max rounded-2xl">
       <div className="mb-4">
         <h2 className="text-lg font-semibold tracking-tight text-ink">
           Quick actions
@@ -179,7 +180,7 @@ export default function QuickActions({
         
       </div>
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
+      <div className="grid grid-cols-2 gap-3 ">
         {QUICK_ACTIONS.map((action) => (
           <QuickActionCard
             key={action.title}
@@ -189,6 +190,7 @@ export default function QuickActions({
           />
         ))}
       </div>
+     
     </section>
   );
 }

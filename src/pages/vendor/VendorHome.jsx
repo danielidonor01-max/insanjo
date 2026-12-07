@@ -16,6 +16,8 @@ import RecentSales from "../../components/vendor/dashboard/RecentSales";
 import { calculateSalesAnalytics } from "../../utils/vendor/salesAnalytics";
 import { isBusinessProfileComplete } from "../../utils/vendor/businessProfile";
 import { getCurrencyCode } from "../../utils/vendor/currency";
+import StatBannerSection from "../../components/vendor/dashboard/StatBannerSection";
+import SalesChartSection from "../../components/vendor/dashboard/SalesChartSection";
 
 function getUserName(...sources) {
   for (const user of sources) {
@@ -111,7 +113,7 @@ export default function VendorHome() {
   }, [refresh]);
 
   return (
-    <div className="min-h-screen bg-canvas">
+    <div className="min-h-screen bg-surface">
       <DashboardHeader
         firstName={firstName}
         notificationCount={dashboard.notifications}
@@ -126,36 +128,43 @@ export default function VendorHome() {
         {loading ? (
           <DashboardSkeleton />
         ) : (
-          <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_280px] xl:gap-8">
+          <div className="grid grid-cols-1 items-start gap-6  xl:gap-8">
 
             {/* Main dashboard */}
-            <div className="min-w-0 space-y-6">
-              <SalesMetricsCarousel
-                analytics={analytics}
-                currency={currency}
-                baseCurrency={baseCurrency}
-              />
 
-              <QuickActions isComplete={isComplete} />
+            <StatBannerSection dashboard={dashboard} />
+
+            <SalesChartSection
+              sales={dashboard.sales ?? []}
+              currency={currency}
+              baseCurrency={baseCurrency}
+            />
+
+
+            {/* <SalesMetricsCarousel
+              analytics={analytics}
+              currency={currency}
+              baseCurrency={baseCurrency}
+            /> */}
+
+            <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,0.8fr)_minmax(0,0.7fr)]">
 
               <RecentSales
                 sales={dashboard.sales}
                 currency={currency}
                 baseCurrency={baseCurrency}
-              />
-
-              <footer className="flex flex-col justify-between gap-2 border-t border-line pt-5 text-xs text-muted sm:flex-row">
-                <span>Insanjo Vendor Workspace</span>
-                <span>Manage your business in one place.</span>
-              </footer>
+              /><QuickActions isComplete={isComplete} />
             </div>
 
-            {/* Desktop aside; naturally moves below content on smaller screens */}
-            <BusinessProfileAside
-              businessProfile={profileDetails}
-            />
-
+            <footer className="flex flex-col justify-between gap-2 border-t border-line pt-5 text-xs text-muted sm:flex-row">
+              <span>Insanjo Vendor Workspace</span>
+              <span>Manage your business in one place.</span>
+            </footer>
           </div>
+
+
+
+
         )}
       </main>
     </div>
