@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 
 import api from "../../services/webApi";
+import DashboardHeader from "../../components/vendor/dashboard/DashboardHeader";
 
 const STATUS_FILTERS = ["all", "pending", "open", "resolved"];
 
@@ -370,270 +371,244 @@ export default function TrackSupport() {
     }, [supportItems]);
 
     return (
-        <div className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-6 lg:px-8">
-            <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-                <div>
-                    <div className="flex items-center gap-2 text-sm text-muted">
-                        <span>Help & Support</span>
-                        <span>/</span>
-                        <span className="text-ink">Track Support</span>
-                    </div>
-
-                    <h1 className="mt-3 text-2xl font-semibold tracking-tight text-ink">
-                        Track Support
-                    </h1>
-
-                    <p className="mt-2 max-w-2xl text-sm leading-6 text-muted">
-                        View your enquiries and complaints, check their
-                        progress, and read responses from our support team.
-                    </p>
-                </div>
-
-                <button
-                    type="button"
-                    onClick={() => fetchSupportItems(true)}
-                    disabled={refreshing || loading}
-                    className="inline-flex items-center justify-center gap-2 self-start rounded-lg border border-line bg-surface px-4 py-2.5 text-sm font-medium text-ink transition hover:bg-surface-hover disabled:cursor-not-allowed disabled:opacity-50 sm:self-auto"
-                >
-                    <RefreshCw
-                        size={15}
-                        className={refreshing ? "animate-spin" : ""}
-                    />
-                    Refresh
-                </button>
-            </div>
-
-            <div className="mb-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
-                {STATUS_FILTERS.map((status) => {
-                    const active = statusFilter === status;
-
-                    return (
-                        <button
-                            key={status}
-                            type="button"
-                            onClick={() => setStatusFilter(status)}
-                            className={`rounded-xl border p-4 text-left transition ${
-                                active
-                                    ? "border-accent bg-accent-soft"
-                                    : "border-line bg-surface hover:bg-surface-hover"
-                            }`}
-                        >
-                            <p className="text-xs font-medium capitalize text-muted">
-                                {status === "all" ? "All requests" : status}
-                            </p>
-
-                            <p className="mt-2 text-xl font-semibold tabular-nums text-ink">
-                                {statusCounts[status]}
-                            </p>
-                        </button>
-                    );
-                })}
-            </div>
-
-            <div className="overflow-hidden rounded-xl border border-line bg-surface">
-                <div className="border-b border-line p-4 sm:p-5">
-                    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                        <div>
-                            <h2 className="text-sm font-semibold text-ink">
-                                Your support requests
-                            </h2>
-
-                            <p className="mt-1 text-xs text-muted">
-                                {filteredData.length}{" "}
-                                {filteredData.length === 1
-                                    ? "request"
-                                    : "requests"}{" "}
-                                found
-                            </p>
+        <div className="min-h-screen bg-surface">
+            <DashboardHeader title="Track Support" subtitle="View and manage your support requests."  showBackButton/>
+            <div className="min-w-0 px-4 py-6 sm:px-6 lg:px-8">
+                <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+                    <div>
+                        <div className="flex items-center gap-2 text-sm text-muted">
+                            <span>Help & Support</span>
+                            <span>/</span>
+                            <span className="text-ink">Track Support</span>
                         </div>
-
-                        <div className="relative w-full sm:max-w-xs">
-                            <Search
-                                size={17}
-                                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted"
-                            />
-
-                            <input
-                                type="search"
-                                value={search}
-                                onChange={(event) =>
-                                    setSearch(event.target.value)
-                                }
-                                placeholder="Search support..."
-                                className="w-full rounded-lg border border-line bg-canvas py-2.5 pl-10 pr-4 text-sm text-ink outline-none transition placeholder:text-muted focus:border-accent focus:ring-2 focus:ring-accent/15"
-                            />
-                        </div>
-                    </div>
-
-                    <div className="mt-4 flex flex-wrap gap-2">
-                        {STATUS_FILTERS.map((status) => {
-                            const active = statusFilter === status;
-
-                            return (
-                                <button
-                                    key={status}
-                                    type="button"
-                                    onClick={() => setStatusFilter(status)}
-                                    className={`rounded-full px-3.5 py-1.5 text-xs font-medium capitalize transition ${
-                                        active
-                                            ? "bg-accent text-white"
-                                            : "bg-canvas text-muted hover:bg-surface-hover hover:text-ink"
-                                    }`}
-                                >
-                                    {status === "all"
-                                        ? "All"
-                                        : status}
-                                </button>
-                            );
-                        })}
-                    </div>
-                </div>
-
-                {loading ? (
-                    <div className="flex min-h-75 items-center justify-center">
-                        <LoaderCircle
-                            size={26}
-                            className="animate-spin text-accent"
-                        />
-                    </div>
-                ) : error ? (
-                    <div className="flex min-h-75 flex-col items-center justify-center px-5 text-center">
-                        <div className="flex h-12 w-12 items-center justify-center rounded-full bg-red-500/10 text-red-500">
-                            <AlertCircle size={22} />
-                        </div>
-
-                        <h3 className="mt-4 text-sm font-semibold text-ink">
-                            Couldn't load support requests
-                        </h3>
-
-                        <p className="mt-2 max-w-sm text-sm leading-6 text-muted">
-                            {error}
+                        <h1 className="mt-3 text-2xl font-semibold tracking-tight text-ink">
+                            Track Support
+                        </h1>
+                        <p className="mt-2 max-w-2xl text-sm leading-6 text-muted">
+                            View your enquiries and complaints, check their
+                            progress, and read responses from our support team.
                         </p>
-
-                        <button
-                            type="button"
-                            onClick={() => fetchSupportItems()}
-                            className="mt-5 rounded-lg bg-accent px-4 py-2.5 text-sm font-semibold text-white transition hover:opacity-90"
-                        >
-                            Try again
-                        </button>
                     </div>
-                ) : filteredData.length === 0 ? (
-                    <EmptyState
-                        search={search}
-                        statusFilter={statusFilter}
-                    />
-                ) : (
-                    <div className="divide-y divide-line">
-                        {filteredData.map((item, index) => {
-                            const isComplaint = item.type === "complaint";
-                            const hasReply = Boolean(
-                                item.admin_reply?.trim()
-                            );
-
-                            return (
-                                <button
-                                    key={
-                                        item.ticketId ||
-                                        item._id ||
-                                        item.id ||
-                                        `${item.created_at}-${index}`
+                    <button
+                        type="button"
+                        onClick={() => fetchSupportItems(true)}
+                        disabled={refreshing || loading}
+                        className="inline-flex items-center justify-center gap-2 self-start rounded-lg border border-line bg-surface px-4 py-2.5 text-sm font-medium text-ink transition hover:bg-surface-hover disabled:cursor-not-allowed disabled:opacity-50 sm:self-auto"
+                    >
+                        <RefreshCw
+                            size={15}
+                            className={refreshing ? "animate-spin" : ""}
+                        />
+                        Refresh
+                    </button>
+                </div>
+                <div className="mb-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                    {STATUS_FILTERS.map((status) => {
+                        const active = statusFilter === status;
+                        return (
+                            <button
+                                key={status}
+                                type="button"
+                                onClick={() => setStatusFilter(status)}
+                                className={`rounded-xl border p-4 text-left transition ${
+                                    active
+                                        ? "border-accent bg-accent-soft"
+                                        : "border-line bg-surface hover:bg-surface-hover"
+                                }`}
+                            >
+                                <p className="text-xs font-medium capitalize text-muted">
+                                    {status === "all" ? "All requests" : status}
+                                </p>
+                                <p className="mt-2 text-xl font-semibold tabular-nums text-ink">
+                                    {statusCounts[status]}
+                                </p>
+                            </button>
+                        );
+                    })}
+                </div>
+                <div className="overflow-hidden rounded-xl border border-line bg-surface">
+                    <div className="border-b border-line p-4 sm:p-5">
+                        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                            <div>
+                                <h2 className="text-sm font-semibold text-ink">
+                                    Your support requests
+                                </h2>
+                                <p className="mt-1 text-xs text-muted">
+                                    {filteredData.length}{" "}
+                                    {filteredData.length === 1
+                                        ? "request"
+                                        : "requests"}{" "}
+                                    found
+                                </p>
+                            </div>
+                            <div className="relative w-full sm:max-w-xs">
+                                <Search
+                                    size={17}
+                                    className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted"
+                                />
+                                <input
+                                    type="search"
+                                    value={search}
+                                    onChange={(event) =>
+                                        setSearch(event.target.value)
                                     }
-                                    type="button"
-                                    onClick={() => setSelectedItem(item)}
-                                    className="group flex w-full flex-col gap-3 px-4 py-5 text-left transition hover:bg-surface-hover sm:px-5"
-                                >
-                                    <div className="flex items-start gap-3">
-                                        <div
-                                            className={`mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${
-                                                isComplaint
-                                                    ? "bg-red-500/10 text-red-500"
-                                                    : "bg-accent-soft text-accent"
-                                            }`}
-                                        >
-                                            {isComplaint ? (
-                                                <MessageSquareWarning size={19} />
-                                            ) : (
-                                                <MessageCircle size={19} />
-                                            )}
-                                        </div>
-
-                                        <div className="min-w-0 flex-1">
-                                            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                                                <h3 className="truncate text-sm font-semibold text-ink">
-                                                    {item.subject || "Untitled request"}
-                                                </h3>
-
-                                                <StatusBadge
-                                                    status={item.status}
-                                                />
-                                            </div>
-
-                                            <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
-                                                <span>
-                                                    {getTypeLabel(item.type)}
-                                                </span>
-
-                                                {item.ticketId && (
-                                                    <>
-                                                        <span>·</span>
-                                                        <span>
-                                                            Ticket #{item.ticketId}
-                                                        </span>
-                                                    </>
-                                                )}
-
-                                                <span>·</span>
-
-                                                <span>
-                                                    {formatRelativeTime(
-                                                        item.created_at
-                                                    )}
-                                                </span>
-                                            </div>
-                                        </div>
-
-                                        <ChevronRight
-                                            size={17}
-                                            className="mt-1 shrink-0 text-muted transition group-hover:translate-x-1 group-hover:text-ink"
-                                        />
-                                    </div>
-
-                                    <p className="line-clamp-2 pl-13 text-sm leading-6 text-muted">
-                                        {item.message}
-                                    </p>
-
-                                    {hasReply && (
-                                        <div className="ml-13 flex items-start gap-2 rounded-lg bg-accent-soft px-3 py-2.5">
-                                            <MessageCircle
-                                                size={14}
-                                                className="mt-0.5 shrink-0 text-accent"
-                                            />
-
-                                            <div className="min-w-0">
-                                                <p className="text-xs font-semibold text-accent">
-                                                    Admin response
-                                                </p>
-
-                                                <p className="mt-1 line-clamp-1 text-xs leading-5 text-muted">
-                                                    {item.admin_reply}
-                                                </p>
-                                            </div>
-                                        </div>
-                                    )}
-                                </button>
-                            );
-                        })}
+                                    placeholder="Search support..."
+                                    className="w-full rounded-lg border border-line bg-canvas py-2.5 pl-10 pr-4 text-sm text-ink outline-none transition placeholder:text-muted focus:border-accent focus:ring-2 focus:ring-accent/15"
+                                />
+                            </div>
+                        </div>
+                        <div className="mt-4 flex flex-wrap gap-2">
+                            {STATUS_FILTERS.map((status) => {
+                                const active = statusFilter === status;
+                                return (
+                                    <button
+                                        key={status}
+                                        type="button"
+                                        onClick={() => setStatusFilter(status)}
+                                        className={`rounded-full px-3.5 py-1.5 text-xs font-medium capitalize transition ${
+                                            active
+                                                ? "bg-accent text-white"
+                                                : "bg-canvas text-muted hover:bg-surface-hover hover:text-ink"
+                                        }`}
+                                    >
+                                        {status === "all"
+                                            ? "All"
+                                            : status}
+                                    </button>
+                                );
+                            })}
+                        </div>
                     </div>
+                    {loading ? (
+                        <div className="flex min-h-75 items-center justify-center">
+                            <LoaderCircle
+                                size={26}
+                                className="animate-spin text-accent"
+                            />
+                        </div>
+                    ) : error ? (
+                        <div className="flex min-h-75 flex-col items-center justify-center px-5 text-center">
+                            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-red-500/10 text-red-500">
+                                <AlertCircle size={22} />
+                            </div>
+                            <h3 className="mt-4 text-sm font-semibold text-ink">
+                                Couldn't load support requests
+                            </h3>
+                            <p className="mt-2 max-w-sm text-sm leading-6 text-muted">
+                                {error}
+                            </p>
+                            <button
+                                type="button"
+                                onClick={() => fetchSupportItems()}
+                                className="mt-5 rounded-lg bg-accent px-4 py-2.5 text-sm font-semibold text-white transition hover:opacity-90"
+                            >
+                                Try again
+                            </button>
+                        </div>
+                    ) : filteredData.length === 0 ? (
+                        <EmptyState
+                            search={search}
+                            statusFilter={statusFilter}
+                        />
+                    ) : (
+                        <div className="divide-y divide-line">
+                            {filteredData.map((item, index) => {
+                                const isComplaint = item.type === "complaint";
+                                const hasReply = Boolean(
+                                    item.admin_reply?.trim()
+                                );
+                                return (
+                                    <button
+                                        key={
+                                            item.ticketId ||
+                                            item._id ||
+                                            item.id ||
+                                            `${item.created_at}-${index}`
+                                        }
+                                        type="button"
+                                        onClick={() => setSelectedItem(item)}
+                                        className="group flex w-full flex-col gap-3 px-4 py-5 text-left transition hover:bg-surface-hover sm:px-5"
+                                    >
+                                        <div className="flex items-start gap-3">
+                                            <div
+                                                className={`mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${
+                                                    isComplaint
+                                                        ? "bg-red-500/10 text-red-500"
+                                                        : "bg-accent-soft text-accent"
+                                                }`}
+                                            >
+                                                {isComplaint ? (
+                                                    <MessageSquareWarning size={19} />
+                                                ) : (
+                                                    <MessageCircle size={19} />
+                                                )}
+                                            </div>
+                                            <div className="min-w-0 flex-1">
+                                                <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                                                    <h3 className="truncate text-sm font-semibold text-ink">
+                                                        {item.subject || "Untitled request"}
+                                                    </h3>
+                                                    <StatusBadge
+                                                        status={item.status}
+                                                    />
+                                                </div>
+                                                <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
+                                                    <span>
+                                                        {getTypeLabel(item.type)}
+                                                    </span>
+                                                    {item.ticketId && (
+                                                        <>
+                                                            <span>·</span>
+                                                            <span>
+                                                                Ticket #{item.ticketId}
+                                                            </span>
+                                                        </>
+                                                    )}
+                                                    <span>·</span>
+                                                    <span>
+                                                        {formatRelativeTime(
+                                                            item.created_at
+                                                        )}
+                                                    </span>
+                                                </div>
+                                            </div>
+                                            <ChevronRight
+                                                size={17}
+                                                className="mt-1 shrink-0 text-muted transition group-hover:translate-x-1 group-hover:text-ink"
+                                            />
+                                        </div>
+                                        <p className="line-clamp-2 pl-13 text-sm leading-6 text-muted">
+                                            {item.message}
+                                        </p>
+                                        {hasReply && (
+                                            <div className="ml-13 flex items-start gap-2 rounded-lg bg-accent-soft px-3 py-2.5">
+                                                <MessageCircle
+                                                    size={14}
+                                                    className="mt-0.5 shrink-0 text-accent"
+                                                />
+                                                <div className="min-w-0">
+                                                    <p className="text-xs font-semibold text-accent">
+                                                        Admin response
+                                                    </p>
+                                                    <p className="mt-1 line-clamp-1 text-xs leading-5 text-muted">
+                                                        {item.admin_reply}
+                                                    </p>
+                                                </div>
+                                            </div>
+                                        )}
+                                    </button>
+                                );
+                            })}
+                        </div>
+                    )}
+                </div>
+                {selectedItem && (
+                    <SupportDetailsModal
+                        item={selectedItem}
+                        onClose={() => setSelectedItem(null)}
+                    />
                 )}
             </div>
-
-            {selectedItem && (
-                <SupportDetailsModal
-                    item={selectedItem}
-                    onClose={() => setSelectedItem(null)}
-                />
-            )}
         </div>
     );
 }

@@ -22,6 +22,7 @@ import {
 
 import api from "../../services/webApi";
 import { useAuthContext } from "../../context/AuthContext";
+import DashboardHeader from "../../components/vendor/dashboard/DashboardHeader";
 
 const CURRENCY_SYMBOLS = {
     NGN: "₦",
@@ -162,7 +163,7 @@ const getProfileUserId = (profile) =>
 
 function NotificationSkeleton() {
     return (
-        <div className="animate-pulse border-b border-line px-5 py-5">
+        <div className="animate-pulse rounded-2xl px-3 py-5 sm:px-4">
             <div className="flex gap-4">
                 <div className="h-11 w-11 shrink-0 rounded-full bg-surface-hover" />
 
@@ -619,303 +620,313 @@ export default function Notifications() {
         handleConvertAmount,
     ]);
 
+    const firstName =
+        user?.firstName ||
+        user?.first_name ||
+        user?.name?.split?.(" ")?.[0] ||
+        profile?.firstName ||
+        profile?.first_name ||
+        profile?.name?.split?.(" ")?.[0] ||
+        "";
+
     if (!userId && !profileResolved) {
         return (
-            <div className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-6 lg:px-8">
-                <div className="overflow-hidden rounded-xl border border-line bg-surface">
-                    {Array.from({ length: 5 }).map((_, index) => (
-                        <NotificationSkeleton key={index} />
-                    ))}
-                </div>
+            <div className="min-h-screen bg-canvas">
+                 <DashboardHeader title="Notifications" showBackButton />
+                <main className="mx-auto w-full max-w-7xl px-4 py-7 sm:px-6 lg:px-8">
+                    <div className="mb-8 space-y-2">
+                        <div className="h-7 w-44 animate-pulse rounded-lg bg-surface-hover" />
+                        <div className="h-4 w-72 max-w-full animate-pulse rounded bg-surface-hover" />
+                    </div>
+                    <div className="max-w-4xl space-y-5">
+                        {Array.from({ length: 5 }).map((_, index) => (
+                            <NotificationSkeleton key={index} />
+                        ))}
+                    </div>
+                </main>
             </div>
         );
     }
 
     if (!userId) {
         return (
-            <div className="mx-auto max-w-5xl px-5 py-10">
-                <div className="rounded-xl border border-line bg-surface p-8 text-center">
-                    <CircleAlert className="mx-auto text-muted" size={28} />
-
-                    <h2 className="mt-4 font-semibold text-ink">
-                        Unable to load notifications
-                    </h2>
-
-                    <p className="mt-2 text-sm text-muted">
-                        Please sign in again to view your notifications.
-                    </p>
-                </div>
+            <div className="min-h-screen bg-canvas">
+                <DashboardHeader title="Notifications" showBackButton />
+                <main className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+                    <div className="mx-auto max-w-md py-16 text-center">
+                        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-surface text-muted">
+                            <CircleAlert size={25} />
+                        </div>
+                        <h2 className="mt-5 text-lg font-semibold tracking-tight text-ink">
+                            Unable to load notifications
+                        </h2>
+                        <p className="mt-2 text-sm leading-6 text-muted">
+                            Please sign in again to view your notifications.
+                        </p>
+                    </div>
+                </main>
             </div>
         );
     }
 
     return (
-        <div className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-6 lg:px-8">
-            <div className="mb-7 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-                <div>
-                    <div className="flex items-center gap-3">
-                        <h1 className="text-2xl font-semibold tracking-tight text-ink">
-                            Notifications
-                        </h1>
+        <div className="min-h-screen bg-surface">
+           <DashboardHeader title="Notifications" showBackButton />
 
-                        {unreadCount > 0 && (
-                            <span className="rounded-full bg-accent-soft px-2.5 py-1 text-xs font-semibold text-accent">
-                                {unreadCount} unread
-                            </span>
-                        )}
-                    </div>
-
-                    <p className="mt-1.5 text-sm text-muted">
-                        Stay up to date with activity across your business.
-                    </p>
-                </div>
-
-                <div className="flex items-center gap-2">
-                    <button
-                        type="button"
-                        onClick={handleRefresh}
-                        disabled={refreshing || loading}
-                        className="inline-flex items-center gap-2 rounded-lg border border-line bg-surface px-3.5 py-2.5 text-sm font-medium text-ink transition hover:bg-surface-hover disabled:cursor-not-allowed disabled:opacity-50"
-                    >
-                        <RefreshCw
-                            size={15}
-                            className={refreshing ? "animate-spin" : ""}
-                        />
-                        Refresh
-                    </button>
-
-                    <button
-                        type="button"
-                        onClick={handleMarkAllAsRead}
-                        disabled={unreadCount === 0 || markingAll || loading}
-                        className="inline-flex items-center gap-2 rounded-lg bg-accent px-3.5 py-2.5 text-sm font-medium text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
-                    >
-                        <CheckCheck size={15} />
-                        {markingAll ? "Updating..." : "Mark all as read"}
-                    </button>
-                </div>
-            </div>
-
-            <div className="overflow-hidden rounded-xl border border-line bg-surface">
-                <div className="flex flex-col justify-between gap-3 border-b border-line px-5 py-4 sm:flex-row sm:items-center">
-                    <div>
-                        <h2 className="text-sm font-semibold text-ink">
-                            Your activity
-                        </h2>
-
-                        <p className="mt-1 text-xs text-muted">
-                            {notifications.length}{" "}
-                            {notifications.length === 1
-                                ? "notification"
-                                : "notifications"}
-                        </p>
-                    </div>
-
-                    <div className="flex w-fit items-center gap-1 rounded-lg bg-canvas p-1">
-                        {FILTERS.map((item) => (
-                            <button
-                                key={item.value}
-                                type="button"
-                                onClick={() => setFilter(item.value)}
-                                className={`rounded-md px-3 py-1.5 text-xs font-medium transition ${
-                                    filter === item.value
-                                        ? "bg-surface text-ink"
-                                        : "text-muted hover:text-ink"
-                                }`}
-                            >
-                                {item.label}
-
-                                {item.value === "unread" && unreadCount > 0 && (
-                                    <span className="ml-1.5 text-accent">
-                                        {unreadCount}
-                                    </span>
-                                )}
-                            </button>
-                        ))}
-                    </div>
-                </div>
-
-                {error && (
-                    <div className="flex items-start gap-3 border-b border-line bg-red-500/5 px-5 py-4">
-                        <CircleAlert
-                            size={17}
-                            className="mt-0.5 shrink-0 text-red-500"
-                        />
-
-                        <div className="min-w-0 flex-1">
-                            <p className="text-sm text-red-500">{error}</p>
-                        </div>
-
+            <main className="mx-auto w-full max-w-7xl px-4 pb-12 pt-7 sm:px-6 lg:px-8 lg:pt-9">
+                <section className="mb-8 flex flex-col justify-end gap-5 sm:flex-row sm:items-end">
+                  
+                    <div className="flex flex-wrap items-center gap-2">
                         <button
                             type="button"
-                            onClick={() => fetchNotifications(true)}
-                            className="shrink-0 text-xs font-semibold text-red-500 hover:underline"
+                            onClick={handleRefresh}
+                            disabled={refreshing || loading}
+                            className="inline-flex h-10 items-center gap-2 rounded-xl px-3.5 text-sm font-medium text-muted transition hover:bg-surface hover:text-ink disabled:cursor-not-allowed disabled:opacity-50"
                         >
-                            Try again
+                            <RefreshCw size={15} className={refreshing ? "animate-spin" : ""} />
+                            Refresh
+                        </button>
+                        <button
+                            type="button"
+                            onClick={handleMarkAllAsRead}
+                            disabled={unreadCount === 0 || markingAll || loading}
+                            className="inline-flex h-10 items-center gap-2 rounded-xl bg-accent px-4 text-sm font-semibold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+                        >
+                            <CheckCheck size={15} />
+                            {markingAll ? "Updating..." : "Mark all as read"}
                         </button>
                     </div>
-                )}
+                </section>
 
-                {loading ? (
-                    <div>
-                        {Array.from({ length: 6 }).map((_, index) => (
-                            <NotificationSkeleton key={index} />
-                        ))}
-                    </div>
-                ) : sections.length === 0 ? (
-                    <div className="flex min-h-80 flex-col items-center justify-center px-6 py-14 text-center">
-                        <div className="flex h-14 w-14 items-center justify-center rounded-full bg-accent-soft text-accent">
-                            <Bell size={24} />
+                <div className="grid items-start gap-9 lg:grid-cols-[minmax(0,1fr)_260px] lg:gap-12">
+                    <section className="min-w-0">
+                        <div className="mb-5 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+                            <div>
+                                <h2 className="text-sm font-semibold text-ink">Recent activity</h2>
+                                <p className="mt-1 text-xs text-muted">
+                                    {notifications.length} {notifications.length === 1 ? "notification" : "notifications"} in your inbox
+                                </p>
+                            </div>
+
+                            <div className="flex w-fit items-center gap-1 rounded-xl bg-surface p-1">
+                                {FILTERS.map((item) => (
+                                    <button
+                                        key={item.value}
+                                        type="button"
+                                        onClick={() => setFilter(item.value)}
+                                        className={`rounded-lg px-3.5 py-2 text-xs font-medium transition ${
+                                            filter === item.value
+                                                ? "bg-canvas text-ink shadow-sm"
+                                                : "text-muted hover:text-ink"
+                                        }`}
+                                    >
+                                        {item.label}
+                                        {item.value === "unread" && unreadCount > 0 && (
+                                            <span className="ml-1.5 text-accent">{unreadCount}</span>
+                                        )}
+                                    </button>
+                                ))}
+                            </div>
                         </div>
 
-                        <h3 className="mt-5 text-base font-semibold text-ink">
-                            {filter === "unread"
-                                ? "You're all caught up"
-                                : "No notifications yet"}
-                        </h3>
-
-                        <p className="mt-2 max-w-sm text-sm leading-6 text-muted">
-                            {filter === "unread"
-                                ? "You don't have any unread notifications at the moment."
-                                : "When there's activity on your business, updates will appear here."}
-                        </p>
-
-                        {filter === "unread" && notifications.length > 0 && (
-                            <button
-                                type="button"
-                                onClick={() => setFilter("all")}
-                                className="mt-5 text-sm font-medium text-accent hover:underline"
-                            >
-                                View all notifications
-                            </button>
+                        {error && (
+                            <div className="mb-5 flex items-start gap-3 rounded-xl bg-red-500/5 px-4 py-3.5">
+                                <CircleAlert size={17} className="mt-0.5 shrink-0 text-red-500" />
+                                <p className="min-w-0 flex-1 text-sm text-red-500">{error}</p>
+                                <button
+                                    type="button"
+                                    onClick={() => fetchNotifications(true)}
+                                    className="shrink-0 text-xs font-semibold text-red-500 hover:underline"
+                                >
+                                    Try again
+                                </button>
+                            </div>
                         )}
-                    </div>
-                ) : (
-                    <div>
-                        {sections.map((section) => (
-                            <section key={section.key}>
-                                <div className="sticky top-0 z-10 border-b border-line bg-canvas/95 px-5 py-3 backdrop-blur">
-                                    <p className="text-xs font-semibold uppercase tracking-wider text-muted">
-                                        {section.title}
-                                    </p>
+
+                        {loading ? (
+                            <div className="space-y-1">
+                                {Array.from({ length: 6 }).map((_, index) => (
+                                    <NotificationSkeleton key={index} />
+                                ))}
+                            </div>
+                        ) : sections.length === 0 ? (
+                            <div className="flex min-h-80 flex-col items-center justify-center px-6 py-14 text-center">
+                                <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-surface text-muted">
+                                    <Bell size={23} />
                                 </div>
-
-                                {section.items.map((notification) => {
-                                    const id = getNotificationId(notification);
-                                    const isRead = getIsRead(notification);
-                                    const Icon = getNotificationIcon(notification.type);
-                                    const date = getNotificationDate(notification);
-                                    const amount = notification?.data?.amount;
-                                    const baseCurrency = notification?.data?.base_currency;
-
-                                    const isSale =
-                                        String(notification?.type || "").toLowerCase() === "sales" &&
-                                        notification?.data?.event === "sale";
-
-                                    const convertedAmount = convertedAmounts[id];
-
-                                    return (
-                                        <div
-                                            key={id || `${date}-${getTitle(notification)}`}
-                                            className={`group flex items-start gap-4 border-b border-line px-5 py-5 transition last:border-b-0 hover:bg-surface-hover/50 ${
-                                                !isRead ? "bg-accent-soft/20" : ""
-                                            }`}
-                                        >
-                                            <button
-                                                type="button"
-                                                onClick={() => handleOpenNotification(notification)}
-                                                className="flex min-w-0 flex-1 items-start gap-4 text-left"
-                                            >
-                                                <div
-                                                    className={`relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${
-                                                        isRead
-                                                            ? "bg-canvas text-muted"
-                                                            : "bg-accent-soft text-accent"
-                                                    }`}
-                                                >
-                                                    <Icon size={19} />
-
-                                                    {!isRead && (
-                                                        <span className="absolute right-0 top-0 h-2.5 w-2.5 rounded-full border-2 border-surface bg-accent" />
-                                                    )}
-                                                </div>
-
-                                                <div className="min-w-0 flex-1">
-                                                    <div className="flex flex-wrap items-center gap-2">
-                                                        <p
-                                                            className={`text-sm ${
-                                                                isRead
-                                                                    ? "font-medium text-ink"
-                                                                    : "font-semibold text-ink"
-                                                            }`}
-                                                        >
-                                                            {getTitle(notification)}
-                                                        </p>
-
-                                                        {!isRead && (
-                                                            <span className="rounded-full bg-accent-soft px-2 py-0.5 text-[10px] font-semibold text-accent">
-                                                                New
-                                                            </span>
-                                                        )}
-                                                    </div>
-
-                                                    <p className="mt-1.5 line-clamp-2 text-sm leading-6 text-muted">
-                                                        {getMessage(notification)}
-                                                    </p>
-
-                                                    {isSale && amount != null && (
-                                                        <div className="mt-2 inline-flex flex-wrap items-center gap-2">
-                                                            <span className="text-sm font-semibold text-ink">
-                                                                {convertedAmount != null
-                                                                    ? formatAmount(convertedAmount, userCurrency)
-                                                                    : formatAmount(amount, baseCurrency)}
-                                                            </span>
-
-                                                            {convertedAmount != null && (
-                                                                <span className="text-xs text-muted">
-                                                                    Converted from {baseCurrency}
-                                                                </span>
-                                                            )}
-                                                        </div>
-                                                    )}
-
-                                                    <div className="mt-2 flex items-center gap-2 text-xs text-muted">
-                                                        <Clock3 size={12} />
-                                                        {formatTime(date)}
-                                                    </div>
-                                                </div>
-
-                                                <ChevronRight
-                                                    size={17}
-                                                    className="mt-3 hidden shrink-0 text-muted transition group-hover:translate-x-0.5 sm:block"
-                                                />
-                                            </button>
-
-                                            <button
-                                                type="button"
-                                                onClick={() => handleDelete(notification)}
-                                                disabled={actionId === id}
-                                                aria-label="Delete notification"
-                                                title="Delete notification"
-                                                className="rounded-lg p-2 text-muted opacity-100 transition hover:bg-red-500/10 hover:text-red-500 disabled:opacity-40 sm:opacity-0 sm:group-hover:opacity-100"
-                                            >
-                                                {actionId === id ? (
-                                                    <RefreshCw
-                                                        size={16}
-                                                        className="animate-spin"
-                                                    />
-                                                ) : (
-                                                    <Trash2 size={16} />
-                                                )}
-                                            </button>
+                                <h3 className="mt-5 text-base font-semibold text-ink">
+                                    {filter === "unread" ? "You're all caught up" : "No notifications yet"}
+                                </h3>
+                                <p className="mt-2 max-w-sm text-sm leading-6 text-muted">
+                                    {filter === "unread"
+                                        ? "You don't have any unread notifications at the moment."
+                                        : "When there's activity on your business, updates will appear here."}
+                                </p>
+                                {filter === "unread" && notifications.length > 0 && (
+                                    <button
+                                        type="button"
+                                        onClick={() => setFilter("all")}
+                                        className="mt-5 text-sm font-semibold text-accent hover:underline"
+                                    >
+                                        View all notifications
+                                    </button>
+                                )}
+                            </div>
+                        ) : (
+                            <div className="space-y-8">
+                                {sections.map((section) => (
+                                    <section key={section.key}>
+                                        <div className="mb-2 flex items-center gap-3">
+                                            <h3 className="text-xs font-semibold text-muted">{section.title}</h3>
+                                            <div className="h-px flex-1 bg-line/60" />
+                                            <span className="text-[11px] tabular-nums text-faint">{section.items.length}</span>
                                         </div>
-                                    );
-                                })}
-                            </section>
-                        ))}
-                    </div>
-                )}
-            </div>
+
+                                        <div className="space-y-1">
+                                            {section.items.map((notification) => {
+                                                const id = getNotificationId(notification);
+                                                const isRead = getIsRead(notification);
+                                                const Icon = getNotificationIcon(notification.type);
+                                                const date = getNotificationDate(notification);
+                                                const amount = notification?.data?.amount;
+                                                const baseCurrency = notification?.data?.base_currency;
+                                                const isSale =
+                                                    String(notification?.type || "").toLowerCase() === "sales" &&
+                                                    notification?.data?.event === "sale";
+                                                const convertedAmount = convertedAmounts[id];
+
+                                                return (
+                                                    <div
+                                                        key={id || `${date}-${getTitle(notification)}`}
+                                                        className={`group flex items-start gap-3 rounded-2xl px-3 py-4 transition sm:gap-4 sm:px-4 ${
+                                                            !isRead ? "bg-accent-soft/35" : "hover:bg-surface/70"
+                                                        }`}
+                                                    >
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => handleOpenNotification(notification)}
+                                                            className="flex min-w-0 flex-1 items-start gap-3 text-left sm:gap-4"
+                                                        >
+                                                            <div className={`relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
+                                                                isRead ? "bg-surface text-muted" : "bg-accent-soft text-accent"
+                                                            }`}>
+                                                                <Icon size={18} />
+                                                                {!isRead && (
+                                                                    <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-canvas bg-accent" />
+                                                                )}
+                                                            </div>
+
+                                                            <div className="min-w-0 flex-1">
+                                                                <div className="flex flex-wrap items-center gap-2">
+                                                                    <p className={`text-sm text-ink ${isRead ? "font-medium" : "font-semibold"}`}>
+                                                                        {getTitle(notification)}
+                                                                    </p>
+                                                                    {!isRead && (
+                                                                        <span className="rounded-full bg-accent-soft px-2 py-0.5 text-[10px] font-semibold text-accent">
+                                                                            New
+                                                                        </span>
+                                                                    )}
+                                                                </div>
+                                                                <p className="mt-1 line-clamp-2 text-[13px] leading-5 text-muted">
+                                                                    {getMessage(notification)}
+                                                                </p>
+                                                                {isSale && amount != null && (
+                                                                    <div className="mt-2 flex flex-wrap items-center gap-2">
+                                                                        <span className="text-sm font-semibold text-ink">
+                                                                            {convertedAmount != null
+                                                                                ? formatAmount(convertedAmount, userCurrency)
+                                                                                : formatAmount(amount, baseCurrency)}
+                                                                        </span>
+                                                                        {convertedAmount != null && (
+                                                                            <span className="text-[11px] text-muted">Converted from {baseCurrency}</span>
+                                                                        )}
+                                                                    </div>
+                                                                )}
+                                                                <div className="mt-2 flex items-center gap-1.5 text-[11px] text-faint">
+                                                                    <Clock3 size={12} />
+                                                                    <span>{formatTime(date)}</span>
+                                                                </div>
+                                                            </div>
+                                                            <ChevronRight size={16} className="mt-2 shrink-0 text-faint transition group-hover:translate-x-0.5 group-hover:text-muted" />
+                                                        </button>
+
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => handleDelete(notification)}
+                                                            disabled={actionId === id}
+                                                            aria-label="Delete notification"
+                                                            title="Delete notification"
+                                                            className="mt-1 rounded-lg p-2 text-faint transition hover:bg-red-500/10 hover:text-red-500 disabled:opacity-40 sm:opacity-0 sm:group-hover:opacity-100 sm:focus:opacity-100"
+                                                        >
+                                                            {actionId === id ? (
+                                                                <RefreshCw size={15} className="animate-spin" />
+                                                            ) : (
+                                                                <Trash2 size={15} />
+                                                            )}
+                                                        </button>
+                                                    </div>
+                                                );
+                                            })}
+                                        </div>
+                                    </section>
+                                ))}
+                            </div>
+                        )}
+                    </section>
+
+                    <aside className="space-y-6 lg:sticky lg:top-24">
+                        <div className="rounded-2xl bg-surface p-5">
+                            <p className="text-xs font-semibold text-muted">INBOX OVERVIEW</p>
+                            <div className="mt-5 grid grid-cols-2 gap-4">
+                                <div>
+                                    <p className="text-2xl font-semibold tracking-tight text-ink tabular-nums">
+                                        {notifications.length.toLocaleString()}
+                                    </p>
+                                    <p className="mt-1 text-xs text-muted">Total received</p>
+                                </div>
+                                <div>
+                                    <p className="text-2xl font-semibold tracking-tight text-accent tabular-nums">
+                                        {unreadCount.toLocaleString()}
+                                    </p>
+                                    <p className="mt-1 text-xs text-muted">Unread</p>
+                                </div>
+                            </div>
+                            <div className="mt-5 h-1.5 overflow-hidden rounded-full bg-canvas">
+                                <div
+                                    className="h-full rounded-full bg-accent transition-all"
+                                    style={{
+                                        width: `${notifications.length ? ((notifications.length - unreadCount) / notifications.length) * 100 : 0}%`,
+                                    }}
+                                />
+                            </div>
+                            <p className="mt-2 text-[11px] text-muted">
+                                {notifications.length - unreadCount} of {notifications.length} read
+                            </p>
+                        </div>
+
+                        <div className="px-1">
+                            <div className="flex items-center gap-2 text-ink">
+                                <Bell size={16} className="text-muted" />
+                                <h3 className="text-sm font-semibold">Stay informed</h3>
+                            </div>
+                            <p className="mt-2 text-xs leading-5 text-muted">
+                                Notifications keep you updated on important business activity, including sales, products and store events.
+                            </p>
+                            {unreadCount > 0 && (
+                                <button
+                                    type="button"
+                                    onClick={handleMarkAllAsRead}
+                                    disabled={markingAll || loading}
+                                    className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-accent hover:underline disabled:opacity-50"
+                                >
+                                    <CheckCheck size={14} />
+                                    Mark everything as read
+                                </button>
+                            )}
+                        </div>
+                    </aside>
+                </div>
+            </main>
 
             <NotificationModal
                 notification={selectedNotification}

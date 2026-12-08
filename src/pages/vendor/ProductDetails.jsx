@@ -2,7 +2,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import {
-    ArrowLeft,
     Barcode,
     Boxes,
     CalendarDays,
@@ -20,10 +19,12 @@ import {
     Save,
     Trash2,
     TrendingUp,
+    ArrowLeft,
     X,
 } from "lucide-react";
 
 import api from "../../services/webApi";
+import DashboardHeader from "../../components/vendor/dashboard/DashboardHeader";
 
 const conversionCache = new Map();
 
@@ -237,23 +238,6 @@ function StockMovement({ movement, index }) {
     );
 }
 
-function DetailStat({ label, value, icon: Icon, description }) {
-    return (
-        <div className="rounded-xl border border-line bg-surface p-4 sm:p-5">
-            <div className="flex items-center gap-2 text-muted">
-                <Icon size={16} />
-                <span className="text-xs">{label}</span>
-            </div>
-            <p className="mt-3 text-lg font-semibold tracking-tight text-ink sm:text-xl">
-                {value}
-            </p>
-            {description && (
-                <p className="mt-1 text-xs text-muted">{description}</p>
-            )}
-        </div>
-    );
-}
-
 export default function ProductDetails() {
     const { productPublicId } = useParams();
     const navigate = useNavigate();
@@ -262,6 +246,7 @@ export default function ProductDetails() {
     const [product, setProduct] = useState(null);
     const [movements, setMovements] = useState([]);
 
+    const [firstName, setFirstName] = useState("");
     const [currency, setCurrency] = useState("NGN");
     const [baseCurrency, setBaseCurrency] = useState("NGN");
 
@@ -388,6 +373,13 @@ export default function ProductDetails() {
                           profileResponse.value?.data
                         : null;
 
+                setFirstName(
+                    profile?.first_name ??
+                    profile?.firstName ??
+                    profile?.firstname ??
+                    ""
+                );
+
                 const businessData =
                     businessResponse.status === "fulfilled"
                         ? businessResponse.value?.data?.data ??
@@ -497,18 +489,20 @@ export default function ProductDetails() {
         Number(form.purchasePrice) !== product?.purchasePrice ||
         Number(form.sellingPrice) !== product?.sellingPrice;
 
-    const currentImage = selectedImage
-        ? URL.createObjectURL(selectedImage)
-        : removeImage
-            ? ""
-            : product?.productImage;
+    const [selectedImagePreview, setSelectedImagePreview] = useState("");
 
     useEffect(() => {
-        if (!selectedImage) return undefined;
+        if (!selectedImage) {
+            setSelectedImagePreview("");
+            return undefined;
+        }
 
         const objectUrl = URL.createObjectURL(selectedImage);
+        setSelectedImagePreview(objectUrl);
         return () => URL.revokeObjectURL(objectUrl);
     }, [selectedImage]);
+
+    const currentImage = selectedImagePreview || (removeImage ? "" : product?.productImage);
 
     const handleImageChange = (event) => {
         const file = event.target.files?.[0];
@@ -671,15 +665,16 @@ export default function ProductDetails() {
 
     if (loading) {
         return (
-            <main className="min-h-screen bg-canvas px-4 py-8 sm:px-6 lg:px-8">
-                <div className="mx-auto max-w-6xl">
-                    <div className="h-5 w-32 animate-pulse rounded bg-surface" />
-                    <div className="mt-6 grid gap-6 lg:grid-cols-[1.1fr_1fr]">
-                        <div className="aspect-4/3 animate-pulse rounded-2xl bg-surface" />
-                        <div className="space-y-4">
-                            <div className="h-8 w-2/3 animate-pulse rounded bg-surface" />
+            <main className="min-h-screen bg-canvas">
+                <DashboardHeader firstName={firstName} notificationCount={0} />
+                <div className="mx-auto max-w-7xl space-y-7 px-4 py-7 sm:px-6 lg:px-8">
+                    <div className="h-4 w-28 animate-pulse rounded bg-surface" />
+                    <div className="grid gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
+                        <div className="aspect-5/4 animate-pulse rounded-2xl bg-surface" />
+                        <div className="space-y-5">
+                            <div className="h-8 w-3/4 animate-pulse rounded bg-surface" />
                             <div className="h-4 w-1/2 animate-pulse rounded bg-surface" />
-                            <div className="h-28 animate-pulse rounded-2xl bg-surface" />
+                            <div className="h-24 animate-pulse rounded-2xl bg-surface" />
                         </div>
                     </div>
                 </div>
@@ -689,374 +684,168 @@ export default function ProductDetails() {
 
     if (error || !product) {
         return (
-            <main className="flex min-h-screen items-center justify-center bg-canvas px-4">
-                <div className="w-full max-w-md rounded-2xl border border-line bg-surface p-7 text-center">
-                    <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-red-500/10 text-red-500">
-                        <Package size={22} />
-                    </div>
-
-                    <h1 className="mt-4 text-lg font-semibold text-ink">
-                        Product unavailable
-                    </h1>
-
-                    <p className="mt-2 text-sm text-muted">
-                        {error || "We couldn't find this product."}
-                    </p>
-
-                    <div className="mt-6 flex justify-center gap-2">
-                        <button
-                            type="button"
-                            onClick={() => void loadProduct()}
-                            className="inline-flex h-10 items-center gap-2 rounded-xl border border-line px-4 text-sm font-medium text-ink hover:bg-canvas"
-                        >
-                            <RefreshCw size={15} />
-                            Try again
-                        </button>
-
-                        <Link
-                            to="/vendor/products"
-                            className="inline-flex h-10 items-center rounded-xl bg-store-primary px-4 text-sm font-semibold text-white"
-                        >
-                            Back to inventory
-                        </Link>
+            <main className="min-h-screen bg-canvas">
+                <DashboardHeader firstName={firstName} notificationCount={0} />
+                <div className="flex min-h-[65vh] items-center justify-center px-4">
+                    <div className="w-full max-w-md py-10 text-center">
+                        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-red-500/10 text-red-500">
+                            <Package size={25} />
+                        </div>
+                        <h1 className="mt-5 text-xl font-semibold tracking-tight text-ink">Product unavailable</h1>
+                        <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-muted">
+                            {error || "We couldn't find this product."}
+                        </p>
+                        <div className="mt-6 flex justify-center gap-2">
+                            <button type="button" onClick={() => void loadProduct()} className="inline-flex h-10 items-center gap-2 rounded-xl bg-surface px-4 text-sm font-medium text-ink transition hover:bg-line/50">
+                                <RefreshCw size={15} /> Try again
+                            </button>
+                            <Link to="/vendor/products" className="inline-flex h-10 items-center rounded-xl bg-store-primary px-4 text-sm font-semibold text-white transition hover:opacity-90">
+                                Back to inventory
+                            </Link>
+                        </div>
                     </div>
                 </div>
             </main>
         );
     }
 
+    const stockPercentage = product.maxStock > 0
+        ? Math.min(100, Math.round((stock / product.maxStock) * 100))
+        : 0;
+
     return (
-        <main className="min-h-screen bg-canvas">
-            <header className="sticky top-0 z-20 border-b border-line bg-canvas/90 backdrop-blur-xl">
-                <div className="mx-auto flex min-h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
-                    <Link
-                        to="/vendor/products"
-                        className="inline-flex h-10 items-center gap-2 rounded-xl text-sm font-medium text-muted transition-colors hover:text-ink"
-                    >
-                        <ArrowLeft size={17} />
-                        <span>Inventory</span>
-                    </Link>
+        <main className="min-h-screen bg-surface">
+            <DashboardHeader title="Product Details" showBackButton/>
 
-                    <div className="flex items-center gap-2">
-                        <button
-                            type="button"
-                            onClick={() => void loadProduct(true)}
-                            disabled={refreshing}
-                            title="Refresh product"
-                            className="flex h-10 w-10 items-center justify-center rounded-xl border border-line bg-surface text-muted hover:bg-canvas hover:text-ink disabled:opacity-60"
-                        >
-                            <RefreshCw
-                                size={16}
-                                className={refreshing ? "animate-spin" : ""}
-                            />
+            <div className="mx-auto space-y-8 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+                <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+             
+                    <div className="flex shrink-0 items-center gap-2">
+                        <button type="button" onClick={() => void loadProduct(true)} disabled={refreshing} title="Refresh product" className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-surface text-muted transition hover:text-ink disabled:opacity-60">
+                            <RefreshCw size={16} className={refreshing ? "animate-spin" : ""} />
                         </button>
-
-                        <button
-                            type="button"
-                            onClick={() => setEditOpen(true)}
-                            className="inline-flex h-10 items-center gap-2 rounded-xl bg-store-primary px-3.5 text-sm font-semibold text-white hover:opacity-90"
-                        >
-                            <Save size={15} />
-                            Edit product
+                        <button type="button" onClick={() => setEditOpen(true)} className="inline-flex h-10 items-center gap-2 rounded-xl bg-store-primary px-4 text-sm font-semibold text-white transition hover:opacity-90">
+                            <Save size={15} /> Edit product
                         </button>
                     </div>
                 </div>
-            </header>
 
-            <div className="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:px-6 sm:py-8">
                 {notice && (
-                    <div
-                        role="status"
-                        className={`flex items-center justify-between gap-3 rounded-xl border px-4 py-3 text-sm ${
-                            notice.type === "success"
-                                ? "border-emerald-500/20 bg-emerald-500/5 text-emerald-700"
-                                : notice.type === "error"
-                                    ? "border-red-500/20 bg-red-500/5 text-red-600"
-                                    : "border-line bg-surface text-muted"
-                        }`}
-                    >
+                    <div role="status" className={`flex items-center justify-between gap-3 rounded-xl px-4 py-3 text-sm ${notice.type === "success" ? "bg-emerald-500/10 text-emerald-700" : notice.type === "error" ? "bg-red-500/10 text-red-600" : "bg-surface text-muted"}`}>
                         <span>{notice.message}</span>
-
-                        <button
-                            type="button"
-                            onClick={() => setNotice(null)}
-                            aria-label="Dismiss message"
-                        >
-                            <X size={16} />
-                        </button>
+                        <button type="button" onClick={() => setNotice(null)} aria-label="Dismiss message" className="shrink-0 rounded-lg p-1 opacity-70 transition hover:opacity-100"><X size={16} /></button>
                     </div>
                 )}
 
-                <section className="grid gap-6 lg:grid-cols-[1.05fr_1fr] lg:items-start">
-                    <div className="overflow-hidden rounded-2xl border border-line bg-surface">
-                        <div className="relative aspect-4/3 bg-canvas">
+                <section className="grid gap-8 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-10">
+                    <div className="min-w-0">
+                        <div className="relative aspect-5/4 overflow-hidden rounded-2xl bg-surface sm:aspect-4/3">
                             {product.productImage && !imageError ? (
-                                <img
-                                    src={product.productImage}
-                                    alt={product.name}
-                                    onError={() => setImageError(true)}
-                                    className="h-full w-full object-cover"
-                                />
+                                <img src={product.productImage} alt={product.name} onError={() => setImageError(true)} className="h-full w-full object-cover" />
                             ) : (
                                 <div className="flex h-full flex-col items-center justify-center gap-3 text-muted">
-                                    <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-line bg-surface">
-                                        <ImageIcon size={30} strokeWidth={1.3} />
-                                    </div>
+                                    <ImageIcon size={36} strokeWidth={1.25} />
                                     <span className="text-xs">No product image</span>
                                 </div>
                             )}
-
-                            <span
-                                className={`absolute left-4 top-4 rounded-full px-3 py-1.5 text-xs font-semibold ${stockStatus.className}`}
-                            >
-                                {stockStatus.label}
-                            </span>
-
                             {expiryStatus && (
-                                <span
-                                    className={`absolute bottom-4 left-4 rounded-full px-3 py-1.5 text-xs font-semibold ${
-                                        expiryStatus.tone === "red"
-                                            ? "bg-red-500/10 text-red-600"
-                                            : expiryStatus.tone === "amber"
-                                                ? "bg-amber-500/10 text-amber-700"
-                                                : "bg-emerald-500/10 text-emerald-700"
-                                    }`}
-                                >
-                                    {expiryStatus.label}
-                                </span>
+                                <span className={`absolute bottom-4 left-4 rounded-full px-3 py-1.5 text-xs font-semibold backdrop-blur-md ${expiryStatus.tone === "red" ? "bg-red-500/10 text-red-600" : expiryStatus.tone === "amber" ? "bg-amber-500/10 text-amber-700" : "bg-emerald-500/10 text-emerald-700"}`}>{expiryStatus.label}</span>
                             )}
+                        </div>
+                        <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+                            <div className="flex min-w-0 items-center gap-2 text-xs text-muted">
+                                <Barcode size={14} />
+                                <span className="truncate">{product.barcode || "No barcode assigned"}</span>
+                            </div>
+                            <span className="text-xs text-muted">Added {formatDate(product.stockDate)}</span>
                         </div>
                     </div>
 
-                    <div className="min-w-0">
-                        <div className="flex flex-wrap items-center gap-2">
-                            <span className="text-xs font-medium text-muted">
-                                PRODUCT DETAILS
-                            </span>
-
-                            {product.barcode && (
-                                <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-2.5 py-1 text-[11px] text-muted">
-                                    <Barcode size={13} />
-                                    {product.barcode}
-                                </span>
-                            )}
+                    <div className="min-w-0 space-y-7">
+                        <div className="grid grid-cols-2 gap-x-5 gap-y-6">
+                            <div>
+                                <p className="text-xs font-medium text-muted">Available stock</p>
+                                <p className="mt-2 text-2xl font-semibold tracking-tight text-ink sm:text-3xl">{stock.toLocaleString()} <span className="text-sm font-medium text-muted">units</span></p>
+                                <p className="mt-1 text-xs text-muted">Low stock alert at {threshold} units</p>
+                            </div>
+                            <div>
+                                <p className="text-xs font-medium text-muted">Current stock value</p>
+                                <p className="mt-2 wrap-break-word text-xl font-semibold tracking-tight text-ink sm:text-2xl">{formatCurrency(stockValue, currency)}</p>
+                                <p className="mt-1 text-xs text-muted">At current selling price</p>
+                            </div>
                         </div>
 
-                        <h1 className="mt-3 wrap-break-word text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
-                            {product.name || "Unnamed product"}
-                        </h1>
-
-                        <p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-muted">
-                            {product.description || "No description available."}
-                        </p>
-
-                        <div className="mt-6 grid grid-cols-2 gap-3">
-                            <DetailStat
-                                label="Available stock"
-                                value={`${stock.toLocaleString()} units`}
-                                icon={Boxes}
-                                description={`Low stock threshold: ${threshold}`}
-                            />
-
-                            <DetailStat
-                                label="Stock value"
-                                value={formatCurrency(stockValue, currency)}
-                                icon={TrendingUp}
-                                description="Based on selling price"
-                            />
-                        </div>
-
-                        <div className="mt-4 rounded-xl border border-line bg-surface p-4 sm:p-5">
-                            <div className="flex items-center justify-between gap-3">
+                        <div className="rounded-2xl bg-surface/70 p-4 sm:p-5">
+                            <div className="flex items-end justify-between gap-3">
                                 <div>
-                                    <p className="text-xs text-muted">
-                                        Stock level
-                                    </p>
-
-                                    <p className="mt-1 text-sm font-semibold text-ink">
-                                        {stock.toLocaleString()} of{" "}
-                                        {Number(product.maxStock || stock).toLocaleString()} units
-                                    </p>
+                                    <p className="text-xs font-medium text-muted">Stock capacity</p>
+                                    <p className="mt-1 text-sm font-semibold text-ink">{stock.toLocaleString()} of {Number(product.maxStock || stock).toLocaleString()} units</p>
                                 </div>
-
-                                <span className="text-xs font-medium text-muted">
-                                    {product.maxStock > 0
-                                        ? `${Math.min(100, Math.round((stock / product.maxStock) * 100))}%`
-                                        : "—"}
-                                </span>
+                                <span className="text-sm font-semibold tabular-nums text-ink">{product.maxStock > 0 ? `${stockPercentage}%` : "—"}</span>
                             </div>
-
                             <div className="mt-3 h-2 overflow-hidden rounded-full bg-canvas">
-                                <div
-                                    className={`h-full rounded-full transition-all ${
-                                        isOutOfStock
-                                            ? "bg-red-500"
-                                            : isLowStock
-                                                ? "bg-amber-500"
-                                                : "bg-emerald-500"
-                                    }`}
-                                    style={{
-                                        width: `${
-                                            product.maxStock > 0
-                                                ? Math.min(100, (stock / product.maxStock) * 100)
-                                                : 0
-                                        }%`,
-                                    }}
-                                />
+                                <div className={`h-full rounded-full transition-all ${isOutOfStock ? "bg-red-500" : isLowStock ? "bg-amber-500" : "bg-emerald-500"}`} style={{ width: `${stockPercentage}%` }} />
+                            </div>
+                        </div>
+
+                        <div>
+                            <div className="mb-4 flex items-center justify-between gap-3">
+                                <h2 className="text-sm font-semibold text-ink">Pricing overview</h2>
+                                <span className="text-[11px] text-muted">{currency}</span>
+                            </div>
+                            <div className="grid grid-cols-2 gap-5 sm:grid-cols-3">
+                                <div><p className="text-xs text-muted">Cost price</p><p className="mt-1.5 wrap-break-word text-base font-semibold text-ink">{formatCurrency(convertedPrices.purchasePrice, currency)}</p></div>
+                                <div><p className="text-xs text-muted">Selling price</p><p className="mt-1.5 wrap-break-word text-base font-semibold text-ink">{formatCurrency(convertedPrices.sellingPrice, currency)}</p></div>
+                                <div className="col-span-2 sm:col-span-1"><p className="text-xs text-muted">Profit per unit</p><p className="mt-1.5 wrap-break-word text-base font-semibold text-emerald-600">{formatCurrency(convertedPrices.profit, currency)}</p><p className="mt-1 text-[11px] text-muted">{profitMargin.toFixed(1)}% margin</p></div>
                             </div>
                         </div>
                     </div>
                 </section>
 
-                <section className="space-y-4">
+                <section className="grid gap-8 border-t border-line/60 pt-6 md:grid-cols-[0.8fr_1.2fr]">
                     <div>
-                        <h2 className="text-base font-semibold text-ink">
-                            Price information
-                        </h2>
-
-                        <p className="mt-1 text-xs text-muted">
-                            Your product cost and selling price.
-                        </p>
+                        <h2 className="text-sm font-semibold text-ink">Product information</h2>
+                        <p className="mt-1 text-xs leading-5 text-muted">Key dates and stock settings for this item.</p>
                     </div>
-
-                    <div className="grid gap-3 sm:grid-cols-3">
-                        <DetailStat
-                            label="Cost price"
-                            value={formatCurrency(
-                                convertedPrices.purchasePrice,
-                                currency
-                            )}
-                            icon={Package}
-                        />
-
-                        <DetailStat
-                            label="Selling price"
-                            value={formatCurrency(
-                                convertedPrices.sellingPrice,
-                                currency
-                            )}
-                            icon={TrendingUp}
-                        />
-
-                        <DetailStat
-                            label="Profit per unit"
-                            value={formatCurrency(
-                                convertedPrices.profit,
-                                currency
-                            )}
-                            icon={TrendingUp}
-                            description={`${profitMargin.toFixed(1)}% profit margin`}
-                        />
+                    <div className="grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-3">
+                        <div><p className="text-xs text-muted">Stock date</p><p className="mt-1.5 text-sm font-medium text-ink">{formatDate(product.stockDate)}</p></div>
+                        <div><p className="text-xs text-muted">Expiry date</p><p className="mt-1.5 text-sm font-medium text-ink">{formatDate(product.expiryDate)}</p></div>
+                        <div><p className="text-xs text-muted">Low stock threshold</p><p className="mt-1.5 text-sm font-medium text-ink">{threshold} units</p></div>
                     </div>
                 </section>
 
-                <section className="rounded-2xl border border-line bg-surface p-4 sm:p-5">
-                    <h2 className="text-base font-semibold text-ink">
-                        Stock information
-                    </h2>
-
-                    <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                <section className="border-t border-line/60 pt-6">
+                    <div className="mb-4 flex items-end justify-between gap-3">
                         <div>
-                            <p className="text-xs text-muted">Stock date</p>
-                            <p className="mt-1 flex items-center gap-2 text-sm font-medium text-ink">
-                                <CalendarDays size={15} className="text-muted" />
-                                {formatDate(product.stockDate)}
-                            </p>
+                            <h2 className="text-sm font-semibold text-ink">Stock activity</h2>
+                            <p className="mt-1 text-xs text-muted">A timeline of stock added and removed.</p>
                         </div>
-
-                        <div>
-                            <p className="text-xs text-muted">Expiry date</p>
-                            <p className="mt-1 flex items-center gap-2 text-sm font-medium text-ink">
-                                <Clock3 size={15} className="text-muted" />
-                                {formatDate(product.expiryDate)}
-                            </p>
-                        </div>
-
-                        <div>
-                            <p className="text-xs text-muted">Low stock threshold</p>
-                            <p className="mt-1 text-sm font-medium text-ink">
-                                {threshold} units
-                            </p>
-                        </div>
+                        <span className="text-xs tabular-nums text-muted">{movements.length} records</span>
                     </div>
-                </section>
-
-                <section className="space-y-3">
-                    <div className="flex items-center justify-between gap-3">
-                        <div>
-                            <h2 className="text-base font-semibold text-ink">
-                                Recent stock movement
-                            </h2>
-
-                            <p className="mt-1 text-xs text-muted">
-                                A record of stock added and removed.
-                            </p>
-                        </div>
-
-                        <span className="text-xs text-muted">
-                            {movements.length} records
-                        </span>
-                    </div>
-
                     {movements.length === 0 ? (
-                        <div className="rounded-2xl border border-line bg-surface px-4 py-10 text-center">
-                            <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl bg-canvas text-muted">
-                                <ArrowLeft size={19} />
-                            </div>
-
-                            <p className="mt-3 text-sm font-medium text-ink">
-                                No stock movement yet
-                            </p>
-
-                            <p className="mt-1 text-xs text-muted">
-                                Stock activity will appear here when available.
-                            </p>
+                        <div className="rounded-2xl bg-surface/70 px-4 py-9 text-center">
+                            <Boxes size={22} className="mx-auto text-muted" />
+                            <p className="mt-3 text-sm font-medium text-ink">No stock activity yet</p>
+                            <p className="mt-1 text-xs text-muted">Stock changes will appear here.</p>
                         </div>
                     ) : (
-                        <div className="space-y-2">
-                            {(showAllMovements
-                                ? movements
-                                : movements.slice(0, 2)
-                            ).map((movement, index) => (
-                                <StockMovement
-                                    key={movement.id ?? `${movement.date}-${index}`}
-                                    movement={movement}
-                                    index={index}
-                                />
+                        <div className="divide-y divide-line/50">
+                            {(showAllMovements ? movements : movements.slice(0, 3)).map((movement, index) => (
+                                <StockMovement key={movement.id ?? `${movement.date}-${index}`} movement={movement} index={index} />
                             ))}
                         </div>
                     )}
-
-                    {movements.length > 2 && (
-                        <button
-                            type="button"
-                            onClick={() => setShowAllMovements((value) => !value)}
-                            className="mx-auto inline-flex items-center gap-1 rounded-full px-4 py-2 text-xs font-semibold text-primary transition-colors hover:bg-surface"
-                        >
-                            {showAllMovements ? "Show less" : "Show all"}
-
-                            {showAllMovements ? (
-                                <ChevronUp size={14} />
-                            ) : (
-                                <ChevronDown size={14} />
-                            )}
+                    {movements.length > 3 && (
+                        <button type="button" onClick={() => setShowAllMovements((value) => !value)} className="mt-3 inline-flex items-center gap-1 rounded-lg py-2 text-xs font-semibold text-primary transition hover:opacity-75">
+                            {showAllMovements ? "Show less" : "View all activity"}
+                            {showAllMovements ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
                         </button>
                     )}
                 </section>
 
-                <div className="flex justify-end border-t border-line pt-5">
-                    <button
-                        type="button"
-                        onClick={handleDelete}
-                        disabled={deleting}
-                        className="inline-flex h-10 items-center gap-2 rounded-xl border border-red-500/20 px-4 text-sm font-medium text-red-600 transition-colors hover:bg-red-500/5 disabled:opacity-60"
-                    >
-                        {deleting ? (
-                            <LoaderCircle size={16} className="animate-spin" />
-                        ) : (
-                            <Trash2 size={16} />
-                        )}
-
+                <div className="flex justify-end border-t border-line/60 pt-5">
+                    <button type="button" onClick={handleDelete} disabled={deleting} className="inline-flex h-10 items-center gap-2 rounded-xl px-3 text-sm font-medium text-red-600 transition hover:bg-red-500/5 disabled:opacity-60">
+                        {deleting ? <LoaderCircle size={16} className="animate-spin" /> : <Trash2 size={16} />}
                         {deleting ? "Deleting..." : "Remove product"}
                     </button>
                 </div>
