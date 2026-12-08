@@ -15,6 +15,7 @@ import {
   X,
 } from "lucide-react";
 import api from "../../services/webApi";
+import DashboardHeader from "../../components/vendor/dashboard/DashboardHeader";
 
 const RETURN_TYPES = [
   { label: "Restocked", value: "restocked" },
@@ -349,29 +350,17 @@ function ReturnSales() {
   };
 
   return (
-    <div className="min-h-screen bg-canvas px-4 py-6 sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-5xl">
+    <div className="min-h-screen bg-surface">
+      <DashboardHeader title="Return Sales" subtitle={"Select the original sale date to find an item for return."} showBackButton />
+
+      <div className="mx-auto mt-4 px-5 ">
         <div className="mb-7 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <div className="mb-2 flex items-center gap-2 text-sm text-muted">
-              <span>Sales</span>
-              <span>/</span>
-              <span className="text-ink">Return sales</span>
-            </div>
-
-            <h1 className="text-2xl font-semibold tracking-tight text-ink">
-              Return Sales
-            </h1>
-
-            <p className="mt-1 text-sm text-muted">
-              Select the original sale date to find an item for return.
-            </p>
-          </div>
+      
 
           <button
             type="button"
             onClick={handleReset}
-            className="inline-flex items-center justify-center gap-2 self-start rounded-lg border border-line bg-surface px-4 py-2.5 text-sm font-medium text-ink transition hover:bg-surface-hover"
+            className="inline-flex items-center justify-center gap-2 self-start rounded-xl border border-line bg-surface px-4 py-2.5 text-sm font-medium text-ink transition hover:bg-surface-hover"
           >
             <RotateCcw size={16} />
             Reset

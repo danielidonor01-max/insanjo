@@ -5,19 +5,48 @@ const PERIOD_CONFIG = {
   monthly: { count: 6 },
 };
 
+const DAY_MS = 86_400_000;
+
+const formatters = {
+  daily: new Intl.DateTimeFormat("en-GB", {
+    day: "numeric",
+    month: "short",
+  }),
+  weekly: new Intl.DateTimeFormat("en-GB", {
+    day: "numeric",
+    month: "short",
+  }),
+  monthly: new Intl.DateTimeFormat("en-GB", {
+    month: "short",
+    year: "2-digit",
+  }),
+};
+
 function startOfDay(date) {
-  return new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  return new Date(
+    date.getFullYear(),
+    date.getMonth(),
+    date.getDate()
+  );
 }
 
 function startOfWeek(date) {
   const result = startOfDay(date);
   const day = result.getDay();
-  result.setDate(result.getDate() - (day === 0 ? 6 : day - 1));
+
+  result.setDate(
+    result.getDate() - ((day + 6) % 7)
+  );
+
   return result;
 }
 
 function startOfMonth(date) {
-  return new Date(date.getFullYear(), date.getMonth(), 1);
+  return new Date(
+    date.getFullYear(),
+    date.getMonth(),
+    1
+  );
 }
 
 function addDays(date, amount) {
@@ -27,7 +56,25 @@ function addDays(date, amount) {
 }
 
 function addMonths(date, amount) {
-  return new Date(date.getFullYear(), date.getMonth() + amount, 1);
+  return new Date(
+    date.getFullYear(),
+    date.getMonth() + amount,
+    1
+  );
+}
+
+function getNextBucket(date, period) {
+  if (period === "daily") return addDays(date, 1);
+  if (period === "weekly") return addDays(date, 7);
+
+  return addMonths(date, 1);
+}
+
+function getBucketDate(date, period) {
+  if (period === "daily") return startOfDay(date);
+  if (period === "weekly") return startOfWeek(date);
+
+  return startOfMonth(date);
 }
 
 function getDateKey(date) {
@@ -38,226 +85,129 @@ function getDateKey(date) {
   return `${year}-${month}-${day}`;
 }
 
-function getBucketDate(date, period) {
-  if (period === "daily") return startOfDay(date);
-  if (period === "weekly") return startOfWeek(date);
-  return startOfMonth(date);
+function parseDate(value) {
+  if (!value) return null;
+
+  const date = value instanceof Date
+    ? value
+    : new Date(value);
+
+  return Number.isFinite(date.getTime()) ? date : null;
 }
 
-function getNextBucket(date, period) {
-  if (period === "daily") return addDays(date, 1);
-  if (period === "weekly") return addDays(date, 7);
-  return addMonths(date, 1);
+/**
+ * Normalize a sale or return into a signed monetary transaction.
+ *
+ * Sales  = positive
+ * Returns = negative
+ *
+ * totalAmount is the authoritative transaction amount.
+ */
+function getTransaction(record) {
+  if (!record || typeof record !== "object") {
+    return null;
+  }
+
+  const isReturn =
+    record.type === "return" ||
+    record.paymentType === "return" ||
+    record.returnId != null;
+
+  const isSale =
+    record.type === "sale" ||
+    record.saleId != null;
+
+  if (!isReturn && !isSale) return null;
+
+  const date = parseDate(
+    isReturn
+      ? record.returnDate ?? record.date
+      : record.saleDate ?? record.date
+  );
+
+  const amount = Number(record.totalAmount);
+
+  if (
+    !date ||
+    !Number.isFinite(amount) ||
+    amount < 0
+  ) {
+    return null;
+  }
+
+  // Work in integer kobo to avoid floating-point accumulation.
+  const amountInKobo = Math.round(
+    Math.abs(amount) * 100
+  );
+
+  return {
+    date,
+    amount: isReturn
+      ? -amountInKobo
+      : amountInKobo,
+  };
 }
 
 function getPeriodLabel(date, period) {
   if (period === "daily") {
-    return new Intl.DateTimeFormat("en-GB", {
-      day: "numeric",
-      month: "short",
-    }).format(date);
+    return formatters.daily.format(date);
   }
 
-  if (period === "weekly") {
-    const weekEnd = addDays(date, 6);
-
-    const startLabel = new Intl.DateTimeFormat("en-GB", {
-      day: "numeric",
-      month: "short",
-    }).format(date);
-
-    const endLabel = new Intl.DateTimeFormat("en-GB", {
-      day: "numeric",
-      month: "short",
-    }).format(weekEnd);
-
-    return `${startLabel} – ${endLabel}`;
+  if (period === "monthly") {
+    return formatters.monthly.format(date);
   }
 
-  return new Intl.DateTimeFormat("en-GB", {
-    month: "short",
-    year: "2-digit",
-  }).format(date);
+  const weekEnd = addDays(date, 6);
+
+  return `${formatters.weekly.format(date)} – ${formatters.weekly.format(weekEnd)}`;
 }
 
-function getTransaction(record) {
-  if (record?.saleId != null) {
-    const date = new Date(record.saleDate);
-    const amount = Number(record.totalAmount);
-
-    if (
-      Number.isNaN(date.getTime()) ||
-      !Number.isFinite(amount)
-    ) {
-      return null;
-    }
-
-    return { date, amount };
-  }
-
-  if (record?.returnId != null) {
-    const date = new Date(record.returnDate);
-    const quantity = Number(record.quantity);
-    const price = Number(record.price);
-
-    if (
-      Number.isNaN(date.getTime()) ||
-      !Number.isFinite(quantity) ||
-      !Number.isFinite(price)
-    ) {
-      return null;
-    }
-
-    return {
-      date,
-      amount: -(Math.abs(quantity) * Math.abs(price)),
-    };
-  }
-
-  return null;
-}
-
-function sumTransactionsInRange(records, start, end) {
-  if (!Array.isArray(records)) return 0;
-
-  const total = records.reduce((sum, record) => {
-    const transaction = getTransaction(record);
-
-    if (!transaction) return sum;
-
-    if (transaction.date < start || transaction.date >= end) {
-      return sum;
-    }
-
-    return sum + transaction.amount;
-  }, 0);
-
-  return Number(total.toFixed(2));
-}
-
-function getCurrentPeriodRange(period, now) {
+function getChartStart(period, now, count) {
   if (period === "daily") {
-    const start = startOfDay(now);
-
-    return {
-      start,
-      end: addDays(start, 1),
-      previousStart: addDays(start, -1),
-      previousEnd: start,
-    };
+    return addDays(startOfDay(now), -(count - 1));
   }
 
   if (period === "weekly") {
-    const start = startOfWeek(now);
-
-    return {
-      start,
-      end: addDays(start, 7),
-      previousStart: addDays(start, -7),
-      previousEnd: start,
-    };
-  }
-
-  const start = startOfMonth(now);
-
-  return {
-    start,
-    end: addMonths(start, 1),
-    previousStart: addMonths(start, -1),
-    previousEnd: start,
-  };
-}
-
-export function getCurrentPeriodSales(
-  records = [],
-  period = "daily",
-  now = new Date()
-) {
-  if (!PERIOD_CONFIG[period]) {
-    throw new Error(`Unsupported sales period: ${period}`);
-  }
-
-  const {
-    start,
-    end,
-    previousStart,
-    previousEnd,
-  } = getCurrentPeriodRange(period, now);
-
-  const total = sumTransactionsInRange(records, start, end);
-
-  const previousTotal = sumTransactionsInRange(
-    records,
-    previousStart,
-    previousEnd
-  );
-
-  const change =
-    previousTotal === 0
-      ? null
-      : ((total - previousTotal) / Math.abs(previousTotal)) * 100;
-
-  return {
-    total,
-    previousTotal,
-    change: change === null ? null : Number(change.toFixed(2)),
-    period,
-  };
-}
-
-function getRangeEnd(start, period, count) {
-  let end = new Date(start);
-
-  for (let index = 0; index < count; index += 1) {
-    end = getNextBucket(end, period);
-  }
-
-  return end;
-}
-
-function aggregateTransactions(records, period, start, count) {
-  const buckets = new Map();
-  const end = getRangeEnd(start, period, count);
-
-  let bucketDate = new Date(start);
-
-  for (let index = 0; index < count; index += 1) {
-    const key = getDateKey(bucketDate);
-
-    buckets.set(key, {
-      date: new Date(bucketDate),
-      label: getPeriodLabel(bucketDate, period),
-      value: 0,
-    });
-
-    bucketDate = getNextBucket(bucketDate, period);
-  }
-
-  records.forEach((record) => {
-    const transaction = getTransaction(record);
-
-    if (!transaction) return;
-    if (transaction.date < start || transaction.date >= end) return;
-
-    const transactionBucket = getBucketDate(
-      transaction.date,
-      period
+    return addDays(
+      startOfWeek(now),
+      -7 * (count - 1)
     );
+  }
 
-    const bucket = buckets.get(getDateKey(transactionBucket));
-
-    if (bucket) {
-      bucket.value += transaction.amount;
-    }
-  });
-
-  return Array.from(buckets.values()).map((item) => ({
-    ...item,
-    value: Number(item.value.toFixed(2)),
-  }));
+  return addMonths(
+    startOfMonth(now),
+    -(count - 1)
+  );
 }
 
-export function buildSalesChartData(
+function roundMoney(amount) {
+  return amount / 100;
+}
+
+function percentageChange(current, previous) {
+  if (previous === 0) return null;
+
+  return Number(
+    (
+      ((current - previous) / Math.abs(previous)) *
+      100
+    ).toFixed(2)
+  );
+}
+
+/**
+ * Single authoritative aggregation engine.
+ *
+ * Calculates:
+ * - Current period headline revenue
+ * - Previous period revenue
+ * - Percentage change
+ * - Chart buckets
+ * - Chart totals
+ *
+ * Each transaction is normalized and processed once.
+ */
+export function getSalesPeriodData(
   records = [],
   period = "daily",
   now = new Date()
@@ -270,12 +220,11 @@ export function buildSalesChartData(
 
   const count = config.count;
 
-  const currentStart =
-    period === "daily"
-      ? addDays(startOfDay(now), -(count - 1))
-      : period === "weekly"
-        ? addDays(startOfWeek(now), -7 * (count - 1))
-        : addMonths(startOfMonth(now), -(count - 1));
+  const currentStart = getChartStart(
+    period,
+    now,
+    count
+  );
 
   const previousStart =
     period === "daily"
@@ -284,40 +233,131 @@ export function buildSalesChartData(
         ? addDays(currentStart, -7 * count)
         : addMonths(currentStart, -count);
 
-  const currentData = aggregateTransactions(
-    records,
-    period,
-    currentStart,
-    count
+  // Build all previous and current chart buckets.
+  const buckets = new Map();
+  const allBuckets = [];
+
+  let bucketDate = new Date(previousStart);
+
+  for (let i = 0; i < count * 2; i++) {
+    const key = getDateKey(bucketDate);
+
+    const bucket = {
+      date: new Date(bucketDate),
+      label: getPeriodLabel(bucketDate, period),
+      value: 0,
+    };
+
+    buckets.set(key, bucket);
+    allBuckets.push(bucket);
+
+    bucketDate = getNextBucket(
+      bucketDate,
+      period
+    );
+  }
+
+  // Single pass through transaction records.
+  if (Array.isArray(records)) {
+    for (let i = 0, length = records.length; i < length; i++) {
+      const transaction = getTransaction(records[i]);
+
+      if (!transaction) continue;
+
+      const transactionBucket = getBucketDate(
+        transaction.date,
+        period
+      );
+
+      const bucket = buckets.get(
+        getDateKey(transactionBucket)
+      );
+
+      if (bucket) {
+        bucket.value += transaction.amount;
+      }
+    }
+  }
+
+  // Previous and current chart datasets.
+  const previousData = allBuckets.slice(0, count);
+  const currentData = allBuckets.slice(count);
+
+  // Headline comparison uses the current bucket and
+  // immediately preceding bucket.
+  const currentBucketKey = getDateKey(
+    getBucketDate(now, period)
   );
 
-  const previousData = aggregateTransactions(
-    records,
-    period,
-    previousStart,
-    count
+  const previousBucketStart =
+    period === "daily"
+      ? addDays(getBucketDate(now, period), -1)
+      : period === "weekly"
+        ? addDays(getBucketDate(now, period), -7)
+        : addMonths(getBucketDate(now, period), -1);
+
+  const previousBucketKey = getDateKey(
+    previousBucketStart
   );
 
-  const total = currentData.reduce(
-    (sum, item) => sum + item.value,
-    0
-  );
+  const currentBucket = buckets.get(currentBucketKey);
+  const previousBucket = buckets.get(previousBucketKey);
 
-  const previousTotal = previousData.reduce(
-    (sum, item) => sum + item.value,
-    0
-  );
+  const headlineTotal = currentBucket?.value ?? 0;
+  const headlinePreviousTotal = previousBucket?.value ?? 0;
 
-  const change =
-    previousTotal === 0
-      ? null
-      : ((total - previousTotal) / Math.abs(previousTotal)) * 100;
+  // Chart range totals.
+  let chartTotal = 0;
+  let chartPreviousTotal = 0;
+
+  for (let i = 0; i < count; i++) {
+    chartPreviousTotal += previousData[i].value;
+    chartTotal += currentData[i].value;
+  }
+
+  // Convert kobo to naira only at the output boundary.
+  const data = currentData.map((item) => ({
+    ...item,
+    value: roundMoney(item.value),
+  }));
 
   return {
-    data: currentData,
-    total: Number(total.toFixed(2)),
-    previousTotal: Number(previousTotal.toFixed(2)),
-    change: change === null ? null : Number(change.toFixed(2)),
-    period,
+    headline: {
+      total: roundMoney(headlineTotal),
+      previousTotal: roundMoney(headlinePreviousTotal),
+      change: percentageChange(
+        headlineTotal,
+        headlinePreviousTotal
+      ),
+      period,
+    },
+
+    chart: {
+      data,
+      total: roundMoney(chartTotal),
+      previousTotal: roundMoney(chartPreviousTotal),
+      change: percentageChange(
+        chartTotal,
+        chartPreviousTotal
+      ),
+      period,
+    },
   };
+}
+
+// Backward-compatible exports.
+export function getCurrentPeriodSales(
+  records = [],
+  period = "daily",
+  now = new Date()
+) {
+  return getSalesPeriodData(records, period, now).headline;
+}
+
+export function buildSalesChartData(
+  records = [],
+  period = "daily",
+  now = new Date()
+) {
+  return getSalesPeriodData(records, period, now).chart;
 }

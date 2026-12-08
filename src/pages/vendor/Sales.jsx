@@ -4,10 +4,12 @@ import { Link } from "react-router-dom";
 import {
   ArrowDownRight,
   ArrowRight,
+  ArrowUpDown,
   CalendarDays,
   CheckCircle2,
   CircleAlert,
   Download,
+  Plus,
   RefreshCw,
   Search,
   Wallet,
@@ -32,6 +34,7 @@ import {
 } from "../../utils/vendor/salesHelpers";
 import { getCurrencyCode, formatCurrency } from "../../utils/vendor/currency";
 import { convertCurrency } from "../../utils/vendor/currencyConversion";
+import DashboardHeader from "../../components/vendor/dashboard/DashboardHeader";
 
 function getUserName(...sources) {
   for (const user of sources) {
@@ -136,30 +139,37 @@ function downloadSalesCSV(sales, convertedAmounts, currency) {
   URL.revokeObjectURL(url);
 }
 
+
+
 function SaleRow({ sale, index, currency, convertedAmount }) {
   const isReturn = isReturnSale(sale);
   const date = getSaleDate(sale);
+
   const amount = Math.abs(
     Number(convertedAmount ?? getSaleAmount(sale)) || 0
   );
 
   const transactionId = getSaleId(sale, index);
+
   const detailPath = isReturn
     ? `/vendor/returns/${encodeURIComponent(String(transactionId))}`
     : `/vendor/sales/${encodeURIComponent(String(transactionId))}`;
 
+  const statusClass = isReturn
+    ? "bg-[#FFE0E0] text-[#EF3D3D]"
+    : "bg-[#C7FFE7] text-[#00A861]";
+
+  const amountClass = isReturn ? "text-[#EF3D3D]" : "text-[#00A861]";
+
   return (
     <Link
       to={detailPath}
-      className="group grid grid-cols-1 gap-4 px-4 py-4 transition-colors hover:bg-canvas/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent sm:px-5 lg:grid-cols-[minmax(0,1.7fr)_minmax(115px,0.8fr)_minmax(110px,0.7fr)_minmax(120px,0.8fr)] lg:items-center"
+      className="group grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-3 border-b border-line/70 px-4 py-4 transition-colors last:border-b-0 hover:bg-canvas/60 focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent sm:px-5 lg:grid-cols-[minmax(0,1.7fr)_minmax(130px,0.8fr)_minmax(110px,0.65fr)_minmax(140px,0.8fr)_36px] lg:items-center lg:gap-5 lg:py-5"
     >
+      {/* Transaction details */}
       <div className="flex min-w-0 items-center gap-3">
         <div
-          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
-            isReturn
-              ? "bg-[#FFE0E0] text-[#EF3D3D]"
-              : "bg-[#C7FFE7] text-[#00A861]"
-          }`}
+          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${statusClass}`}
         >
           {isReturn ? (
             <ArrowDownRight size={19} />
@@ -169,65 +179,77 @@ function SaleRow({ sale, index, currency, convertedAmount }) {
         </div>
 
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-semibold text-ink">
+          <p className="truncate text-sm font-semibold text-ink transition-colors group-hover:text-accent">
             {getSaleTitle(sale) || "No items"}
           </p>
 
-          <p className="mt-1 text-xs text-muted">
+          <p className="mt-1 truncate text-xs text-muted">
             {getSaleItemCount(sale)} item(s)
             <span className="mx-1.5 text-faint">·</span>
             {getSalePaymentMethod(sale)}
           </p>
         </div>
-
-        <ArrowRight
-          size={16}
-          className="shrink-0 text-muted transition-transform group-hover:translate-x-1 group-hover:text-accent"
-        />
       </div>
 
-      <div className="flex items-center justify-between gap-3 lg:block">
-        <span className="text-xs text-muted lg:hidden">Date</span>
-
-        <div className="text-right lg:text-left">
-          <p className="text-sm font-medium text-ink">
-            {formatDate(date)}
-          </p>
-          <p className="mt-1 text-xs text-muted">
-            {formatTime(date)}
-          </p>
-        </div>
+      {/* Date */}
+      <div className="hidden lg:block">
+        <p className="text-sm font-medium text-ink">
+          {formatDate(date)}
+        </p>
+        <p className="mt-1 text-xs text-muted">
+          {formatTime(date)}
+        </p>
       </div>
 
-      <div className="flex items-center justify-between lg:block">
-        <span className="text-xs text-muted lg:hidden">Status</span>
-
+      {/* Status */}
+      <div className="hidden lg:block">
         <span
-          className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-[11px] font-semibold ${
-            isReturn
-              ? "bg-[#FFE0E0] text-[#EF3D3D]"
-              : "bg-[#C7FFE7] text-[#00A861]"
-          }`}
+          className={`inline-flex items-center rounded-full px-2.5 py-1 text-[11px] font-semibold ${statusClass}`}
         >
           {isReturn ? "Returned" : "Completed"}
         </span>
       </div>
 
-      <div className="flex items-center justify-between lg:block lg:text-right">
-        <span className="text-xs text-muted lg:hidden">Amount</span>
-
-        <p
-          className={`text-sm font-semibold tabular-nums ${
-            isReturn ? "text-[#EF3D3D]" : "text-[#00A861]"
-          }`}
-        >
-          {isReturn ? "-" : "+"}
+      {/* Amount */}
+      <div className="hidden lg:block lg:text-right">
+        <p className={`text-sm font-semibold tabular-nums ${amountClass}`}>
+          {isReturn ? "−" : "+"}
           {formatCurrency(amount, currency)}
         </p>
+      </div>
+
+      {/* Desktop navigation */}
+      <div className="hidden items-center justify-end lg:flex">
+        <span className="flex h-8 w-8 items-center justify-center rounded-lg text-muted transition-all group-hover:translate-x-0.5 group-hover:bg-surface group-hover:text-accent">
+          <ArrowRight size={17} />
+        </span>
+      </div>
+
+      {/* Mobile layout */}
+      <div className="col-span-1 flex min-w-0 flex-col items-end justify-center gap-1.5 lg:hidden">
+        <p className={`whitespace-nowrap text-sm font-semibold tabular-nums ${amountClass}`}>
+          {isReturn ? "−" : "+"}
+          {formatCurrency(amount, currency)}
+        </p>
+
+        <span
+          className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-semibold ${statusClass}`}
+        >
+          {isReturn ? "Returned" : "Completed"}
+        </span>
+      </div>
+
+      {/* Mobile date */}
+      <div className="col-span-2 -mt-2 flex items-center gap-1.5 pl-13 text-[11px] text-muted lg:hidden">
+        <span>{formatDate(date)}</span>
+        <span className="text-faint">·</span>
+        <span>{formatTime(date)}</span>
       </div>
     </Link>
   );
 }
+
+
 
 function EmptySales({ filtered }) {
   return (
@@ -456,23 +478,12 @@ export default function Sales() {
   const hasFilters = Boolean(searchText || selectedDate);
 
   return (
-    <div className="min-h-screen bg-canvas">
-      <main className="mx-auto max-w-360 px-4 py-7 sm:px-6 lg:px-8 lg:py-8">
-        <div className="mb-7 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-          <div>
-            <p className="text-sm text-muted">
-              Welcome back, {getUserName(user, dashboard.profile)}.
-            </p>
+    <div className="min-h-screen bg-surface">
+      <DashboardHeader title="Sales"
+        subtitle="Track your business performance" />
+      <main className="mx-auto max-w-360 px-4 py-7 sm:px-6 lg:px-6 lg:py-5">
 
-            <h1 className="mt-1 text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
-              Sales
-            </h1>
-
-            <p className="mt-2 text-sm text-muted">
-              Track your business revenue, transactions and returns.
-            </p>
-          </div>
-
+        <div className="mb-7 flex justify-end ">
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
@@ -515,9 +526,22 @@ export default function Sales() {
               baseCurrency={baseCurrency}
             />
 
+            <div className="mb-5 flex lg:hidden items-center  justify-center gap-3">
+              <Link to="/vendor/sales/new" className="inline-flex flex-1 h-10 max-w-2xs items-center justify-center gap-2 rounded-lg bg-blue px-4 text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50">
+                <Plus size={16} />
+                Add Sale
+              </Link>
+
+              <Link to="/vendor/returns" className="inline-flex flex-1 h-10 max-w-2xs items-center justify-center gap-2 rounded-lg bg-blue px-4 text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50">
+                <ArrowUpDown size={16} />
+                Return Sale
+              </Link>
+
+            </div>
+
             <section className="mb-8">
               <div className="mb-4">
-                <h2 className="text-lg font-semibold tracking-tight text-ink">
+                <h2 className="text-base font-semibold tracking-tight text-ink">
                   All transactions
                 </h2>
 
@@ -526,7 +550,7 @@ export default function Sales() {
                 </p>
               </div>
 
-              <div className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-3 sm:flex-row sm:items-center sm:p-4">
+              <div className="flex flex-col gap-3 rounded-xl focus-within:ring-2 focus-within:ring-accent/20 focus-within:border-accent  bg-canvas  sm:flex-row sm:items-center p-2">
                 <div className="relative min-w-0 flex-1">
                   <Search
                     size={17}
@@ -538,7 +562,7 @@ export default function Sales() {
                     value={searchText}
                     onChange={(event) => setSearchText(event.target.value)}
                     placeholder="Search by product, transaction ID or payment method"
-                    className="h-11 w-full rounded-xl border border-line bg-canvas pl-10 pr-4 text-sm text-ink outline-none transition-colors placeholder:text-muted focus:border-accent"
+                    className="h-11 w-full rounded-xl   pl-10 pr-4 text-sm text-ink outline-none transition-colors placeholder:text-muted focus:border-accent"
                   />
                 </div>
 
@@ -582,7 +606,7 @@ export default function Sales() {
                 )}
               </div>
 
-              <div className="mt-3 overflow-hidden rounded-2xl border border-line bg-surface">
+              <div className="mt-3 overflow-hidden border-t border-line bg-surface">
                 {filteredSales.length === 0 ? (
                   <EmptySales filtered={hasFilters} />
                 ) : (

@@ -16,6 +16,7 @@ import {
   formatCurrency,
 } from "../../utils/vendor/currency";
 import { convertCurrency } from "../../utils/vendor/currencyConversion";
+import DashboardHeader from "../../components/vendor/dashboard/DashboardHeader";
 
 function getDate(value) {
   if (!value) return null;
@@ -393,188 +394,159 @@ export default function TransactionDetails({ documentType = "sale" }) {
   }
 
   return (
-    <main className="mx-auto max-w-5xl px-4 py-7 sm:px-6 lg:px-8">
-      <div className="mb-7 flex flex-wrap items-center justify-between gap-3">
-        <Link
-          to="/vendor/sales"
-          className="inline-flex items-center gap-2 text-sm font-medium text-muted transition-colors hover:text-ink"
-        >
-          <ArrowLeft size={17} />
-          Back to sales
-        </Link>
-
-        <button
-          type="button"
-          onClick={handleOpenReceipt}
-          className="inline-flex h-10 items-center gap-2 rounded-xl bg-accent px-4 text-sm font-semibold text-white transition-opacity hover:opacity-90"
-        >
-          <Receipt size={16} />
-          View receipt
-        </button>
-      </div>
-
-      <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <p className="text-sm text-muted">
-            {isReturn ? "Return details" : "Sale details"}
-          </p>
-
-          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-ink">
-            {isReturn ? "Returned transaction" : "Completed sale"}
-          </h1>
-
-          <p className="mt-2 break-all text-xs text-muted">
-            Transaction ID: {transactionId}
-          </p>
+    <main className=" min-h-dvh bg-surface  min-w-0">
+      <DashboardHeader showBackButton title="Transaction Details" />
+      <div className=" px-4 py-8 sm:px-6 lg:px-8">
+        <div className="mb-7 flex flex-wrap items-center justify-end gap-3">
+        
+          <button
+            type="button"
+            onClick={handleOpenReceipt}
+            className="inline-flex h-10 items-center gap-2 rounded-xl bg-accent px-4 text-sm font-semibold text-white transition-opacity hover:opacity-90"
+          >
+            <Receipt size={16} />
+            View receipt
+          </button>
         </div>
-
-        <span
-          className={`rounded-full px-3 py-1.5 text-xs font-semibold ${
-            isReturn
-              ? "bg-[#FFE0E0] text-[#EF3D3D]"
-              : "bg-[#C7FFE7] text-[#00A861]"
-          }`}
-        >
-          {isReturn ? "Returned" : "Completed"}
-        </span>
-      </div>
-
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_300px]">
-        <section className="overflow-hidden rounded-2xl border border-line bg-surface">
-          <div className="border-b border-line px-5 py-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h2 className="font-semibold text-ink">
-                  Items
-                </h2>
-
-                <p className="mt-1 text-xs text-muted">
-                  Amounts displayed in {currency}.
-                </p>
+        <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <p className="text-sm text-muted">
+              {isReturn ? "Return details" : "Sale details"}
+            </p>
+            <h1 className="mt-1 text-2xl font-semibold tracking-tight text-ink">
+              {isReturn ? "Returned transaction" : "Completed sale"}
+            </h1>
+            <p className="mt-2 break-all text-xs text-muted">
+              Transaction ID: {transactionId}
+            </p>
+          </div>
+          <span
+            className={`rounded-full px-3 py-1.5 text-xs font-semibold ${
+              isReturn
+                ? "bg-[#FFE0E0] text-[#EF3D3D]"
+                : "bg-[#C7FFE7] text-[#00A861]"
+            }`}
+          >
+            {isReturn ? "Returned" : "Completed"}
+          </span>
+        </div>
+        <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_300px]">
+          <section className="overflow-hidden rounded-2xl border border-line bg-surface">
+            <div className="border-b border-line px-5 py-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h2 className="font-semibold text-ink">
+                    Items
+                  </h2>
+                  <p className="mt-1 text-xs text-muted">
+                    Amounts displayed in {currency}.
+                  </p>
+                </div>
+                {currency !== baseCurrency && (
+                  <span className="rounded-full bg-accent-soft px-3 py-1 text-xs font-medium text-accent">
+                    Converted from {baseCurrency}
+                  </span>
+                )}
               </div>
-
-              {currency !== baseCurrency && (
-                <span className="rounded-full bg-accent-soft px-3 py-1 text-xs font-medium text-accent">
-                  Converted from {baseCurrency}
-                </span>
+            </div>
+            <div className="divide-y divide-line">
+              {convertedItems.map((item, index) => (
+                <div
+                  key={`${item.productId}-${index}`}
+                  className="flex flex-wrap items-start justify-between gap-4 px-5 py-4"
+                >
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-semibold text-ink">
+                      {item.name}
+                    </p>
+                    <p className="mt-1 text-xs text-muted">
+                      {item.quantity} ×{" "}
+                      {formatCurrency(item.price, currency)}
+                    </p>
+                    {item.discount > 0 && (
+                      <p className="mt-1 text-xs text-muted">
+                        Discount:{" "}
+                        {formatCurrency(item.discount, currency)}
+                      </p>
+                    )}
+                  </div>
+                  <p className="text-sm font-semibold tabular-nums text-ink">
+                    {formatCurrency(item.lineTotal, currency)}
+                  </p>
+                </div>
+              ))}
+              {conversionLoading && (
+                <div className="px-5 py-3 text-xs text-muted">
+                  Updating currency conversion...
+                </div>
               )}
             </div>
-          </div>
-
-          <div className="divide-y divide-line">
-            {convertedItems.map((item, index) => (
-              <div
-                key={`${item.productId}-${index}`}
-                className="flex flex-wrap items-start justify-between gap-4 px-5 py-4"
-              >
-                <div className="min-w-0 flex-1">
-                  <p className="text-sm font-semibold text-ink">
-                    {item.name}
-                  </p>
-
-                  <p className="mt-1 text-xs text-muted">
-                    {item.quantity} ×{" "}
-                    {formatCurrency(item.price, currency)}
-                  </p>
-
-                  {item.discount > 0 && (
-                    <p className="mt-1 text-xs text-muted">
-                      Discount:{" "}
-                      {formatCurrency(item.discount, currency)}
-                    </p>
-                  )}
-                </div>
-
-                <p className="text-sm font-semibold tabular-nums text-ink">
-                  {formatCurrency(item.lineTotal, currency)}
-                </p>
+            <div className="space-y-1 border-t border-line px-5 py-4">
+              <DetailRow
+                label="Subtotal"
+                value={formatCurrency(displayedSubtotal, currency)}
+              />
+              <DetailRow
+                label="Discount"
+                value={formatCurrency(displayedDiscountTotal, currency)}
+              />
+              <div className="flex items-center justify-between gap-4 border-t border-line pt-4">
+                <span className="font-semibold text-ink">
+                  {isReturn ? "Total refunded" : "Total"}
+                </span>
+                <span className="text-lg font-bold tabular-nums text-ink">
+                  {formatCurrency(displayedTotal, currency)}
+                </span>
               </div>
-            ))}
-
-            {conversionLoading && (
-              <div className="px-5 py-3 text-xs text-muted">
-                Updating currency conversion...
+            </div>
+          </section>
+          <aside className="h-fit rounded-2xl border border-line bg-surface p-5">
+            <h2 className="font-semibold text-ink">
+              Transaction information
+            </h2>
+            <div className="mt-3 divide-y divide-line">
+              <DetailRow
+                label="Date"
+                value={formatDate(transactionDate)}
+              />
+              <DetailRow
+                label={isReturn ? "Refund method" : "Payment method"}
+                value={paymentType}
+              />
+              <DetailRow
+                label="Items"
+                value={String(items.length)}
+              />
+              <DetailRow
+                label="Quantity"
+                value={String(
+                  items.reduce(
+                    (sum, item) => sum + item.quantity,
+                    0
+                  )
+                )}
+              />
+              <DetailRow
+                label="Base currency"
+                value={baseCurrency}
+              />
+              <DetailRow
+                label="Display currency"
+                value={currency}
+              />
+            </div>
+            {(transaction?.paymentNote || transaction?.payment_note) && (
+              <div className="mt-4 border-t border-line pt-4">
+                <p className="text-xs font-semibold uppercase tracking-wide text-muted">
+                  Payment note
+                </p>
+                <p className="mt-2 text-sm text-ink">
+                  {transaction.paymentNote || transaction.payment_note}
+                </p>
               </div>
             )}
-          </div>
-
-          <div className="space-y-1 border-t border-line px-5 py-4">
-            <DetailRow
-              label="Subtotal"
-              value={formatCurrency(displayedSubtotal, currency)}
-            />
-
-            <DetailRow
-              label="Discount"
-              value={formatCurrency(displayedDiscountTotal, currency)}
-            />
-
-            <div className="flex items-center justify-between gap-4 border-t border-line pt-4">
-              <span className="font-semibold text-ink">
-                {isReturn ? "Total refunded" : "Total"}
-              </span>
-
-              <span className="text-lg font-bold tabular-nums text-ink">
-                {formatCurrency(displayedTotal, currency)}
-              </span>
-            </div>
-          </div>
-        </section>
-
-        <aside className="h-fit rounded-2xl border border-line bg-surface p-5">
-          <h2 className="font-semibold text-ink">
-            Transaction information
-          </h2>
-
-          <div className="mt-3 divide-y divide-line">
-            <DetailRow
-              label="Date"
-              value={formatDate(transactionDate)}
-            />
-
-            <DetailRow
-              label={isReturn ? "Refund method" : "Payment method"}
-              value={paymentType}
-            />
-
-            <DetailRow
-              label="Items"
-              value={String(items.length)}
-            />
-
-            <DetailRow
-              label="Quantity"
-              value={String(
-                items.reduce(
-                  (sum, item) => sum + item.quantity,
-                  0
-                )
-              )}
-            />
-
-            <DetailRow
-              label="Base currency"
-              value={baseCurrency}
-            />
-
-            <DetailRow
-              label="Display currency"
-              value={currency}
-            />
-          </div>
-
-          {(transaction?.paymentNote || transaction?.payment_note) && (
-            <div className="mt-4 border-t border-line pt-4">
-              <p className="text-xs font-semibold uppercase tracking-wide text-muted">
-                Payment note
-              </p>
-
-              <p className="mt-2 text-sm text-ink">
-                {transaction.paymentNote || transaction.payment_note}
-              </p>
-            </div>
-          )}
-        </aside>
+          </aside>
+        </div>
       </div>
     </main>
   );

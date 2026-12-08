@@ -21,8 +21,7 @@ import {
 
 import useCurrency from "../../../hooks/useCurrency";
 import {
-    buildSalesChartData,
-    getCurrentPeriodSales,
+    getSalesPeriodData,
 } from "../../../utils/vendor/saleChartData";
 
 const PERIODS = [
@@ -92,12 +91,12 @@ function SalesChart({
                         >
                             <stop
                                 offset="0%"
-                                stopColor="var(--color-accent)"
+                                stopColor="var(--color-blue)"
                                 stopOpacity={0.3}
                             />
                             <stop
                                 offset="95%"
-                                stopColor="var(--color-accent)"
+                                stopColor="var(--color-cyan)"
                                 stopOpacity={0.015}
                             />
                         </linearGradient>
@@ -133,7 +132,7 @@ function SalesChart({
                     />
 
                     <Area
-                        type="monotone"
+                        type="natural"
                         dataKey="value"
                         stroke="var(--color-accent)"
                         strokeWidth={2.5}
@@ -181,10 +180,14 @@ export default function SalesChartSection({
         return [];
     }, [sales, analytics?.sales]);
 
-    const chartMetric = useMemo(
-        () => buildSalesChartData(records, activePeriod),
+      const periodData = useMemo(
+        () => getSalesPeriodData(records, activePeriod),
         [records, activePeriod]
     );
+
+    const chartMetric = periodData.chart;
+
+
 
     useEffect(() => {
         let active = true;
@@ -244,10 +247,8 @@ export default function SalesChartSection({
         convertAmount,
     ]);
 
-    const headlineMetric = useMemo(
-        () => getCurrentPeriodSales(records, activePeriod),
-        [records, activePeriod]
-    );
+  
+    const headlineMetric = periodData.headline;
 
     useEffect(() => {
         let active = true;
