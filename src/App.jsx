@@ -32,6 +32,7 @@ import CustomerSetPassword from "./pages/CustomerSetPassword";
 import VendorSetPassword from "./pages/VendorSetPassword";
 import Newtest from "./pages/newtest";
 import FindStores from "./pages/FindStores";
+import FindItems from "./pages/FindItems";
 import Download from "./pages/Download";
 import VendorSignup from "./pages/VendorSignup";
 import InviteVendors from "./pages/InviteVendors";
@@ -57,6 +58,11 @@ import CustomerSignup from "./pages/customer/Signup";
 import CustomerForgotPassword from "./pages/customer/ForgotPassword";
 import CustomerResetPasswordForm from "./pages/customer/ResetPassword";
 import CustomerHome from "./pages/customer/Home";
+import CustomerLayout from "./components/customer/CustomerLayout";
+import { CustomerItems, CustomerStores } from "./pages/customer/Discover";
+import CustomerFavorites from "./pages/customer/Favorites";
+import CustomerSettings from "./pages/customer/Settings";
+import CustomerSupport from "./pages/customer/Support";
 import VendorGetStarted from "./pages/vendor/GetStarted";
 
 const App = () => {
@@ -70,6 +76,7 @@ const App = () => {
         <Route path="/" element={<Home />} />
         <Route path="/test" element={<Newtest />} />
         <Route path="/stores" element={<FindStores />} />
+        <Route path="/items" element={<FindItems />} />
         <Route path="/download" element={<Download />} />
 
         <Route path="/auth.html" element={<VendorSignup />} />
@@ -101,14 +108,22 @@ const App = () => {
           element={<CustomerResetPasswordForm />}
         />
 
+        {/* Customer dashboard (signed-in customers) */}
         <Route
-          path="/customer/home"
+          path="/customer"
           element={
             <ProtectedRoute role="customer">
-              <CustomerHome />
+              <CustomerLayout />
             </ProtectedRoute>
           }
-        />
+        >
+          <Route path="home" element={<CustomerHome />} />
+          <Route path="stores" element={<CustomerStores />} />
+          <Route path="items" element={<CustomerItems />} />
+          <Route path="favorites" element={<CustomerFavorites />} />
+          <Route path="settings" element={<CustomerSettings />} />
+          <Route path="support" element={<CustomerSupport />} />
+        </Route>
 
         {/* Referral and invitation routes */}
         <Route path="/auth/cus" element={<CustomerReferral />} />

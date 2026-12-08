@@ -112,7 +112,7 @@ async function saveDisplayCurrency(currency) {
 }
 
 // Get and cache the exchange rate between two currencies.
-async function getCurrencyRate(from, to) {
+export async function getCurrencyRate(from, to) {
   const source = from?.toUpperCase();
   const target = to?.toUpperCase();
 

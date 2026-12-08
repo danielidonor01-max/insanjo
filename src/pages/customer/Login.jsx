@@ -28,7 +28,7 @@ import {
   validateEmail,
   validatePassword,
 } from '../../utils/authValidation';
-import { withNext } from '../../utils/authRedirect';
+import { takeAuthNotice, withNext } from '../../utils/authRedirect';
 
 export default function CustomerLogin() {
   const { startSession } = useAuth();
@@ -38,7 +38,10 @@ export default function CustomerLogin() {
 
   const [serverError, setServerError] = useState('');
 
-  const notice = location.state?.notice || '';
+  const [notice] = useState(() => {
+    const stored = takeAuthNotice();
+    return location.state?.notice || stored;
+  });
   const next = searchParams.get('next');
 
   const google = useGoogleSignIn({

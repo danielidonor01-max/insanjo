@@ -8,3 +8,6 @@ dist-ssr
 
 # Design references (not part of the shipped site)
 public/Landing Page.png
+
+# Android app source, kept locally as a reference only (never commit)
+/insanjo-android-app/

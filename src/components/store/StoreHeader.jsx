@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import { ArrowLeft, ArrowRight, Sparkles } from "lucide-react";
+import FavoriteButton from "../customer/FavoriteButton";
 
 function HandDrawnUnderline({ className = "" }) {
   return (
@@ -272,6 +273,15 @@ export default function StoreHeader({ details }) {
       >
         <HeroGlow />
         {hasCover ? <PhotoHero details={details} /> : <PatternHero details={details} />}
+        {details.publicId && (
+          <FavoriteButton
+            type="store"
+            id={details.publicId}
+            initial={details.isFavorited}
+            name={details.businessName}
+            className="absolute right-4 top-4 z-30 sm:right-5 sm:top-5"
+          />
+        )}
       </motion.section>
     </div>
   );

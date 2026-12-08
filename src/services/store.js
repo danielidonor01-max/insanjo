@@ -38,7 +38,7 @@ export const searchItems = async (
 ) => {
   try {
     const response = await api.get(
-      `/pages/public/items/search?query=${query}&latitude=${latitude}&longitude=${longitude}`,
+      `/pages/public/items/search?query=${encodeURIComponent(query)}&latitude=${latitude}&longitude=${longitude}`,
     );
     return { success: true, data: response.data };
   } catch (error) {
