@@ -94,7 +94,7 @@ function StoreSearch({
 }
 
 /* Store marker icon (accent pin; cyan dot when open) */
-const makeStoreIcon = (open) =>
+export const makeStoreIcon = (open) =>
   L.divIcon({
     className: "insanjo-store-icon",
     iconSize: [40, 46],
@@ -121,7 +121,7 @@ const makeStoreIcon = (open) =>
   });
 
 /* User-location marker (pulsing dot) */
-const makeUserIcon = () =>
+export const makeUserIcon = () =>
   L.divIcon({
     className: "insanjo-user-icon",
     iconSize: [22, 22],
@@ -134,7 +134,7 @@ const makeUserIcon = () =>
   });
 
 /* Drives the map camera when center/zoom change */
-function CameraController({ center, zoom }) {
+export function CameraController({ center, zoom }) {
   const map = useMap();
   useEffect(() => {
     if (center) map.flyTo(center, zoom, { duration: 0.9 });
@@ -146,7 +146,16 @@ function CameraController({ center, zoom }) {
   return null;
 }
 
-export default function FindStores() {
+/**
+ * Public store finder (/stores). The customer dashboard embeds it with:
+ *  - embedded          fill the parent instead of the viewport; no logo/back/app-download chrome
+ *  - origin            { lat, lng } to search around instead of the browser's location
+ *  - originLabel       name of that location, shown with a "Change" button
+ *  - onChangeLocation  opens the dashboard's change-location modal
+ * Embedded (signed-in customers), "View Shop" opens the store page and
+ * "Directions" opens Google Maps instead of the get-the-app prompt.
+ */
+export default function FindStores({ embedded = false, origin = null, originLabel = "", onChangeLocation } = {}) {
   const navigate = useNavigate();
   const [coords, setCoords] = useState(null);
   const [locationError, setLocationError] = useState("");
@@ -174,6 +183,16 @@ export default function FindStores() {
   const [appModalAction, setAppModalAction] = useState(null);
 
   const openAppModal = (action) => {
+    if (embedded && selected) {
+      if (action === "shop") navigate(`/store/${selected.publicId}`);
+      else
+        window.open(
+          `https://www.google.com/maps/dir/?api=1&destination=${selected.latitude},${selected.longitude}`,
+          "_blank",
+          "noopener,noreferrer",
+        );
+      return;
+    }
     setAppModalAction(action);
   };
 
@@ -183,6 +202,16 @@ export default function FindStores() {
 
   /* ── Get user location ─────────────────────────── */
   useEffect(() => {
+  if (origin) {
+    const c = { lat: origin.lat, lng: origin.lng };
+    setSelected(null);
+    setLocationError("");
+    setCoords(c);
+    setCenter(c);
+    setZoom(14);
+    return;
+  }
+
   if (!("geolocation" in navigator)) {
     setLocationError("Geolocation is not supported by your browser.");
     setCoords({ lat: 6.5244, lng: 3.3792 });
@@ -233,7 +262,8 @@ export default function FindStores() {
     handleError,
     { enableHighAccuracy: true, timeout: 8000, maximumAge: 0 },
   );
-}, []);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- re-run only when the given origin moves
+}, [origin?.lat, origin?.lng]);
 
   /* ── Fetch nearby businesses ───────────────────── */
   useEffect(() => {
@@ -311,9 +341,27 @@ export default function FindStores() {
         .insanjo-store-icon, .insanjo-user-icon { background: transparent; border: none; }
       `}</style>
 
-      <div className="flex h-dvh w-dvw overflow-hidden bg-surface">
+      <div className={`flex overflow-hidden bg-surface ${embedded ? "h-full w-full" : "h-dvh w-dvw"}`}>
         {/* ── Sidebar (large screens) ─────────────────────────── */}
         <aside className="hidden min-h-0 w-95 shrink-0 flex-col border-r border-line bg-canvas lg:flex xl:w-105">
+          {embedded ? (
+            <div className="flex items-center gap-3 border-b border-line px-5 py-4">
+              <MapPin size={17} className="shrink-0 text-accent" aria-hidden="true" />
+              <div className="min-w-0 flex-1">
+                <p className="text-[11px] font-medium uppercase tracking-wider text-faint">Searching around</p>
+                <p className="truncate text-sm font-semibold text-ink">{originLabel || "Your location"}</p>
+              </div>
+              {onChangeLocation && (
+                <button
+                  type="button"
+                  onClick={onChangeLocation}
+                  className="shrink-0 rounded-full border border-line px-3 py-1.5 text-xs font-semibold text-accent transition-colors hover:border-accent"
+                >
+                  Change
+                </button>
+              )}
+            </div>
+          ) : (
           <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-4">
             <Logo height={24} />
             <button
@@ -325,6 +373,7 @@ export default function FindStores() {
               <ArrowLeft size={17} />
             </button>
           </div>
+          )}
 
 
 
@@ -416,9 +465,11 @@ export default function FindStores() {
             </div>
           </div>
 
+          {!embedded && (
           <div className="border-t border-line p-4">
             <DownloadAppPrompt variant="sidebar" />
           </div>
+          )}
         </aside>
 
         {/* ── Map area ────────────────────────────────────────── */}
@@ -458,6 +509,7 @@ export default function FindStores() {
             </div>
           )}
 
+          {!embedded && (
           <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-start justify-between gap-3 p-4 sm:p-6 lg:hidden">
             <button
               type="button"
@@ -472,8 +524,9 @@ export default function FindStores() {
             </div>
             <div className="pointer-events-none h-11 w-11" />
           </div>
+          )}
 
-          <div className="absolute inset-x-0 top-20 z-30 flex justify-center px-4 sm:top-24 lg:hidden">
+          <div className={`absolute inset-x-0 z-30 flex justify-center px-4 lg:hidden ${embedded ? "top-4" : "top-20 sm:top-24"}`}>
             <div className="flex w-full max-w-md items-center gap-2">
               <div className="min-w-0 flex-1">
                 <StoreSearch
@@ -486,13 +539,13 @@ export default function FindStores() {
                   onClear={() => setQuery("")}
                 />
               </div>
-              {appPromptDismissed && !selected && !focused && (
+              {!embedded && appPromptDismissed && !selected && !focused && (
                 <DownloadAppPrompt variant="icon" onOpen={restoreAppPrompt} />
               )}
             </div>
           </div>
 
-          {!selected && !focused && !appPromptDismissed && (
+          {!embedded && !selected && !focused && !appPromptDismissed && (
             <div className="absolute inset-x-4 top-36 z-30 mx-auto  max-w-md sm:top-40 lg:hidden">
               <DownloadAppPrompt variant="banner" onDismiss={dismissAppPrompt} />
             </div>

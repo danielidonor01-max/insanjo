@@ -51,6 +51,7 @@ export default function ProductGrid({ id, items, totalCount, searchActive, viewM
               image={item.image}
               description={item.description}
               availableStock={item.availableStock}
+              isFavorited={item.isFavorited}
               layout={viewMode}
               onSelect={onSelectProduct}
             />

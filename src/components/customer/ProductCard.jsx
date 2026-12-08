@@ -1,6 +1,5 @@
-import { useEffect, useState } from "react";
-import { Heart, Eye } from "lucide-react";
-import { isLocalFavorite, toggleLocalFavorite } from "../../utils/localFavorites";
+import { Eye } from "lucide-react";
+import FavoriteButton from "./FavoriteButton";
 import { cn } from "../../utils/cn";
 
 const FALLBACK_IMAGE =
@@ -31,21 +30,11 @@ export default function ProductCard({
   images,
   category,
   availableStock,
+  isFavorited = false,
   layout = "grid",
   onSelect,
 }) {
   const imageUrl = image || images?.[0] || FALLBACK_IMAGE;
-  const [favorited, setFavorited] = useState(false);
-
-  useEffect(() => {
-    if (id) setFavorited(isLocalFavorite(id));
-  }, [id]);
-
-  const handleToggleFavorite = (e) => {
-    e.stopPropagation();
-    if (!id) return;
-    setFavorited(toggleLocalFavorite(id));
-  };
 
   const stockBadge = getStockBadge(availableStock);
   const shortDescription = formatDescription(description);
@@ -94,18 +83,14 @@ export default function ProductCard({
         )}
       </button>
 
-      <button
-        type="button"
-        onClick={handleToggleFavorite}
-        aria-label={favorited ? "Remove from favorites" : "Save to favorites"}
-        aria-pressed={favorited}
-        className={cn(
-          "grid h-8 w-8 shrink-0 place-items-center rounded-full bg-store-surface/90 text-store-fg shadow-sm backdrop-blur-sm transition-transform hover:scale-105 active:scale-95",
-          isList ? "order-last self-start" : "absolute right-2.5 top-2.5",
-        )}
-      >
-        <Heart size={14} className={favorited ? "fill-store-primary text-store-primary" : "text-store-fg"} />
-      </button>
+      <FavoriteButton
+        type="product"
+        id={id}
+        initial={isFavorited}
+        name={name}
+        size="sm"
+        className={cn("shadow-sm", isList ? "order-last self-start" : "absolute right-2.5 top-2.5")}
+      />
 
       <button
         type="button"

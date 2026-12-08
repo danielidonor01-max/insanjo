@@ -14,6 +14,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import SEO from "../components/SEO";
 import Footer from "../components/Footer";
 import Loader from "../components/customer/Loader";
+import FavoriteButton from "../components/customer/FavoriteButton";
 import { getProdDetails } from "../services/store";
 import { formatPrice } from "../utils/currency";
 
@@ -156,9 +157,12 @@ export default function ViewProduct() {
             <div className="flex min-w-0 flex-1 flex-col gap-8">
               {/* Title + Price + Stock */}
               <div>
-                <h1 className="font-serif text-3xl font-semibold leading-tight text-store-fg sm:text-4xl">
-                  {product.name}
-                </h1>
+                <div className="flex items-start justify-between gap-4">
+                  <h1 className="font-serif text-3xl font-semibold leading-tight text-store-fg sm:text-4xl">
+                    {product.name}
+                  </h1>
+                  <FavoriteButton type="product" id={product.id} initial={product.isFavorited} name={product.name} />
+                </div>
                 <div className="mt-4 flex flex-wrap items-center gap-3">
                   <span className="text-2xl font-bold text-store-fg">
                     {formatPrice(product.price, product.currency)}

@@ -15,13 +15,18 @@ export default function Navbar() {
   const { scrollToSection } = useSectionNav();
   const { isAuthenticated, role, logout } = useAuth();
 
-  // Logged out: just Sign up (the signup page links to Log in).
-  // Logged in: Invite vendors (vendors) or My account (customers), plus Log out.
+  // Logged out: "Get the app" (secondary) and "Get started" (primary). Get
+  // started asks customer or vendor, then offers log in or sign up for that
+  // account type, so one button serves both audiences.
+  // Logged in: My account (customers) or Invite vendors (vendors), plus Log out.
+  // (These replace "Sign up", which only led to vendor sign-up, and "Be The
+  // First", a pre-launch waitlist CTA; the waitlist section stays on the page.)
   const accountLink = !isAuthenticated
-    ? { to: "/signup", label: "Sign up" }
+    ? { to: "/download", label: "Get the app" }
     : role === "customer"
       ? { to: "/customer/home", label: "My account" }
       : { to: "/invite", label: "Invite vendors" };
+  const primaryCta = isAuthenticated ? null : { to: "/get-started", label: "Get started" };
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12);
@@ -34,12 +39,6 @@ export default function Navbar() {
     e.preventDefault();
     setOpen(false);
     scrollToSection(href);
-  }, [scrollToSection]);
-
-  const handleCtaClick = useCallback((e) => {
-    e.preventDefault();
-    setOpen(false);
-    scrollToSection('#waitlist');
   }, [scrollToSection]);
 
   return (
@@ -94,13 +93,14 @@ export default function Navbar() {
             {accountLink.label}
           </Link>
 
-          <a
-            href="#waitlist"
-            onClick={handleCtaClick}
-            className="rounded-full bg-ink px-5 py-2.5 text-sm font-semibold text-canvas transition-colors duration-300 hover:bg-accent"
-          >
-            Be The First
-          </a>
+          {primaryCta && (
+            <Link
+              to={primaryCta.to}
+              className="rounded-full bg-ink px-5 py-2.5 text-sm font-semibold text-canvas transition-colors duration-300 hover:bg-accent"
+            >
+              {primaryCta.label}
+            </Link>
+          )}
         </div>
 
         <div className="flex items-center gap-2 md:hidden">
@@ -163,13 +163,15 @@ export default function Navbar() {
               </button>
             )}
           </div>
-          <a
-            href="#waitlist"
-            onClick={handleCtaClick}
-            className="mt-2 inline-flex items-center justify-center rounded-full bg-ink px-5 py-3 text-sm font-semibold text-canvas"
-          >
-            Be The First
-          </a>
+          {primaryCta && (
+            <Link
+              to={primaryCta.to}
+              onClick={() => setOpen(false)}
+              className="mt-2 inline-flex items-center justify-center rounded-full bg-ink px-5 py-3 text-sm font-semibold text-canvas"
+            >
+              {primaryCta.label}
+            </Link>
+          )}
         </div>
       </div>
     </header>
