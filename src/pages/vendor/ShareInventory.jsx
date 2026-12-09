@@ -21,6 +21,7 @@ import {
 
 import { useAuthContext } from "../../context/AuthContext";
 import api from "../../services/webApi";
+import DashboardHeader from "../../components/vendor/dashboard/DashboardHeader";
 
 function unwrap(value) {
     let result = value;
@@ -80,7 +81,7 @@ function DetailRow({ icon: Icon, label, value }) {
 
             <div className="min-w-0">
                 <p className="text-[11px] text-muted">{label}</p>
-                <p className="mt-1 break-words text-sm font-medium text-ink">
+                <p className="mt-1 wrap-break-word text-sm font-medium text-ink">
                     {value || "Not provided"}
                 </p>
             </div>
@@ -361,43 +362,11 @@ export default function ShareInventory() {
     }
 
     return (
-        <main className="min-h-screen bg-canvas pb-10">
+        <main className="min-h-screen bg-surface pb-10">
+            <DashboardHeader showBackButton title="Share Inventory" />
+
             <div className="mx-auto w-full max-w-4xl space-y-6 px-4 py-5 sm:px-6 sm:py-6 lg:px-8">
-                {/* Page header */}
-                <header className="flex flex-col justify-between gap-4 border-b border-line pb-5 sm:flex-row sm:items-center">
-                    <div>
-                        <Link
-                            to="/vendor/products"
-                            className="mb-3 inline-flex items-center gap-2 text-xs font-medium text-muted transition-colors hover:text-ink"
-                        >
-                            <ArrowLeft size={15} />
-                            Back to inventory
-                        </Link>
-
-                        <h1 className="text-xl font-semibold tracking-tight text-ink sm:text-2xl">
-                            Share inventory
-                        </h1>
-
-                        <p className="mt-1.5 text-xs text-muted sm:text-sm">
-                            Make your products accessible to customers through
-                            your public store.
-                        </p>
-                    </div>
-
-                    <button
-                        type="button"
-                        onClick={() => void loadBusiness(true)}
-                        disabled={refreshing}
-                        className="inline-flex h-10 shrink-0 items-center justify-center gap-2 self-start rounded-xl border border-line bg-surface px-3.5 text-sm font-medium text-ink transition-colors hover:bg-canvas disabled:opacity-60 sm:self-center"
-                    >
-                        <RefreshCw
-                            size={15}
-                            className={refreshing ? "animate-spin" : ""}
-                        />
-                        Refresh
-                    </button>
-                </header>
-
+               
                 {/* Store preview */}
                 <section className="overflow-hidden rounded-2xl border border-line bg-surface">
                     <div className="border-b border-line bg-[#558FD3] px-5 py-7 text-white sm:px-8 sm:py-9">

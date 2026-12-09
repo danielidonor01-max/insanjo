@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 
 import api from "../../services/webApi";
+import DashboardHeader from "../../components/vendor/dashboard/DashboardHeader";
 
 const emptyPage = () => ({
     items: [],
@@ -225,7 +226,7 @@ function SuccessModal({ sale, currency, onClose, onNewSale }) {
     );
 
     return (
-        <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/45 p-4 backdrop-blur-sm">
+        <div className="fixed inset-0 z-80 flex items-center justify-center bg-black/45 p-4 backdrop-blur-sm">
             <div className="w-full max-w-md rounded-2xl border border-line bg-surface p-6 shadow-xl">
                 <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-600">
                     <CheckCircle2 size={30} />
@@ -618,12 +619,12 @@ export default function NewSale() {
                     items: page.items.map((entry, index) =>
                         index === itemIndex
                             ? {
-                                  ...entry,
-                                  quantity: newQuantity,
-                                  totalAmount:
-                                      newQuantity * entry.unitPrice -
-                                      (entry.discount || 0),
-                              }
+                                ...entry,
+                                quantity: newQuantity,
+                                totalAmount:
+                                    newQuantity * entry.unitPrice -
+                                    (entry.discount || 0),
+                            }
                             : entry
                     ),
                 };
@@ -636,11 +637,11 @@ export default function NewSale() {
             previous.map((page, index) =>
                 index === activeIndex
                     ? {
-                          ...page,
-                          items: page.items.filter(
-                              (_, index) => index !== itemIndex
-                          ),
-                      }
+                        ...page,
+                        items: page.items.filter(
+                            (_, index) => index !== itemIndex
+                        ),
+                    }
                     : page
             )
         );
@@ -755,40 +756,18 @@ export default function NewSale() {
     const totals = getPageTotals(activePage);
 
     return (
-        <main className="min-h-screen bg-canvas">
-            <header className="sticky top-0 z-30 border-b border-line bg-canvas/90 backdrop-blur-xl">
-                <div className="mx-auto flex min-h-18 max-w-360 items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
-                    <div className="flex min-w-0 items-center gap-3">
-                        <button
-                            type="button"
-                            onClick={() => navigate("/vendor/sales")}
-                            aria-label="Back to sales"
-                            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-line bg-surface text-muted transition-colors hover:bg-canvas hover:text-ink"
-                        >
-                            <ArrowLeft size={17} />
-                        </button>
+        <main className="min-h-screen bg-surface">
+            <DashboardHeader showBackButton title="New Sale" subtitle="Create and process customer sales" actions={<button
+                type="button"
+                onClick={addCustomerPage}
+                className="inline-flex h-10 shrink-0 items-center gap-2 rounded-xl bg-store-primary px-3.5 text-sm font-semibold text-white transition-opacity hover:opacity-90"
+            >
+                <UserRoundPlus size={16} />
+                <span className="hidden sm:inline">Add customer</span>
+                <span className="sm:hidden">Add</span>
+            </button>} />
 
-                        <div className="min-w-0">
-                            <h1 className="font-semibold tracking-tight text-ink">
-                                New Sale
-                            </h1>
-                            <p className="mt-1 text-[11px] text-muted">
-                                Create and process customer sales.
-                            </p>
-                        </div>
-                    </div>
 
-                    <button
-                        type="button"
-                        onClick={addCustomerPage}
-                        className="inline-flex h-10 shrink-0 items-center gap-2 rounded-xl bg-store-primary px-3.5 text-sm font-semibold text-white transition-opacity hover:opacity-90"
-                    >
-                        <UserRoundPlus size={16} />
-                        <span className="hidden sm:inline">Add customer</span>
-                        <span className="sm:hidden">Add</span>
-                    </button>
-                </div>
-            </header>
 
             <div className="mx-auto max-w-360 space-y-5 px-4 py-5 sm:px-6 sm:py-6 lg:px-8">
                 <section className="space-y-3">
@@ -817,11 +796,10 @@ export default function NewSale() {
                                     setError("");
                                 }}
                                 aria-pressed={activeIndex === index}
-                                className={`inline-flex shrink-0 items-center gap-2 rounded-full border px-4 py-2.5 text-xs font-semibold transition-colors ${
-                                    activeIndex === index
-                                        ? "border-store-primary bg-store-primary text-white"
-                                        : "border-line bg-surface text-muted hover:bg-canvas hover:text-ink"
-                                }`}
+                                className={`inline-flex shrink-0 items-center gap-2 rounded-full border px-4 py-2.5 text-xs font-semibold transition-colors ${activeIndex === index
+                                    ? "border-store-primary bg-store-primary text-white"
+                                    : "border-line bg-surface text-muted hover:bg-canvas hover:text-ink"
+                                    }`}
                             >
                                 <span>
                                     Sales {String(index + 1).padStart(2, "0")}
@@ -829,17 +807,25 @@ export default function NewSale() {
 
                                 {page.items.length > 0 && (
                                     <span
-                                        className={`flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-[10px] ${
-                                            activeIndex === index
-                                                ? "bg-white/20 text-white"
-                                                : "bg-canvas text-muted"
-                                        }`}
+                                        className={`flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-[10px] ${activeIndex === index
+                                            ? "bg-white/20 text-white"
+                                            : "bg-canvas text-muted"
+                                            }`}
                                     >
                                         {page.items.length}
                                     </span>
                                 )}
                             </button>
                         ))}
+
+                        <button
+                            type="button"
+                            onClick={addCustomerPage}
+                            className="inline-flex h-10 shrink-0 items-center gap-2 rounded-xl border border-store-primary px-3.5 text-sm font-semibold text-store-primary transition-opacity hover:opacity-90"
+                        >
+                            <UserRoundPlus size={16} />
+                           
+                        </button>
                     </div>
                 </section>
 
@@ -1070,11 +1056,10 @@ export default function NewSale() {
                                                 updateActivePage("paymentNote", "");
                                             }}
                                             aria-pressed={selected}
-                                            className={`flex min-w-0 flex-col items-center justify-center gap-2 rounded-xl border px-2 py-3 transition-colors ${
-                                                selected
-                                                    ? "border-primary bg-primary/[0.06] text-primary"
-                                                    : "border-line bg-canvas text-muted hover:text-ink"
-                                            }`}
+                                            className={`flex min-w-0 flex-col items-center justify-center gap-2 rounded-xl border px-2 py-3 transition-colors ${selected
+                                                ? "border-primary bg-primary/[0.06] text-primary"
+                                                : "border-line bg-canvas text-muted hover:text-ink"
+                                                }`}
                                         >
                                             <Icon size={19} />
                                             <span className="text-[11px] font-semibold">
@@ -1092,11 +1077,10 @@ export default function NewSale() {
                                     setError("");
                                 }}
                                 aria-pressed={activePage.paymentType === "other"}
-                                className={`mt-3 flex h-10 w-full items-center justify-between rounded-xl border px-3.5 text-xs font-medium transition-colors ${
-                                    activePage.paymentType === "other"
-                                        ? "border-primary bg-primary/[0.06] text-primary"
-                                        : "border-line bg-canvas text-muted hover:text-ink"
-                                }`}
+                                className={`mt-3 flex h-10 w-full items-center justify-between rounded-xl border px-3.5 text-xs font-medium transition-colors ${activePage.paymentType === "other"
+                                    ? "border-primary bg-primary/[0.06] text-primary"
+                                    : "border-line bg-canvas text-muted hover:text-ink"
+                                    }`}
                             >
                                 <span>Other payment method</span>
                                 <ChevronDown size={15} />
@@ -1156,7 +1140,7 @@ export default function NewSale() {
             </div>
 
             {pickerOpen && (
-                <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/45 p-3 backdrop-blur-sm sm:p-5">
+                <div className="fixed inset-0 z-70 flex items-center justify-center bg-black/45 p-3 backdrop-blur-sm sm:p-5">
                     <div className="flex max-h-[90vh] w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-line bg-surface">
                         <div className="flex items-center justify-between border-b border-line px-4 py-4 sm:px-5">
                             <div>
@@ -1246,11 +1230,10 @@ export default function NewSale() {
                                                     </p>
                                                     {expiry && (
                                                         <p
-                                                            className={`mt-1 text-[10px] ${
-                                                                expiry.expired
-                                                                    ? "text-red-500"
-                                                                    : "text-muted"
-                                                            }`}
+                                                            className={`mt-1 text-[10px] ${expiry.expired
+                                                                ? "text-red-500"
+                                                                : "text-muted"
+                                                                }`}
                                                         >
                                                             {expiry.label}
                                                         </p>
@@ -1319,7 +1302,7 @@ export default function NewSale() {
             )}
 
             {(selectedProduct || customName) && (
-                <div className="fixed inset-0 z-[75] flex items-center justify-center bg-black/45 p-3 backdrop-blur-sm sm:p-5">
+                <div className="fixed inset-0 z-75 flex items-center justify-center bg-black/45 p-3 backdrop-blur-sm sm:p-5">
                     <div className="w-full max-w-md overflow-hidden rounded-2xl border border-line bg-surface">
                         <div className="flex items-center justify-between border-b border-line px-4 py-4 sm:px-5">
                             <div>
@@ -1425,8 +1408,8 @@ export default function NewSale() {
                                             Math.max(
                                                 0,
                                                 (Number(unitPrice) || 0) *
-                                                    (Number(quantity) || 0) -
-                                                    (Number(discount) || 0)
+                                                (Number(quantity) || 0) -
+                                                (Number(discount) || 0)
                                             ),
                                             baseCurrency
                                         )}

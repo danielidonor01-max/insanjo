@@ -308,7 +308,7 @@ function VendorLayout() {
                 {/* Desktop sidebar */}
                 <aside
                     className={[
-                        "sticky top-0 hidden h-screen shrink-0 flex-col border-r border-line bg-surface lg:flex",
+                        "sticky top-0 hidden h-screen shrink-0 flex-col  bg-canvas lg:flex",
                         "transition-[width] duration-200 ease-in-out",
                         collapsed ? "w-20" : "w-64",
                     ].join(" ")}
@@ -338,7 +338,7 @@ function VendorLayout() {
                     {/* Navigation */}
                     <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-5">
                         {!collapsed && (
-                            <p className="mb-3 px-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-muted">
+                            <p className="mb-3 px-3 text-[11px] font-semibold  text-muted">
                                 Workspace
                             </p>
                         )}
@@ -444,7 +444,7 @@ function VendorLayout() {
                         <div className="my-4 border-t border-line" />
 
                         {!collapsed && (
-                            <p className="mb-3 px-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-muted">
+                            <p className="mb-3 px-3 text-[11px] font-semibold  text-muted">
                                 Manage
                             </p>
                         )}
@@ -699,7 +699,7 @@ function VendorLayout() {
 
                     <div className="flex-1 space-y-6 overflow-y-auto px-4 py-5">
                         <section>
-                            <p className="mb-3 px-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-muted">
+                            <p className="mb-3 px-3 text-[11px] font-semibold  text-muted">
                                 Workspace
                             </p>
                             <div className="space-y-1">
@@ -723,7 +723,7 @@ function VendorLayout() {
                         </section>
 
                         <section>
-                            <p className="mb-3 px-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-muted">
+                            <p className="mb-3 px-3 text-[11px] font-semibold  text-muted">
                                 Sales
                             </p>
                             <div className="space-y-1">
@@ -732,7 +732,7 @@ function VendorLayout() {
                         </section>
 
                         <section>
-                            <p className="mb-3 px-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-muted">
+                            <p className="mb-3 px-3 text-[11px] font-semibold  text-muted">
                                 Inventory
                             </p>
                             <div className="space-y-1">
@@ -741,7 +741,7 @@ function VendorLayout() {
                         </section>
 
                         <section>
-                            <p className="mb-3 px-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-muted">
+                            <p className="mb-3 px-3 text-[11px] font-semibold  text-muted">
                                 Business
                             </p>
                             <div className="space-y-1">
@@ -765,7 +765,7 @@ function VendorLayout() {
                         </section>
 
                         <section>
-                            <p className="mb-3 px-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-muted">
+                            <p className="mb-3 px-3 text-[11px] font-semibold  text-muted">
                                 Settings
                             </p>
                             <div className="space-y-1">
@@ -774,7 +774,7 @@ function VendorLayout() {
                         </section>
 
                         <section>
-                            <p className="mb-3 px-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-muted">
+                            <p className="mb-3 px-3 text-[11px] font-semibold  text-muted">
                                 Preferences
                             </p>
                             <button

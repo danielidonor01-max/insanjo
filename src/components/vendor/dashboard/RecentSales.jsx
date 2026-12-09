@@ -132,7 +132,7 @@ function RecentSaleItem({ sale, currency, baseCurrency }) {
   }, [amount, originalCurrency, displayCurrency]);
 
   return (
-    <article className="rounded-2xl border border-line bg-surface px-4 py-4 transition-colors hover:bg-canvas sm:px-5">
+    <article className=" border-b border-line bg-surface px-4 py-4 transition-colors hover:bg-canvas sm:px-5">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h3 className="truncate text-sm font-semibold text-ink">
@@ -201,8 +201,8 @@ export default function RecentSales({
     <section id="recent-sales" className="mb-8">
       <div className="mb-4 flex items-center justify-between gap-3">
         <div>
-          <h2 className="text-lg font-semibold tracking-tight text-ink">
-            Sales history
+          <h2 className=" font-semibold tracking-tight text-ink">
+            Recent Sales
           </h2>
 
           <p className="mt-1 text-sm text-muted">
@@ -235,7 +235,7 @@ export default function RecentSales({
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-3 xl:grid-cols-2">
+        <div className="grid grid-cols-1  ">
           {recentSales.map((sale, index) => (
             <RecentSaleItem
               key={getSaleId(sale, index)}

@@ -15,7 +15,17 @@ import {
     ShoppingBag,
 } from "lucide-react";
 
+import DashboardHeader from "../../components/vendor/dashboard/DashboardHeader";
+
+
 import api from "../../services/webApi";
+import {
+    Bar,
+    BarChart,
+    ResponsiveContainer,
+    XAxis,
+    YAxis,
+} from "recharts";
 
 const conversionCache = new Map();
 
@@ -143,36 +153,36 @@ function getCurrencyAmount(amount, currency = "NGN") {
 }
 
 async function convertAmount(amount, fromCurrency, toCurrency) {
-  const value = Number(amount) || 0;
-  const from = String(fromCurrency || "NGN").toUpperCase();
-  const to = String(toCurrency || "NGN").toUpperCase();
-// console.log(`Converting currency: ${fromCurrency} , to: ${toCurrency} , amount: ${amount}`);
-  if (!value || from === to) return value;
+    const value = Number(amount) || 0;
+    const from = String(fromCurrency || "NGN").toUpperCase();
+    const to = String(toCurrency || "NGN").toUpperCase();
+    // console.log(`Converting currency: ${fromCurrency} , to: ${toCurrency} , amount: ${amount}`);
+    if (!value || from === to) return value;
 
-  const cacheKey = `${from}_${to}_${value}`;
+    const cacheKey = `${from}_${to}_${value}`;
 
-  if (conversionCache.has(cacheKey)) {
-    return conversionCache.get(cacheKey);
-  }
-
-  try {
-    const response = await api.get("/pages/convert", {
-      params: { from, to, amount: value },
-    });
-
-    const converted = Number(response.data?.convertedAmount);
-
-    if (Number.isFinite(converted)) {
-      conversionCache.set(cacheKey, converted);
-      return converted;
+    if (conversionCache.has(cacheKey)) {
+        return conversionCache.get(cacheKey);
     }
 
-    console.error("Currency conversion response:", response.data);
-    return value;
-  } catch (error) {
-    console.error("Currency conversion error:", error?.response?.data || error);
-    return value;
-  }
+    try {
+        const response = await api.get("/pages/convert", {
+            params: { from, to, amount: value },
+        });
+
+        const converted = Number(response.data?.convertedAmount);
+
+        if (Number.isFinite(converted)) {
+            conversionCache.set(cacheKey, converted);
+            return converted;
+        }
+
+        console.error("Currency conversion response:", response.data);
+        return value;
+    } catch (error) {
+        console.error("Currency conversion error:", error?.response?.data || error);
+        return value;
+    }
 }
 
 function StatCard({
@@ -183,58 +193,132 @@ function StatCard({
     tone = "blue",
     active = false,
     onClick,
+    percentage = 0,
+    progressLabel = "Share of inventory",
 }) {
     const tones = {
         blue: {
-            icon: "bg-blue-500/10 text-blue-500",
-            active: "border-blue-500/40 bg-blue-500/[0.04]",
+            icon: "bg-blue-100 text-blue-500",
+            active: "border-blue-500/40 bg-blue-500/[0.035]",
+            chart: "text-blue-500",
+            indicator: "bg-blue-500",
         },
         amber: {
-            icon: "bg-amber-500/10 text-amber-500",
-            active: "border-amber-500/40 bg-amber-500/[0.04]",
+            icon: "bg-amber-100 text-amber-500",
+            active: "border-amber-500/40 bg-amber-500/[0.035]",
+            chart: "text-amber-500",
+            indicator: "bg-amber-500",
         },
         green: {
-            icon: "bg-emerald-500/10 text-emerald-500",
-            active: "border-emerald-500/40 bg-emerald-500/[0.04]",
+            icon: "bg-emerald-100 text-emerald-500",
+            active: "border-emerald-500/40 bg-emerald-500/[0.035]",
+            chart: "text-emerald-500",
+            indicator: "bg-emerald-500",
         },
     };
 
-    const colors = tones[tone];
+    const colors = tones[tone] || tones.blue;
+    const safePercentage = Math.min(100, Math.max(0, Number(percentage) || 0));
+
+    const content = (
+        <>
+            <div className="flex items-center justify-between gap-3">
+                <div className="flex min-w-0 items-center gap-2.5">
+                    <span
+                        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${colors.icon}`}
+                    >
+                        <Icon size={17} strokeWidth={1.8} />
+                    </span>
+
+                    <p className="truncate text-xs font-medium text-muted sm:text-[13px]">
+                        {title}
+                    </p>
+                </div>
+
+                {active && (
+                    <span
+                        className={`h-1.5 w-1.5 shrink-0 rounded-full ${colors.indicator}`}
+                        aria-hidden="true"
+                    />
+                )}
+            </div>
+
+            <div className="mt-4">
+                <p className="text-2xl font-semibold tracking-tight text-ink tabular-nums sm:text-[28px]">
+                    {value}
+                </p>
+                <p className="mt-1 truncate text-xs text-muted">
+                    {description}
+                </p>
+            </div>
+
+            <div className="mt-4 border-t border-line/70 pt-3">
+                <div className="mb-2 flex items-center justify-between gap-2">
+                    <span className="text-[10px] font-medium text-muted sm:text-[11px]">
+                        {progressLabel}
+                    </span>
+                    <span className="text-[11px] font-semibold tabular-nums text-ink">
+                        {safePercentage.toFixed(1)}%
+                    </span>
+                </div>
+
+                <div className={`h-2.5 w-full ${colors.chart}`}>
+                    <ResponsiveContainer width="100%" height="100%">
+                        <BarChart
+                            data={[{ name: title, percentage: safePercentage }]}
+                            layout="vertical"
+                            margin={{ top: 0, right: 0, bottom: 0, left: 0 }}
+                        >
+                            <XAxis
+                                type="number"
+                                domain={[0, 100]}
+                                hide
+                            />
+                            <YAxis
+                                type="category"
+                                dataKey="name"
+                                hide
+                            />
+                            <Bar
+                                dataKey="percentage"
+                                fill="currentColor"
+                                background={{
+                                    fill: "currentColor",
+                                    fillOpacity: 0.10,
+                                }}
+                                radius={[6, 6, 6, 6]}
+                                isAnimationActive={false}
+                            />
+                        </BarChart>
+                    </ResponsiveContainer>
+                </div>
+            </div>
+        </>
+    );
+
+    const className = `
+        min-w-0 w-full rounded-xl  p-4 text-left
+        transition-all duration-200 sm:rounded-2xl sm:p-5
+        focus-visible:outline-none focus-visible:ring-2
+        focus-visible:ring-primary focus-visible:ring-offset-2
+        ${active
+            ? `${colors.active} `
+            : "border-line bg-canvas hover:border-line-strong hover:bg-canvas"
+        }
+    `;
 
     return (
         <button
             type="button"
             onClick={onClick}
             aria-pressed={active}
-            className={`min-w-0 rounded-xl border p-5 text-left transition-colors sm:rounded-2xl sm:p-6 ${
-                active
-                    ? colors.active
-                    : "border-line bg-surface hover:bg-canvas"
-            }`}
+            className={className}
         >
-            <div className="flex items-center justify-between gap-2">
-                <p className="truncate text-[10px] font-medium text-muted sm:text-xs">
-                    {title}
-                </p>
-
-                <span
-                    className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg sm:h-9 sm:w-9 sm:rounded-xl ${colors.icon}`}
-                >
-                    <Icon size={15} className="sm:hidden" />
-                    <Icon size={18} className="hidden sm:block" />
-                </span>
-            </div>
-
-            <p className="mt-2 text-xl font-semibold tracking-tight text-ink sm:mt-3 sm:text-2xl">
-                {value}
-            </p>
-
-            <p className="mt-0.5 hidden truncate text-xs text-muted sm:block">
-                {description}
-            </p>
+            {content}
         </button>
     );
 }
+
 
 function ProductCard({ product, currency, index, displayPrice }) {
     const stock = getStock(product);
@@ -249,21 +333,26 @@ function ProductCard({ product, currency, index, displayPrice }) {
 
     const stockStatus = isOutOfStock
         ? {
-              label: "Out of stock",
-              className: "bg-red-500/60 text-white",
-          }
+            label: "Out of stock",
+            className: "bg-red-50/95 border-red-500 text-red-500",
+            dot: "bg-red-500",
+        }
         : isLowStock
-          ? {
-                label: `${stock} in stock`,
-                className: "bg-amber-500/60 text-white",
+            ? {
+                label: "Low stock",
+                className: "bg-amber-50/95 border-amber-500 text-amber-600",
+                dot: "bg-amber-500",
             }
-          : {
-                label: `${stock} in stock`,
-                className: "bg-emerald-600/60 text-white",
+            : {
+                label: "In stock",
+                className: "bg-emerald-50/95 border-emerald-500 text-emerald-600",
+                dot: "bg-emerald-500",
             };
 
+    const showImage = Boolean(image) && !imageError;
+
     const formatDescription = (text) => {
-        if (!text || !text.trim()) return "Description unavailable";
+        if (!text?.trim()) return "No description available";
 
         const trimmed = text.trim();
 
@@ -272,69 +361,77 @@ function ProductCard({ product, currency, index, displayPrice }) {
             : trimmed;
     };
 
-    const showImage = Boolean(image) && !imageError;
+    const barcode = product.barcode || product.productBarcode;
 
     return (
         <Link
             to={`/vendor/products/${encodeURIComponent(productId)}`}
             aria-label={`View ${product.name || "product"} details`}
-            className="group block w-full overflow-hidden rounded-xl border border-line bg-surface transition-colors hover:border-line-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="group block min-w-0"
         >
-            <div className="relative aspect-5/4 overflow-hidden bg-canvas">
+            {/* Product image */}
+            <div className="relative aspect-4/3 overflow-hidden rounded-xl bg-canvas sm:rounded-2xl">
                 {showImage ? (
                     <img
                         src={image}
                         alt={product.name || "Product"}
                         loading="lazy"
                         onError={() => setImageError(true)}
-                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.035]"
                     />
                 ) : (
-                    <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-canvas text-faint">
-                        <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-line bg-surface">
-                            <ImageIcon size={26} strokeWidth={1.3} />
-                        </div>
-                        <span className="text-[10px] font-medium">
-                            Image unavailable
-                        </span>
+                    <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-faint">
+                        <ImageIcon size={28} strokeWidth={1.3} />
+                        <span className="text-[10px]">No image</span>
                     </div>
                 )}
 
-                {showImage && (
-                    <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/25 via-transparent to-transparent" />
-                )}
-
+                {/* Stock status */}
                 <span
-                    className={`absolute left-3 top-3 rounded-full px-2.5 py-1 text-[10px] font-semibold backdrop-blur-sm ${stockStatus.className}`}
+                    className={`absolute left-2.5 top-2.5 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-[10px] font-mediu  backdrop-blur-md  ${stockStatus.className}`}
                 >
+
                     {stockStatus.label}
                 </span>
 
-                {(product.barcode || product.productBarcode) && (
-                    <span className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-black/40 text-white backdrop-blur-md">
-                        <Barcode size={15} />
+                {barcode && (
+                    <span
+                        title={`Barcode: ${barcode}`}
+                        className="absolute right-2.5 top-2.5 flex h-7 w-7 items-center justify-center rounded-full bg-black/35 text-white backdrop-blur-md"
+                    >
+                        <Barcode size={14} />
                     </span>
                 )}
             </div>
 
-            <div className="p-3.5 sm:p-4">
+            {/* Product information */}
+            <div className="pt-3 pb-5">
                 <h3 className="truncate text-sm font-semibold tracking-tight text-ink">
                     {product.name || "Unnamed product"}
                 </h3>
 
-                <p className="mt-1.5 min-h-9 text-xs leading-[1.4rem] text-muted">
+                <p className="mt-1 truncate text-xs text-muted">
                     {formatDescription(product.description)}
                 </p>
 
-                <div className="mt-3 flex items-center justify-between gap-2 border-t border-line pt-3">
-                    <p className="truncate text-sm font-bold tracking-tight text-ink">
-                        {getCurrencyAmount(displayPrice ?? getPrice(product), currency)}
+
+                <p className="mt-1.5 truncate text-[10px] tracking-wide text-faint">
+                    {barcode ?? "--No barcode--"}
+                </p>
+
+
+                <div className="mt-3 flex items-center justify-between gap-2">
+                    <p className="truncate text-sm font-semibold tracking-tight text-ink">
+                        {getCurrencyAmount(
+                            displayPrice ?? getPrice(product),
+                            currency
+                        )}
                     </p>
 
-                    <div className="flex shrink-0 items-center gap-1.5 text-[11px] text-muted">
-                        <Boxes size={14} />
-                        <span>{stock} units</span>
-                    </div>
+                    <span className="flex shrink-0 items-center gap-1 text-[11px] text-muted">
+                        <Boxes size={13} />
+                        {stock.toLocaleString()}
+                    </span>
                 </div>
             </div>
         </Link>
@@ -343,16 +440,21 @@ function ProductCard({ product, currency, index, displayPrice }) {
 
 function ProductSkeleton() {
     return (
-        <div className="overflow-hidden rounded-2xl border border-line bg-surface">
-            <div className="aspect-5/3 animate-pulse bg-canvas" />
-            <div className="space-y-3 p-4">
+        <div className="min-w-0">
+            <div className="aspect-4/3 animate-pulse rounded-xl bg-canvas sm:rounded-2xl" />
+
+            <div className="space-y-2 pt-3">
                 <div className="h-4 w-2/3 animate-pulse rounded bg-canvas" />
                 <div className="h-3 w-full animate-pulse rounded bg-canvas" />
-                <div className="h-3 w-1/2 animate-pulse rounded bg-canvas" />
+                <div className="mt-3 flex items-center justify-between">
+                    <div className="h-4 w-20 animate-pulse rounded bg-canvas" />
+                    <div className="h-3 w-10 animate-pulse rounded bg-canvas" />
+                </div>
             </div>
         </div>
     );
 }
+
 
 export default function VendorInventory() {
     const [products, setProducts] = useState([]);
@@ -490,6 +592,10 @@ export default function VendorInventory() {
             (product) => getStock(product) <= 0
         ).length;
 
+        const inStock = products.filter(
+            (product) => getStock(product) > getThreshold(product)
+        ).length;
+
         const inventoryValue = products.reduce(
             (sum, product, index) => {
                 const id = getProductId(product, index);
@@ -506,6 +612,7 @@ export default function VendorInventory() {
             totalUnits,
             lowStock,
             outOfStock,
+            inStock,
             inventoryValue,
         };
     }, [products, displayPrices]);
@@ -542,66 +649,58 @@ export default function VendorInventory() {
     }, [products, query, filter]);
 
     return (
-        <main className="min-h-screen bg-canvas">
-            <header className="sticky top-0 z-30 border-b border-line bg-canvas/90 backdrop-blur-xl">
-                <div className="mx-auto flex min-h-18 max-w-360 items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
-                    <div className="min-w-0">
-                        <h1 className="font-semibold tracking-tight text-ink">
-                            Inventory
-                        </h1>
+        <main className="min-h-screen bg-surface">
+            <DashboardHeader title="Inventory" description="Manage your products and stock levels." />
 
-                        <p className="mt-1 text-[11px] text-muted">
-                            Manage your products and stock levels.
-                        </p>
-                    </div>
 
-                    <div className="flex shrink-0 items-center gap-2">
-                        <button
-                            type="button"
-                            onClick={() => void loadInventory(true)}
-                            disabled={refreshing}
-                            aria-label="Refresh inventory"
-                            title="Refresh inventory"
-                            className="flex h-10 w-10 items-center justify-center rounded-xl border border-line bg-surface text-muted transition-colors hover:bg-canvas hover:text-ink disabled:opacity-60"
-                        >
-                            <RefreshCw
-                                size={17}
-                                className={refreshing ? "animate-spin" : ""}
-                            />
-                        </button>
+            <div className="mx-auto max-w-360 flex flex-col space-y-5 px-4 py-5 sm:space-y-6 sm:px-6 sm:py-6 lg:px-8">
+                <div className="flex shrink-0 self-end items-center gap-2">
+                    <button
+                        type="button"
+                        onClick={() => void loadInventory(true)}
+                        disabled={refreshing}
+                        aria-label="Refresh inventory"
+                        title="Refresh inventory"
+                        className="flex h-10 w-10 items-center justify-center rounded-xl border border-line bg-surface text-muted transition-colors hover:bg-canvas hover:text-ink disabled:opacity-60"
+                    >
+                        <RefreshCw
+                            size={17}
+                            className={refreshing ? "animate-spin" : ""}
+                        />
+                    </button>
 
-                        <Link
-                            to="/vendor/products/share"
-                            aria-label="Share inventory"
-                            title="Share inventory"
-                            className="flex h-10 w-10 items-center justify-center rounded-xl border border-line bg-surface text-muted transition-colors hover:bg-canvas hover:text-ink sm:w-auto sm:px-3.5"
-                        >
-                            <Share2 size={17} />
-                            <span className="ml-2 hidden text-sm font-medium sm:inline">
-                                Share
-                            </span>
-                        </Link>
+                    <Link
+                        to="/vendor/products/share"
+                        aria-label="Share inventory"
+                        title="Share inventory"
+                        className="flex h-10 w-10 items-center justify-center rounded-xl border border-line bg-surface text-muted transition-colors hover:bg-canvas hover:text-ink sm:w-auto sm:px-3.5"
+                    >
+                        <Share2 size={17} />
+                        <span className="ml-2 hidden text-sm font-medium sm:inline">
+                            Share
+                        </span>
+                    </Link>
 
-                        <Link
-                            to="/vendor/products/add"
-                            className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-store-primary px-3.5 text-sm font-semibold text-white transition-opacity hover:opacity-90 sm:px-4"
-                        >
-                            <Plus size={17} />
-                            <span className="hidden sm:inline">Add item</span>
-                            <span className="sm:hidden">Add</span>
-                        </Link>
-                    </div>
+                    <Link
+                        to="/vendor/products/add"
+                        className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-store-primary px-3.5 text-sm font-semibold text-white transition-opacity hover:opacity-90 sm:px-4"
+                    >
+                        <Plus size={17} />
+                        <span className="hidden sm:inline">Add item</span>
+                        <span className="sm:hidden">Add</span>
+                    </Link>
                 </div>
-            </header>
-
-            <div className="mx-auto max-w-360 space-y-5 px-4 py-5 sm:space-y-6 sm:px-6 sm:py-6 lg:px-8">
-                <section className="grid grid-cols-3 gap-2.5 sm:gap-3">
+                <section className="grid lg:grid-cols-3 gap-2.5 sm:gap-3">
                     <StatCard
                         title="Total products"
                         value={stats.totalProducts.toLocaleString()}
                         description="All products"
                         icon={Package}
                         tone="blue"
+                        percentage={stats.totalProducts
+                            ? (stats.inStock / stats.totalProducts) * 100
+                            : 0}
+                        progressLabel="Healthy stock levels"
                         active={filter === "all"}
                         onClick={() => setFilter("all")}
                     />
@@ -612,6 +711,9 @@ export default function VendorInventory() {
                         description="Need attention"
                         icon={AlertTriangle}
                         tone="amber"
+                        percentage={stats.totalProducts
+                            ? (stats.lowStock / stats.totalProducts) * 100
+                            : 0}
                         active={filter === "low-stock"}
                         onClick={() => setFilter("low-stock")}
                     />
@@ -622,6 +724,9 @@ export default function VendorInventory() {
                         description="Need restocking"
                         icon={ShoppingBag}
                         tone="green"
+                        percentage={stats.totalProducts
+                            ? (stats.outOfStock / stats.totalProducts) * 100
+                            : 0}
                         active={filter === "out-of-stock"}
                         onClick={() => setFilter("out-of-stock")}
                     />
@@ -640,7 +745,7 @@ export default function VendorInventory() {
                                 value={query}
                                 onChange={(event) => setQuery(event.target.value)}
                                 placeholder="Search products or barcode"
-                                className="h-10 w-full rounded-lg border border-line bg-surface pl-9 pr-3 text-sm outline-none transition-colors placeholder:text-faint focus:border-primary"
+                                className="h-10 w-full rounded-xl bg-canvas pl-9  p-6 shadow-sm text-sm outline-none transition-colors placeholder:text-faint focus:border-primary"
                             />
                         </div>
                     </div>
@@ -657,11 +762,10 @@ export default function VendorInventory() {
                                 type="button"
                                 onClick={() => setFilter(value)}
                                 aria-pressed={filter === value}
-                                className={`shrink-0 rounded-full border px-3.5 py-2 text-xs font-medium transition-colors ${
-                                    filter === value
-                                        ? "border-primary bg-store-primary text-white"
-                                        : "border-line bg-surface text-muted hover:bg-canvas"
-                                }`}
+                                className={`shrink-0 rounded-full  px-3.5 py-2 text-xs font-medium transition-colors ${filter === value
+                                    ? "border-primary bg-store-primary text-white"
+                                    : "border-line bg-canvas text-muted hover:bg-canvas"
+                                    }`}
                             >
                                 {label}
                             </button>
@@ -686,13 +790,13 @@ export default function VendorInventory() {
                     )}
 
                     {loading ? (
-                        <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-4">
+                        <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
                             {Array.from({ length: 8 }).map((_, index) => (
                                 <ProductSkeleton key={index} />
                             ))}
                         </div>
                     ) : filteredProducts.length > 0 ? (
-                        <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-4">
+                        <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
                             {filteredProducts.map((product, index) => {
                                 const id = getProductId(product, index);
 

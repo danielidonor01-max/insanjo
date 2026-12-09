@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 
 import api from "../../services/webApi";
+import DashboardHeader from "../../components/vendor/dashboard/DashboardHeader";
 
 const INITIAL_FORM = {
   name: "",
@@ -75,7 +76,7 @@ const textareaClass =
 
 function Section({ title, description, children }) {
   return (
-    <section className="rounded-2xl border border-line bg-surface p-4 sm:p-6">
+    <section className="rounded-2xl  bg-canvas p-4 sm:p-6">
       <div className="mb-5">
         <h2 className="text-sm font-semibold text-ink">{title}</h2>
         {description && (
@@ -307,7 +308,7 @@ export default function AddNewItem() {
 
   if (success) {
     return (
-      <main className="mx-auto flex min-h-[65vh] w-full max-w-2xl items-center justify-center px-4 py-12">
+      <main className="mx-auto bg-surface flex min-h-[65vh] w-full max-w-2xl items-center justify-center px-4 py-12">
         <div className="w-full rounded-3xl border border-line bg-surface p-7 text-center sm:p-10">
           <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-500/10 text-emerald-600">
             <CheckCircle2 size={32} />
@@ -349,304 +350,186 @@ export default function AddNewItem() {
   }
 
   return (
-    <main className="mx-auto w-full max-w-5xl space-y-6 pb-10 text-ink">
-      <header className="border-b border-line pb-5">
-        <Link
-          to="/vendor/products"
-          className="mb-4 inline-flex items-center gap-2 text-xs font-medium text-muted transition-colors hover:text-ink"
-        >
-          <ArrowLeft size={15} />
-          Back to inventory
-        </Link>
+    <main className="mx-auto bg-surface w-full min-w-0 space-y-6 pb-10 text-ink">
+      <DashboardHeader showBackButton />
 
-        <h1 className="text-xl font-semibold tracking-tight">Add new item</h1>
-        <p className="mt-1.5 text-sm text-muted">
-          Add a product and its stock information to your inventory.
-        </p>
-      </header>
-
-      {error && (
-        <div
-          role="alert"
-          className="flex items-start justify-between gap-3 rounded-xl border border-red-500/20 bg-red-500/5 px-4 py-3"
-        >
-          <p className="text-sm text-red-600">{error}</p>
-          <button
-            type="button"
-            onClick={() => setError("")}
-            aria-label="Dismiss error"
-            className="text-red-600"
+      <div className=" px-4 md:px-6 lg:px-8">
+        {error && (
+          <div
+            role="alert"
+            className="flex items-start justify-between gap-3 rounded-xl border border-red-500/20 bg-red-500/5 px-4 py-3"
           >
-            <X size={16} />
-          </button>
-        </div>
-      )}
+            <p className="text-sm text-red-600">{error}</p>
+            <button
+              type="button"
+              onClick={() => setError("")}
+              aria-label="Dismiss error"
+              className="text-red-600"
+            >
+              <X size={16} />
+            </button>
+          </div>
+        )}
 
-      <form onSubmit={handleSubmit} className="space-y-5">
-        <Section
-          title="Product information"
-          description="Start with the basic details customers will use to identify this product."
-        >
-          <div className="grid gap-5 md:grid-cols-[190px_1fr]">
-            <div>
-              <p className="mb-2 text-xs font-semibold text-ink">
-                Product image
-              </p>
+        <form onSubmit={handleSubmit} className="space-y-5">
+          <Section
+            title="Product information"
+            description="Start with the basic details customers will use to identify this product."
+          >
+            <div className="grid gap-5 md:grid-cols-[190px_1fr]">
+              <div>
+                <p className="mb-2 text-xs font-semibold text-ink">
+                  Product image
+                </p>
 
-              <button
-                type="button"
-                onClick={() => fileInputRef.current?.click()}
-                className="relative flex aspect-square w-full max-w-[190px] flex-col items-center justify-center overflow-hidden rounded-2xl border border-dashed border-line-strong bg-canvas text-muted transition-colors hover:border-primary"
-              >
-                {imagePreview ? (
-                  <img
-                    src={imagePreview}
-                    alt="Product preview"
-                    className="absolute inset-0 h-full w-full object-cover"
-                  />
-                ) : (
-                  <>
-                    <ImagePlus size={27} strokeWidth={1.5} />
-                    <span className="mt-3 text-xs font-medium">
-                      Upload image
-                    </span>
-                    <span className="mt-1 text-[10px] text-faint">
-                      JPG, PNG or WebP
-                    </span>
-                  </>
-                )}
-              </button>
-
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept="image/*"
-                onChange={handleImageSelect}
-                className="hidden"
-              />
-
-              {image && (
                 <button
                   type="button"
-                  onClick={removeImage}
-                  className="mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-red-600"
+                  onClick={() => fileInputRef.current?.click()}
+                  className="relative flex aspect-square w-full max-w-47.5 flex-col items-center justify-center overflow-hidden rounded-2xl border border-dashed border-line-strong bg-canvas text-muted transition-colors hover:border-primary"
                 >
-                  <Trash2 size={13} />
-                  Remove image
+                  {imagePreview ? (
+                    <img
+                      src={imagePreview}
+                      alt="Product preview"
+                      className="absolute inset-0 h-full w-full object-cover"
+                    />
+                  ) : (
+                    <>
+                      <ImagePlus size={27} strokeWidth={1.5} />
+                      <span className="mt-3 text-xs font-medium">
+                        Upload image
+                      </span>
+                      <span className="mt-1 text-[10px] text-faint">
+                        JPG, PNG or WebP
+                      </span>
+                    </>
+                  )}
                 </button>
-              )}
 
-              <p className="mt-2 text-[10px] leading-4 text-muted">
-                Maximum image size: 10 MB.
-              </p>
-            </div>
-
-            <div className="space-y-4">
-              <Field label="Product name" required>
                 <input
-                  className={inputClass}
-                  placeholder="e.g. Samsung Galaxy A55"
-                  value={form.name}
-                  onChange={(event) => updateField("name", event.target.value)}
-                  maxLength={120}
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/*"
+                  onChange={handleImageSelect}
+                  className="hidden"
                 />
-              </Field>
 
-              <Field label="Description">
-                <textarea
-                  className={textareaClass}
-                  placeholder="Describe this product..."
-                  value={form.description}
-                  onChange={(event) =>
-                    updateField("description", event.target.value)
-                  }
-                  maxLength={1000}
-                />
-              </Field>
-            </div>
-          </div>
-        </Section>
-
-        <Section
-          title="Pricing information"
-          description={`Enter prices in your business's base currency (${currency}).`}
-        >
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Field label={`Purchase price (${currency})`} required>
-              <input
-                type="number"
-                min="0"
-                step="0.01"
-                inputMode="decimal"
-                className={inputClass}
-                placeholder="0.00"
-                value={form.purchasePrice}
-                onChange={(event) =>
-                  updateField("purchasePrice", event.target.value)
-                }
-              />
-            </Field>
-
-            <Field label={`Selling price (${currency})`} required>
-              <input
-                type="number"
-                min="0"
-                step="0.01"
-                inputMode="decimal"
-                className={inputClass}
-                placeholder="0.00"
-                value={form.sellingPrice}
-                onChange={(event) =>
-                  updateField("sellingPrice", event.target.value)
-                }
-              />
-            </Field>
-          </div>
-        </Section>
-
-        <Section
-          title="Stock information"
-          description="Set the available quantity and the date this stock was recorded."
-        >
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Available stock" required>
-              <input
-                type="number"
-                min="0"
-                step="1"
-                className={inputClass}
-                placeholder="0"
-                value={form.availableStock}
-                onChange={(event) =>
-                  updateField("availableStock", event.target.value)
-                }
-              />
-            </Field>
-
-            <Field
-              label="Low stock threshold"
-              hint="You'll be able to identify products that reach this quantity."
-            >
-              <input
-                type="number"
-                min="0"
-                step="1"
-                className={inputClass}
-                placeholder="5"
-                value={form.lowStockThreshold}
-                onChange={(event) =>
-                  updateField("lowStockThreshold", event.target.value)
-                }
-              />
-            </Field>
-
-            <Field label="Stock date" required>
-              <div className="relative">
-                <CalendarDays
-                  size={16}
-                  className="absolute left-3 top-1/2 -translate-y-1/2 text-muted"
-                />
-                <input
-                  type="date"
-                  className={`${inputClass} pl-9`}
-                  value={form.stockDate}
-                  onChange={(event) =>
-                    updateField("stockDate", event.target.value)
-                  }
-                />
-              </div>
-            </Field>
-          </div>
-        </Section>
-
-        <Section
-          title="Additional information"
-          description="Barcode and expiry date are optional."
-        >
-          <div className="space-y-5">
-            <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-              <div>
-                <p className="text-sm font-medium text-ink">
-                  Does this product have a barcode?
-                </p>
-                <p className="mt-1 text-xs text-muted">
-                  Add the barcode for easier product identification.
-                </p>
-              </div>
-
-              <div className="flex rounded-xl border border-line bg-canvas p-1">
-                {[true, false].map((value) => (
+                {image && (
                   <button
-                    key={String(value)}
                     type="button"
-                    onClick={() => {
-                      setHasBarcode(value);
-                      if (!value) updateField("barcode", "");
-                    }}
-                    className={`rounded-lg px-4 py-2 text-xs font-semibold transition-colors ${hasBarcode === value
-                        ? "bg-store-primary text-white"
-                        : "text-muted hover:text-ink"
-                      }`}
+                    onClick={removeImage}
+                    className="mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-red-600"
                   >
-                    {value ? "Yes" : "No"}
+                    <Trash2 size={13} />
+                    Remove image
                   </button>
-                ))}
-              </div>
-            </div>
+                )}
 
-            {hasBarcode && (
-              <Field label="Barcode">
-                <div className="relative">
-                  <Barcode
-                    size={17}
-                    className="absolute left-3 top-1/2 -translate-y-1/2 text-muted"
-                  />
+                <p className="mt-2 text-[10px] leading-4 text-muted">
+                  Maximum image size: 10 MB.
+                </p>
+              </div>
+
+              <div className="space-y-4">
+                <Field label="Product name" required>
                   <input
-                    className={`${inputClass} pl-10`}
-                    placeholder="Enter product barcode"
-                    value={form.barcode}
-                    onChange={(event) =>
-                      updateField("barcode", event.target.value)
-                    }
+                    className={inputClass}
+                    placeholder="e.g. Samsung Galaxy A55"
+                    value={form.name}
+                    onChange={(event) => updateField("name", event.target.value)}
+                    maxLength={120}
                   />
-                </div>
-              </Field>
-            )}
+                </Field>
 
-            <div className="border-t border-line" />
-
-            <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-              <div>
-                <p className="text-sm font-medium text-ink">
-                  Does this product have an expiry date?
-                </p>
-                <p className="mt-1 text-xs text-muted">
-                  Enable this for products with an expiry date.
-                </p>
-              </div>
-
-              <div className="flex rounded-xl border border-line bg-canvas p-1">
-                {[true, false].map((value) => (
-                  <button
-                    key={String(value)}
-                    type="button"
-                    onClick={() => {
-                      setHasExpiryDate(value);
-                      if (!value) updateField("expiryDate", "");
-                    }}
-                    className={`rounded-lg px-4 py-2 text-xs font-semibold transition-colors ${hasExpiryDate === value
-                        ? "bg-store-primary text-white"
-                        : "text-muted hover:text-ink"
-                      }`}
-                  >
-                    {value ? "Yes" : "No"}
-                  </button>
-                ))}
+                <Field label="Description">
+                  <textarea
+                    className={textareaClass}
+                    placeholder="Describe this product..."
+                    value={form.description}
+                    onChange={(event) =>
+                      updateField("description", event.target.value)
+                    }
+                    maxLength={1000}
+                  />
+                </Field>
               </div>
             </div>
+          </Section>
 
-            {hasExpiryDate && (
-              <Field label="Expiry date" required>
+          <Section
+            title="Pricing information"
+            description={`Enter prices in your business's base currency (${currency}).`}
+          >
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field label={`Purchase price (${currency})`} required>
+                <input
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  inputMode="decimal"
+                  className={inputClass}
+                  placeholder="0.00"
+                  value={form.purchasePrice}
+                  onChange={(event) =>
+                    updateField("purchasePrice", event.target.value)
+                  }
+                />
+              </Field>
+
+              <Field label={`Selling price (${currency})`} required>
+                <input
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  inputMode="decimal"
+                  className={inputClass}
+                  placeholder="0.00"
+                  value={form.sellingPrice}
+                  onChange={(event) =>
+                    updateField("sellingPrice", event.target.value)
+                  }
+                />
+              </Field>
+            </div>
+          </Section>
+
+          <Section
+            title="Stock information"
+            description="Set the available quantity and the date this stock was recorded."
+          >
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field label="Available stock" required>
+                <input
+                  type="number"
+                  min="0"
+                  step="1"
+                  className={inputClass}
+                  placeholder="0"
+                  value={form.availableStock}
+                  onChange={(event) =>
+                    updateField("availableStock", event.target.value)
+                  }
+                />
+              </Field>
+
+              <Field
+                label="Low stock threshold"
+                hint="You'll be able to identify products that reach this quantity."
+              >
+                <input
+                  type="number"
+                  min="0"
+                  step="1"
+                  className={inputClass}
+                  placeholder="5"
+                  value={form.lowStockThreshold}
+                  onChange={(event) =>
+                    updateField("lowStockThreshold", event.target.value)
+                  }
+                />
+              </Field>
+
+              <Field label="Stock date" required>
                 <div className="relative">
                   <CalendarDays
                     size={16}
@@ -654,46 +537,152 @@ export default function AddNewItem() {
                   />
                   <input
                     type="date"
-                    min={form.stockDate || undefined}
                     className={`${inputClass} pl-9`}
-                    value={form.expiryDate}
+                    value={form.stockDate}
                     onChange={(event) =>
-                      updateField("expiryDate", event.target.value)
+                      updateField("stockDate", event.target.value)
                     }
                   />
                 </div>
               </Field>
-            )}
+            </div>
+          </Section>
+
+          <Section
+            title="Additional information"
+            description="Barcode and expiry date are optional."
+          >
+            <div className="space-y-5">
+              <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+                <div>
+                  <p className="text-sm font-medium text-ink">
+                    Does this product have a barcode?
+                  </p>
+                  <p className="mt-1 text-xs text-muted">
+                    Add the barcode for easier product identification.
+                  </p>
+                </div>
+
+                <div className="flex rounded-full  p-1">
+                  {[true, false].map((value) => (
+                    <button
+                      key={String(value)}
+                      type="button"
+                      onClick={() => {
+                        setHasBarcode(value);
+                        if (!value) updateField("barcode", "");
+                      }}
+                      className={`rounded-full px-4 py-2 text-xs font-semibold transition-colors ${hasBarcode === value
+                        ? "bg-store-primary text-white"
+                        : "text-muted hover:text-ink"
+                        }`}
+                    >
+                      {value ? "Yes" : "No"}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {hasBarcode && (
+                <Field label="Barcode">
+                  <div className="relative">
+                    <Barcode
+                      size={17}
+                      className="absolute left-3 top-1/2 -translate-y-1/2 text-muted"
+                    />
+                    <input
+                      className={`${inputClass} pl-10`}
+                      placeholder="Enter product barcode"
+                      value={form.barcode}
+                      onChange={(event) =>
+                        updateField("barcode", event.target.value)
+                      }
+                    />
+                  </div>
+                </Field>
+              )}
+
+              <div className="border-t border-line" />
+
+              <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+                <div>
+                  <p className="text-sm font-medium text-ink">
+                    Does this product have an expiry date?
+                  </p>
+                  <p className="mt-1 text-xs text-muted">
+                    Enable this for products with an expiry date.
+                  </p>
+                </div>
+
+                <div className="flex rounded-full bg-canvas p-1">
+                  {[true, false].map((value) => (
+                    <button
+                      key={String(value)}
+                      type="button"
+                      onClick={() => {
+                        setHasExpiryDate(value);
+                        if (!value) updateField("expiryDate", "");
+                      }}
+                      className={`rounded-full px-4 py-2 text-xs font-semibold transition-colors ${hasExpiryDate === value
+                        ? "bg-store-primary text-white"
+                        : "text-muted hover:text-ink"
+                        }`}
+                    >
+                      {value ? "Yes" : "No"}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {hasExpiryDate && (
+                <Field label="Expiry date" required>
+                  <div className="relative">
+                    <CalendarDays
+                      size={16}
+                      className="absolute left-3 top-1/2 -translate-y-1/2 text-muted"
+                    />
+                    <input
+                      type="date"
+                      min={form.stockDate || undefined}
+                      className={`${inputClass} pl-9`}
+                      value={form.expiryDate}
+                      onChange={(event) =>
+                        updateField("expiryDate", event.target.value)
+                      }
+                    />
+                  </div>
+                </Field>
+              )}
+            </div>
+          </Section>
+
+          <div className="flex flex-col-reverse justify-end gap-3 border-t border-line pt-5 sm:flex-row">
+            <Link
+              to="/vendor/products"
+              className="inline-flex h-11 items-center justify-center rounded-xl border border-line bg-surface px-5 text-sm font-semibold text-ink hover:bg-canvas"
+            >
+              Cancel
+            </Link>
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-store-primary px-6 text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {loading ? (
+                <>
+                  <LoaderCircle size={17} className="animate-spin" />
+                  Saving item...
+                </>
+              ) : (
+                <>
+                  <Upload size={16} />
+                  Save item
+                </>
+              )}
+            </button>
           </div>
-        </Section>
-
-        <div className="flex flex-col-reverse justify-end gap-3 border-t border-line pt-5 sm:flex-row">
-          <Link
-            to="/vendor/products"
-            className="inline-flex h-11 items-center justify-center rounded-xl border border-line bg-surface px-5 text-sm font-semibold text-ink hover:bg-canvas"
-          >
-            Cancel
-          </Link>
-
-          <button
-            type="submit"
-            disabled={loading}
-            className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-store-primary px-6 text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            {loading ? (
-              <>
-                <LoaderCircle size={17} className="animate-spin" />
-                Saving item...
-              </>
-            ) : (
-              <>
-                <Upload size={16} />
-                Save item
-              </>
-            )}
-          </button>
-        </div>
-      </form>
+        </form></div>
     </main>
   );
 }
