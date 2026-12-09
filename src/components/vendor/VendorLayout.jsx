@@ -266,10 +266,9 @@ function VendorLayout() {
                 end={item.end}
                 title={collapsed ? item.label : undefined}
                 className={({ isActive }) =>
-                    `${navItemClass({ isActive })} ${
-                        collapsed
-                            ? "h-12 justify-center px-0"
-                            : "min-h-12 gap-3 px-3"
+                    `${navItemClass({ isActive })} ${collapsed
+                        ? "h-12 justify-center px-0"
+                        : "min-h-12 gap-3 px-3"
                     }`
                 }
             >
@@ -303,8 +302,8 @@ function VendorLayout() {
     };
 
     return (
-        <div className="min-h-screen bg-canvas text-ink">
-            <div className="flex min-h-screen">
+        <div className="min-h-dvh bg-canvas text-ink">
+            <div className="flex min-h-dvh">
                 {/* Desktop sidebar */}
                 <aside
                     className={[
@@ -369,9 +368,8 @@ function VendorLayout() {
                             {!collapsed && (
                                 <ChevronDown
                                     size={16}
-                                    className={`transition-transform duration-200 ${
-                                        salesOpen || isSalesRoute ? "rotate-180" : ""
-                                    }`}
+                                    className={`transition-transform duration-200 ${salesOpen || isSalesRoute ? "rotate-180" : ""
+                                        }`}
                                 />
                             )}
                         </button>
@@ -416,11 +414,10 @@ function VendorLayout() {
                             {!collapsed && (
                                 <ChevronDown
                                     size={16}
-                                    className={`transition-transform duration-200 ${
-                                        inventoryOpen || isInventoryRoute
+                                    className={`transition-transform duration-200 ${inventoryOpen || isInventoryRoute
                                             ? "rotate-180"
                                             : ""
-                                    }`}
+                                        }`}
                                 />
                             )}
                         </button>
@@ -475,11 +472,10 @@ function VendorLayout() {
                             {!collapsed && (
                                 <ChevronDown
                                     size={16}
-                                    className={`transition-transform duration-200 ${
-                                        settingsOpen || isSettingsRoute
+                                    className={`transition-transform duration-200 ${settingsOpen || isSettingsRoute
                                             ? "rotate-180"
                                             : ""
-                                    }`}
+                                        }`}
                                 />
                             )}
                         </button>
@@ -571,8 +567,7 @@ function VendorLayout() {
                         to="/vendor/dashboard"
                         end
                         className={({ isActive }) =>
-                            `flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl px-1 text-xs font-medium transition-colors ${
-                                isActive ? "text-accent" : "text-muted"
+                            `flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl px-1 text-xs font-medium transition-colors ${isActive ? "text-accent" : "text-muted"
                             }`
                         }
                     >
@@ -589,8 +584,7 @@ function VendorLayout() {
                     <NavLink
                         to="/vendor/sales"
                         className={() =>
-                            `flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl px-1 text-xs font-medium transition-colors ${
-                                isSalesRoute ? "text-accent" : "text-muted"
+                            `flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl px-1 text-xs font-medium transition-colors ${isSalesRoute ? "text-accent" : "text-muted"
                             }`
                         }
                     >
@@ -603,8 +597,7 @@ function VendorLayout() {
                     <NavLink
                         to="/vendor/products"
                         className={() =>
-                            `flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl px-1 text-xs font-medium transition-colors ${
-                                isInventoryRoute ? "text-accent" : "text-muted"
+                            `flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl px-1 text-xs font-medium transition-colors ${isInventoryRoute ? "text-accent" : "text-muted"
                             }`
                         }
                     >
@@ -617,8 +610,7 @@ function VendorLayout() {
                     <NavLink
                         to="/vendor/notifications"
                         className={() =>
-                            `flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl px-1 text-xs font-medium transition-colors ${
-                                isNotificationsRoute ? "text-accent" : "text-muted"
+                            `flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl px-1 text-xs font-medium transition-colors ${isNotificationsRoute ? "text-accent" : "text-muted"
                             }`
                         }
                     >
@@ -633,23 +625,21 @@ function VendorLayout() {
                         onClick={() => setMobileMenuOpen(true)}
                         aria-expanded={mobileMenuOpen}
                         aria-label="Open more navigation"
-                        className={`flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl px-1 text-xs font-medium transition-colors ${
-                            mobileMenuOpen ||
-                            isSettingsRoute ||
-                            isSupportRoute ||
-                            location.pathname === "/vendor/business-profile"
+                        className={`flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl px-1 text-xs font-medium transition-colors ${mobileMenuOpen ||
+                                isSettingsRoute ||
+                                isSupportRoute ||
+                                location.pathname === "/vendor/business-profile"
                                 ? "text-accent"
                                 : "text-muted"
-                        }`}
+                            }`}
                     >
-                        <span className={`flex h-8 w-10 items-center justify-center rounded-xl ${
-                            mobileMenuOpen ||
-                            isSettingsRoute ||
-                            isSupportRoute ||
-                            location.pathname === "/vendor/business-profile"
+                        <span className={`flex h-8 w-10 items-center justify-center rounded-xl ${mobileMenuOpen ||
+                                isSettingsRoute ||
+                                isSupportRoute ||
+                                location.pathname === "/vendor/business-profile"
                                 ? "bg-accent/10"
                                 : ""
-                        }`}>
+                            }`}>
                             <MoreHorizontal size={22} />
                         </span>
                         <span>More</span>
@@ -659,24 +649,21 @@ function VendorLayout() {
 
             {/* Mobile slide-out navigation */}
             <div
-                className={`fixed inset-0 z-60 lg:hidden ${
-                    mobileMenuOpen ? "visible" : "invisible"
-                }`}
+                className={`fixed inset-0 z-60 lg:hidden ${mobileMenuOpen ? "visible" : "invisible"
+                    }`}
                 aria-hidden={!mobileMenuOpen}
             >
                 <button
                     type="button"
                     aria-label="Close navigation"
                     onClick={() => setMobileMenuOpen(false)}
-                    className={`absolute inset-0 bg-black/40 transition-opacity duration-300 ${
-                        mobileMenuOpen ? "opacity-100" : "opacity-0"
-                    }`}
+                    className={`absolute inset-0 bg-black/40 transition-opacity duration-300 ${mobileMenuOpen ? "opacity-100" : "opacity-0"
+                        }`}
                 />
 
                 <aside
-                    className={`absolute inset-y-0 left-0 flex w-[min(86vw,340px)] flex-col border-r border-line bg-surface shadow-2xl transition-transform duration-300 ease-out ${
-                        mobileMenuOpen ? "translate-x-0" : "-translate-x-full"
-                    }`}
+                    className={`absolute inset-y-0 left-0 flex w-[min(86vw,340px)] flex-col border-r border-line bg-surface shadow-2xl transition-transform duration-300 ease-out ${mobileMenuOpen ? "translate-x-0" : "-translate-x-full"
+                        }`}
                 >
                     <div className="flex h-19 shrink-0 items-center justify-between border-b border-line px-5">
                         <Link

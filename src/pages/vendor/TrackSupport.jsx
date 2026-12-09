@@ -194,11 +194,10 @@ function SupportDetailsModal({ item, onClose }) {
                     <div className="min-w-0">
                         <div className="mb-2 flex flex-wrap items-center gap-2">
                             <span
-                                className={`rounded-full px-2.5 py-1 text-xs font-medium ${
-                                    isComplaint
+                                className={`rounded-full px-2.5 py-1 text-xs font-medium ${isComplaint
                                         ? "bg-red-500/10 text-red-500"
                                         : "bg-accent-soft text-accent"
-                                }`}
+                                    }`}
                             >
                                 {getTypeLabel(item.type)}
                             </span>
@@ -371,8 +370,8 @@ export default function TrackSupport() {
     }, [supportItems]);
 
     return (
-        <div className="min-h-screen bg-surface">
-            <DashboardHeader title="Track Support" subtitle="View and manage your support requests."  showBackButton/>
+        <div className="min-h-dvh bg-surface">
+            <DashboardHeader title="Track Support" subtitle="View and manage your support requests." showBackButton />
             <div className="min-w-0 px-4 py-6 sm:px-6 lg:px-8">
                 <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
                     <div>
@@ -410,11 +409,10 @@ export default function TrackSupport() {
                                 key={status}
                                 type="button"
                                 onClick={() => setStatusFilter(status)}
-                                className={`rounded-xl border p-4 text-left transition ${
-                                    active
+                                className={`rounded-xl border p-4 text-left transition ${active
                                         ? "border-accent bg-accent-soft"
                                         : "border-line bg-surface hover:bg-surface-hover"
-                                }`}
+                                    }`}
                             >
                                 <p className="text-xs font-medium capitalize text-muted">
                                     {status === "all" ? "All requests" : status}
@@ -465,11 +463,10 @@ export default function TrackSupport() {
                                         key={status}
                                         type="button"
                                         onClick={() => setStatusFilter(status)}
-                                        className={`rounded-full px-3.5 py-1.5 text-xs font-medium capitalize transition ${
-                                            active
+                                        className={`rounded-full px-3.5 py-1.5 text-xs font-medium capitalize transition ${active
                                                 ? "bg-accent text-white"
                                                 : "bg-canvas text-muted hover:bg-surface-hover hover:text-ink"
-                                        }`}
+                                            }`}
                                     >
                                         {status === "all"
                                             ? "All"
@@ -531,11 +528,10 @@ export default function TrackSupport() {
                                     >
                                         <div className="flex items-start gap-3">
                                             <div
-                                                className={`mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${
-                                                    isComplaint
+                                                className={`mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${isComplaint
                                                         ? "bg-red-500/10 text-red-500"
                                                         : "bg-accent-soft text-accent"
-                                                }`}
+                                                    }`}
                                             >
                                                 {isComplaint ? (
                                                     <MessageSquareWarning size={19} />

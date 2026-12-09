@@ -398,7 +398,7 @@ export default function VendorSignup() {
       <>
         <SEO {...SEO_PROPS} />
 
-        <div className="flex min-h-screen flex-col items-center justify-center bg-canvas px-5 py-16 sm:px-8">
+        <div className="flex min-h-dvh flex-col items-center justify-center bg-canvas px-5 py-16 sm:px-8">
           <div className="w-full max-w-sm text-center">
             <div className="mb-10 flex justify-center">
               <Logo height={28} />
@@ -471,7 +471,7 @@ export default function VendorSignup() {
     <>
       <SEO {...SEO_PROPS} />
 
-      <div className="flex min-h-screen flex-col lg:flex-row">
+      <div className="flex min-h-dvh flex-col lg:flex-row">
         <AuthBrandPanel
           heroImage="/2.png"
           heroHeading={

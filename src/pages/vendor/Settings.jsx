@@ -17,6 +17,8 @@ import {
     ChevronDown,
 } from "lucide-react";
 
+import DashboardHeader from "../../components/vendor/dashboard/DashboardHeader";
+
 import api from "../../services/webApi";
 import {
     getToken,
@@ -43,7 +45,7 @@ const extractProfile = (response) => {
 
 function Section({ title, description, children }) {
     return (
-        <section className="overflow-hidden rounded-xl border border-line bg-surface">
+        <section className="overflow-hidden rounded-xl  bg-canvas">
             <div className="border-b border-line px-5 py-4">
                 <h2 className="text-sm font-semibold text-ink">{title}</h2>
                 {description && (
@@ -437,320 +439,316 @@ export default function Settings() {
     };
 
     return (
-        <div className="mx-auto w-full max-w-5xl space-y-6 pb-10">
-            <div>
-                <h1 className="text-xl font-semibold tracking-tight text-ink">
-                    Settings
-                </h1>
-                <p className="mt-1 text-sm text-muted">
-                    Manage your account preferences and security.
-                </p>
-            </div>
-
-            <Message error={error} success={success} />
-
-            <Section
-                title="Account information"
-                description="Your basic account details."
-            >
-                <SettingRow
-                    icon={UserRound}
-                    title="Name"
-                    description={
-                        loading ? "Loading account information..." : fullName
-                    }
+        <div className="min-w-0 bg-surface min-h-dvh">
+            <DashboardHeader showBackButton title="Settings" subtitle="Manage your account preferences and security." />
+            <div className="mx-auto w-full  space-y-6 px-4 sm:px-6 lg:px-8 py-10">
+                
+                <Message error={error} success={success} />
+                <Section
+                    title="Account information"
+                    description="Your basic account details."
                 >
-                    <span className="text-sm text-muted">Vendor account</span>
-                </SettingRow>
-
-                <SettingRow
-                    icon={Mail}
-                    title="Email address"
-                    description={
-                        loading
-                            ? "Loading email..."
-                            : email || "No email address available"
-                    }
+                    <SettingRow
+                        icon={UserRound}
+                        title="Name"
+                        description={
+                            loading ? "Loading account information..." : fullName
+                        }
+                    >
+                        <span className="text-sm text-muted">Vendor account</span>
+                    </SettingRow>
+                    <SettingRow
+                        icon={Mail}
+                        title="Email address"
+                        description={
+                            loading
+                                ? "Loading email..."
+                                : email || "No email address available"
+                        }
+                    >
+                        <span className="rounded-full bg-accent-soft px-2.5 py-1 text-xs font-medium text-accent">
+                            {profile?.emailVerified || profile?.email_verified
+                                ? "Verified"
+                                : "Account email"}
+                        </span>
+                    </SettingRow>
+                </Section>
+                <Section
+                    title="Appearance"
+                    description="Choose how Insanjo looks on this device."
                 >
-                    <span className="rounded-full bg-accent-soft px-2.5 py-1 text-xs font-medium text-accent">
-                        {profile?.emailVerified || profile?.email_verified
-                            ? "Verified"
-                            : "Account email"}
-                    </span>
-                </SettingRow>
-            </Section>
-
-            <Section
-                title="Appearance"
-                description="Choose how Insanjo looks on this device."
-            >
-                <div className="px-5 py-5">
-                    <div className="flex flex-wrap gap-3">
-                        <ThemeOption
-                            icon={Sun}
-                            label="Light"
-                            active={theme === "light"}
-                            onClick={() => setTheme("light")}
-                        />
-
-                        <ThemeOption
-                            icon={Moon}
-                            label="Dark"
-                            active={theme === "dark"}
-                            onClick={() => setTheme("dark")}
-                        />
-                    </div>
-
-                    <p className="mt-3 text-xs text-muted">
-                        Your appearance preference is saved automatically on this device.
-                    </p>
-                </div>
-            </Section>
-
-            <Section
-                title="Password & security"
-                description="Manage your password and account access."
-            >
-                <div className="space-y-5 px-5 py-5">
-                    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                        <div className="flex items-start gap-3">
-                            <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent-soft text-accent">
-                                <LockKeyhole size={17} />
-                            </div>
-
-                            <div>
-                                <p className="text-sm font-medium text-ink">
-                                    {isGoogleOnly
-                                        ? "Set a password"
-                                        : "Change password"}
-                                </p>
-
-                                <p className="mt-1 text-sm leading-5 text-muted">
-                                    {isGoogleOnly
-                                        ? "Create a password to also sign in using your email address."
-                                        : "Update your existing password to keep your account secure."}
-                                </p>
-                            </div>
+                    <div className="px-5 py-5">
+                        <div className="flex flex-wrap gap-3">
+                            <ThemeOption
+                                icon={Sun}
+                                label="Light"
+                                active={theme === "light"}
+                                onClick={() => setTheme("light")}
+                            />
+                            <ThemeOption
+                                icon={Moon}
+                                label="Dark"
+                                active={theme === "dark"}
+                                onClick={() => setTheme("dark")}
+                            />
                         </div>
-
-                        <button
-                            type="button"
-                            onClick={handlePasswordFormToggle}
-                            className="inline-flex items-center justify-center gap-2 rounded-lg border border-line px-4 py-2 text-sm font-medium text-ink transition-colors hover:bg-surface-hover"
-                            aria-expanded={passwordFormOpen}
-                        >
-                            {passwordFormOpen
-                                ? "Close"
-                                : isGoogleOnly
-                                    ? "Set password"
-                                    : "Change password"}
-
-                            <ChevronDown
-                                size={15}
-                                className={`transition-transform ${
-                                    passwordFormOpen ? "rotate-180" : ""
-                                }`}
-                            />
-                        </button>
+                        <p className="mt-3 text-xs text-muted">
+                            Your appearance preference is saved automatically on this device.
+                        </p>
                     </div>
-
-                    {passwordFormOpen && (
-                        <form
-                            onSubmit={handlePasswordSubmit}
-                            className="max-w-xl space-y-4 border-t border-line pt-5"
-                        >
-                            {!isGoogleOnly && (
-                                <PasswordField
-                                    label="Current password"
-                                    placeholder="Enter your current password"
-                                    value={passwords.currentPassword}
-                                    onChange={(value) =>
-                                        updatePassword("currentPassword", value)
-                                    }
-                                    visible={showPasswords.current}
-                                    onToggle={() =>
-                                        togglePasswordVisibility("current")
-                                    }
-                                    autoComplete="current-password"
-                                />
-                            )}
-
-                            <PasswordField
-                                label="New password"
-                                placeholder="Enter your new password"
-                                value={passwords.newPassword}
-                                onChange={(value) =>
-                                    updatePassword("newPassword", value)
-                                }
-                                visible={showPasswords.new}
-                                onToggle={() =>
-                                    togglePasswordVisibility("new")
-                                }
-                            />
-
-                            {passwords.newPassword && (
-                                <div className="text-xs">
-                                    <p
-                                        className={
-                                            passwords.newPassword.length >= 8
-                                                ? "text-green-600"
-                                                : "text-muted"
-                                        }
-                                    >
-                                        {passwords.newPassword.length >= 8
-                                            ? "✓"
-                                            : "○"}{" "}
-                                        At least 8 characters
+                </Section>
+                <Section
+                    title="Password & security"
+                    description="Manage your password and account access."
+                >
+                    <div className="space-y-5 px-5 py-5">
+                        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                            <div className="flex items-start gap-3">
+                                <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent-soft text-accent">
+                                    <LockKeyhole size={17} />
+                                </div>
+                                <div>
+                                    <p className="text-sm font-medium text-ink">
+                                        {isGoogleOnly
+                                            ? "Set a password"
+                                            : "Change password"}
+                                    </p>
+                                    <p className="mt-1 text-sm leading-5 text-muted">
+                                        {isGoogleOnly
+                                            ? "Create a password to also sign in using your email address."
+                                            : "Update your existing password to keep your account secure."}
                                     </p>
                                 </div>
-                            )}
-
-                            {passwordError && (
-                                <p className="text-xs text-red-500">
-                                    {passwordError}
-                                </p>
-                            )}
-
-                            <PasswordField
-                                label="Confirm new password"
-                                placeholder="Confirm your new password"
-                                value={passwords.confirmPassword}
-                                onChange={(value) =>
-                                    updatePassword("confirmPassword", value)
-                                }
-                                visible={showPasswords.confirm}
-                                onToggle={() =>
-                                    togglePasswordVisibility("confirm")
-                                }
-                            />
-
-                            {confirmError && (
-                                <p className="text-xs text-red-500">
-                                    {confirmError}
-                                </p>
-                            )}
-
-                            <div className="flex flex-wrap items-center gap-3 pt-1">
-                                <button
-                                    type="submit"
-                                    disabled={
-                                        passwordBusy || !isPasswordValid
-                                    }
-                                    className="inline-flex items-center justify-center gap-2 rounded-lg bg-accent px-4 py-2.5 text-sm font-medium text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
-                                >
-                                    {passwordBusy && (
-                                        <RefreshCw
-                                            size={14}
-                                            className="animate-spin"
-                                        />
-                                    )}
-
-                                    {passwordBusy
-                                        ? "Updating..."
-                                        : isGoogleOnly
-                                            ? "Set password"
-                                            : "Update password"}
-                                </button>
-
-                                <button
-                                    type="button"
-                                    onClick={handlePasswordFormToggle}
-                                    disabled={passwordBusy}
-                                    className="rounded-lg border border-line px-4 py-2.5 text-sm font-medium text-ink transition-colors hover:bg-surface-hover disabled:opacity-50"
-                                >
-                                    Cancel
-                                </button>
                             </div>
-                        </form>
-                    )}
-
-                    <div className="border-t border-line pt-4">
-                        <p className="text-sm text-muted">
-                            Forgot your current password?
-                        </p>
-
-                        <button
-                            type="button"
-                            onClick={handlePasswordReset}
-                            disabled={resetBusy || !email}
-                            className="mt-2 inline-flex cursor-pointer items-center gap-2 text-sm font-medium text-accent transition-colors hover:underline disabled:cursor-not-allowed disabled:opacity-50"
-                        >
-                            {resetBusy && (
-                                <RefreshCw
-                                    size={14}
-                                    className="animate-spin"
+                            <button
+                                type="button"
+                                onClick={handlePasswordFormToggle}
+                                className="inline-flex items-center justify-center gap-2 rounded-lg border border-line px-4 py-2 text-sm font-medium text-ink transition-colors hover:bg-surface-hover"
+                                aria-expanded={passwordFormOpen}
+                            >
+                                {passwordFormOpen
+                                    ? "Close"
+                                    : isGoogleOnly
+                                        ? "Set password"
+                                        : "Change password"}
+                                <ChevronDown
+                                    size={15}
+                                    className={`transition-transform ${
+                                        passwordFormOpen ? "rotate-180" : ""
+                                    }`}
                                 />
-                            )}
-
-                            {resetBusy
-                                ? "Sending reset link..."
-                                : "Forgot password? Send reset link"}
-                        </button>
-                    </div>
-                </div>
-            </Section>
-
-            <Section
-                title="Connected accounts"
-                description="Manage external accounts used to access Insanjo."
-            >
-                <SettingRow
-                    icon={Link2}
-                    title="Google"
-                    description={
-                        googleConnected
-                            ? `Your Google account is connected. (${typeof user.googleEmail === "string" ? user.googleEmail : ""})`
-                            : "Connect Google to add another way to access your account."
-                    }
-                >
-                    {loading ? (
-                        <span className="text-sm text-muted">Checking...</span>
-                    ) : googleConnected ? (
-                        <button
-                            type="button"
-                            onClick={handleGoogleUnlink}
-                            disabled={googleBusy}
-                            className="inline-flex items-center justify-center gap-2 rounded-lg border border-line px-3.5 py-2 text-sm font-medium text-ink transition-colors hover:bg-surface-hover disabled:opacity-50"
-                        >
-                            <Unlink size={14} />
-                            {googleBusy ? "Please wait..." : "Disconnect"}
-                        </button>
-                    ) : (
-                        <div className="w-full sm:w-52">
-                            <GoogleButton
-                                context="use"
-                                label="Connect Google"
-                                busy={googleBusy}
-                                disabled={googleBusy}
-                                onCredential={handleGoogleLink}
-                                onError={(message) =>
-                                    updateMessage(message, true)
-                                }
-                            />
+                            </button>
                         </div>
-                    )}
-                </SettingRow>
-            </Section>
-
-            <div className="rounded-xl border border-line bg-surface px-5 py-4">
-                <div className="flex items-start gap-3">
-                    <ShieldCheck
-                        size={19}
-                        className="mt-0.5 shrink-0 text-muted"
-                    />
-
-                    <div>
-                        <p className="text-sm font-medium text-ink">
-                            Account security
-                        </p>
-
-                        <p className="mt-1 text-sm leading-5 text-muted">
-                            Never share your password or verification codes with anyone.
-                            Insanjo will never ask you to disclose these details.
-                        </p>
+                        {passwordFormOpen && (
+                            <form
+                                onSubmit={handlePasswordSubmit}
+                                className="max-w-xl space-y-4 border-t border-line pt-5"
+                            >
+                                {!isGoogleOnly && (
+                                    <PasswordField
+                                        label="Current password"
+                                        placeholder="Enter your current password"
+                                        value={passwords.currentPassword}
+                                        onChange={(value) =>
+                                            updatePassword("currentPassword", value)
+                                        }
+                                        visible={showPasswords.current}
+                                        onToggle={() =>
+                                            togglePasswordVisibility("current")
+                                        }
+                                        autoComplete="current-password"
+                                    />
+                                )}
+                                <PasswordField
+                                    label="New password"
+                                    placeholder="Enter your new password"
+                                    value={passwords.newPassword}
+                                    onChange={(value) =>
+                                        updatePassword("newPassword", value)
+                                    }
+                                    visible={showPasswords.new}
+                                    onToggle={() =>
+                                        togglePasswordVisibility("new")
+                                    }
+                                />
+                                {passwords.newPassword && (
+                                    <div className="text-xs">
+                                        <p
+                                            className={
+                                                passwords.newPassword.length >= 8
+                                                    ? "text-green-600"
+                                                    : "text-muted"
+                                            }
+                                        >
+                                            {passwords.newPassword.length >= 8
+                                                ? "✓"
+                                                : "○"}{" "}
+                                            At least 8 characters
+                                        </p>
+                                    </div>
+                                )}
+                                {passwordError && (
+                                    <p className="text-xs text-red-500">
+                                        {passwordError}
+                                    </p>
+                                )}
+                                <PasswordField
+                                    label="Confirm new password"
+                                    placeholder="Confirm your new password"
+                                    value={passwords.confirmPassword}
+                                    onChange={(value) =>
+                                        updatePassword("confirmPassword", value)
+                                    }
+                                    visible={showPasswords.confirm}
+                                    onToggle={() =>
+                                        togglePasswordVisibility("confirm")
+                                    }
+                                />
+                                {confirmError && (
+                                    <p className="text-xs text-red-500">
+                                        {confirmError}
+                                    </p>
+                                )}
+                                <div className="flex flex-wrap items-center gap-3 pt-1">
+                                    <button
+                                        type="submit"
+                                        disabled={
+                                            passwordBusy || !isPasswordValid
+                                        }
+                                        className="inline-flex items-center justify-center gap-2 rounded-lg bg-accent px-4 py-2.5 text-sm font-medium text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+                                    >
+                                        {passwordBusy && (
+                                            <RefreshCw
+                                                size={14}
+                                                className="animate-spin"
+                                            />
+                                        )}
+                                        {passwordBusy
+                                            ? "Updating..."
+                                            : isGoogleOnly
+                                                ? "Set password"
+                                                : "Update password"}
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={handlePasswordFormToggle}
+                                        disabled={passwordBusy}
+                                        className="rounded-lg border border-line px-4 py-2.5 text-sm font-medium text-ink transition-colors hover:bg-surface-hover disabled:opacity-50"
+                                    >
+                                        Cancel
+                                    </button>
+                                </div>
+                            </form>
+                        )}
+                        <div className="border-t border-line pt-4">
+                            <p className="text-sm text-muted">
+                                Forgot your current password?
+                            </p>
+                            <button
+                                type="button"
+                                onClick={handlePasswordReset}
+                                disabled={resetBusy || !email}
+                                className="mt-2 inline-flex cursor-pointer items-center gap-2 text-sm font-medium text-accent transition-colors hover:underline disabled:cursor-not-allowed disabled:opacity-50"
+                            >
+                                {resetBusy && (
+                                    <RefreshCw
+                                        size={14}
+                                        className="animate-spin"
+                                    />
+                                )}
+                                {resetBusy
+                                    ? "Sending reset link..."
+                                    : "Forgot password? Send reset link"}
+                            </button>
+                        </div>
+                    </div>
+                </Section>
+                <Section
+                    title="Connected accounts"
+                    description="Manage external accounts used to access Insanjo."
+                >
+                    <SettingRow
+                        icon={Link2}
+                        title="Google"
+                        description={
+                            googleConnected
+                                ? `Your Google account is connected. (${typeof user.googleEmail === "string" ? user.googleEmail : ""})`
+                                : "Connect Google to add another way to access your account."
+                        }
+                    >
+                        {loading ? (
+                            <span className="text-sm text-muted">Checking...</span>
+                        ) : googleConnected ? (
+                            <button
+                                type="button"
+                                onClick={handleGoogleUnlink}
+                                disabled={googleBusy}
+                                className="inline-flex items-center justify-center gap-2 rounded-lg border border-line px-3.5 py-2 text-sm font-medium text-ink transition-colors hover:bg-surface-hover disabled:opacity-50"
+                            >
+                                <Unlink size={14} />
+                                {googleBusy ? "Please wait..." : "Disconnect"}
+                            </button>
+                        ) : (
+                            <div className="w-full sm:w-52">
+                                <GoogleButton
+                                    context="use"
+                                    label="Connect Google"
+                                    busy={googleBusy}
+                                    disabled={googleBusy}
+                                    onCredential={handleGoogleLink}
+                                    onError={(message) =>
+                                        updateMessage(message, true)
+                                    }
+                                />
+                            </div>
+                        )}
+                    </SettingRow>
+                </Section>
+                <div className="rounded-xl border border-line bg-surface px-5 py-4">
+                    <div className="flex items-start gap-3">
+                        <ShieldCheck
+                            size={19}
+                            className="mt-0.5 shrink-0 text-muted"
+                        />
+                        <div>
+                            <p className="text-sm font-medium text-ink">
+                                Account security
+                            </p>
+                            <p className="mt-1 text-sm leading-5 text-muted">
+                                Never share your password or verification codes with anyone.
+                                Insanjo will never ask you to disclose these details.
+                            </p>
+                        </div>
                     </div>
                 </div>
+                <Section
+    title="Sign out"
+    description="End your current Insanjo session on this device."
+>
+    <SettingRow
+        icon={LockKeyhole}
+        title="Sign out of your account"
+        description="You will need to sign in again to access your account."
+    >
+        <button
+            type="button"
+            onClick={async () => {
+                const confirmed = window.confirm(
+                    "Are you sure you want to sign out of your account?"
+                );
+
+                if (!confirmed) return;
+
+                await logout();
+            }}
+            className="inline-flex items-center justify-center rounded-lg border border-red-500/30 px-4 py-2 text-sm font-medium text-red-600 transition-colors hover:bg-red-500/5"
+        >
+            Sign out
+        </button>
+    </SettingRow>
+</Section>
             </div>
+            
         </div>
     );
 }

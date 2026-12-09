@@ -649,7 +649,7 @@ export default function VendorInventory() {
     }, [products, query, filter]);
 
     return (
-        <main className="min-h-screen bg-surface">
+        <main className="min-h-dvh bg-surface">
             <DashboardHeader title="Inventory" description="Manage your products and stock levels." />
 
 

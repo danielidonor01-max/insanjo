@@ -152,11 +152,11 @@ function ReturnSales() {
 
     try {
       const dateQuery = getDateQuery(selectedDate);
-      
+
 
 
       const response = await api.get(
-       `/sales?date=${encodeURIComponent(dateQuery)}`,
+        `/sales?date=${encodeURIComponent(dateQuery)}`,
         // `/sales?date=${encodeURIComponent("12/5/2026")}`,
 
       );
@@ -350,12 +350,12 @@ function ReturnSales() {
   };
 
   return (
-    <div className="min-h-screen bg-surface">
+    <div className="min-h-dvh bg-surface">
       <DashboardHeader title="Return Sales" subtitle={"Select the original sale date to find an item for return."} showBackButton />
 
       <div className="mx-auto mt-4 px-5 ">
         <div className="mb-7 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-      
+
 
           <button
             type="button"
@@ -500,8 +500,8 @@ function ReturnSales() {
                           onClick={() => handleItemSelect(item)}
                           disabled={available <= 0}
                           className={`flex w-full items-center justify-between gap-4 rounded-lg border p-4 text-left transition ${isSelected
-                              ? "border-accent bg-accent-soft"
-                              : "border-line bg-canvas hover:border-accent/50"
+                            ? "border-accent bg-accent-soft"
+                            : "border-line bg-canvas hover:border-accent/50"
                             } disabled:cursor-not-allowed disabled:opacity-50`}
                         >
                           <div className="flex min-w-0 items-center gap-3">

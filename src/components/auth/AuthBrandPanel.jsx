@@ -4,7 +4,7 @@ import { ArrowLeft } from 'lucide-react';
 /** Left-hand brand panel shared by the split-screen auth pages. Hidden below `lg`. */
 export default function AuthBrandPanel({ heroImage, heroHeading, heroParagraph, trustItems }) {
   return (
-    <div className="relative hidden flex-col justify-between overflow-hidden px-8 py-10 lg:flex lg:min-h-screen lg:w-1/2 lg:px-14 lg:py-12">
+    <div className="relative hidden flex-col justify-between overflow-hidden px-8 py-10 lg:flex lg:min-h-dvh lg:w-1/2 lg:px-14 lg:py-12">
       {/* Background image */}
       <img
         src={heroImage}

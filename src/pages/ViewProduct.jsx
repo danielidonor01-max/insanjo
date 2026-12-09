@@ -53,7 +53,7 @@ export default function ViewProduct() {
     return (
       <>
         <SEO title="Product | Insanjo" description="View product details." />
-        <main className="min-h-screen bg-store-bg">
+        <main className="min-h-dvh bg-store-bg">
           <div className="mx-auto max-w-4xl px-5 py-24 sm:px-8">
             <button
               onClick={() => navigate(-1)}
@@ -78,7 +78,7 @@ export default function ViewProduct() {
     return (
       <>
         <SEO title="Product | Insanjo" description="Loading product details…" />
-        <main className="min-h-screen bg-store-bg">
+        <main className="min-h-dvh bg-store-bg">
           <Loader />
         </main>
         <Footer />
@@ -90,7 +90,7 @@ export default function ViewProduct() {
     return (
       <>
         <SEO title="Product Not Found | Insanjo" description="Product could not be found." />
-        <main className="min-h-screen bg-store-bg">
+        <main className="min-h-dvh bg-store-bg">
           <div className="mx-auto max-w-4xl px-5 py-24 sm:px-8">
             <button
               onClick={() => navigate(-1)}
@@ -124,7 +124,7 @@ export default function ViewProduct() {
         url={`https://insanjo.com/product/${productId}`}
       />
 
-      <main className="min-h-screen bg-store-bg">
+      <main className="min-h-dvh bg-store-bg">
         {/* ── Top navigation bar ──────────────── */}
         <div className="border-b border-store-border bg-store-surface/80 backdrop-blur-xl">
           <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-5 sm:px-8">

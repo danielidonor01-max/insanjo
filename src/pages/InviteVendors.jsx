@@ -57,7 +57,7 @@ export default function InviteVendors() {
 
   if (status === 'loading') {
     return (
-      <div className="grid min-h-screen place-items-center bg-canvas">
+      <div className="grid min-h-dvh place-items-center bg-canvas">
         <Loader2 size={22} className="animate-spin text-accent" />
       </div>
     );
@@ -96,7 +96,7 @@ export default function InviteVendors() {
         url="https://insanjo.com/invite"
       />
 
-      <div className="flex min-h-screen flex-col lg:flex-row">
+      <div className="flex min-h-dvh flex-col lg:flex-row">
         <AuthBrandPanel
           heroImage="/1.png"
           heroHeading={<>grow together<br />on Insanjo</>}

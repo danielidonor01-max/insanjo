@@ -27,7 +27,7 @@ export default function StoreLayout({ children, searchValue, onSearchChange }) {
   }, [collapsed]);
 
   return (
-    <div className="min-h-screen bg-store-bg">
+    <div className="min-h-dvh bg-store-bg">
       <Sidebar
         collapsed={collapsed}
         onToggleCollapse={() => setCollapsed((v) => !v)}

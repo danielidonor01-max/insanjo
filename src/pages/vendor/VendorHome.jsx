@@ -113,7 +113,7 @@ export default function VendorHome() {
   }, [refresh]);
 
   return (
-    <div className="min-h-screen bg-surface">
+    <div className="min-h-dvh bg-surface">
       <DashboardHeader
         firstName={firstName}
         notificationCount={dashboard.notifications}

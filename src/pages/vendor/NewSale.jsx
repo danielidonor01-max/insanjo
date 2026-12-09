@@ -756,7 +756,7 @@ export default function NewSale() {
     const totals = getPageTotals(activePage);
 
     return (
-        <main className="min-h-screen bg-surface">
+        <main className="min-h-dvh bg-surface">
             <DashboardHeader showBackButton title="New Sale" subtitle="Create and process customer sales" actions={<button
                 type="button"
                 onClick={addCustomerPage}
@@ -824,7 +824,7 @@ export default function NewSale() {
                             className="inline-flex h-10 shrink-0 items-center gap-2 rounded-xl border border-store-primary px-3.5 text-sm font-semibold text-store-primary transition-opacity hover:opacity-90"
                         >
                             <UserRoundPlus size={16} />
-                           
+
                         </button>
                     </div>
                 </section>

@@ -192,7 +192,7 @@ export default function Notifications() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-4xl px-4 py-6 sm:px-6 lg:px-8">
+    <div className="mx-auto w-full bg-surface min-h-dvh px-4 py-6 sm:px-6 lg:px-8">
       <div className="mb-8">
         <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-accent-soft text-accent">
           <BellRing size={21} />

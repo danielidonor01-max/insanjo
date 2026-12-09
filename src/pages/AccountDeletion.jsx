@@ -297,7 +297,7 @@ export default function AccountDeletion() {
                 url="https://insanjo.com/legal/account-deletion"
             />
 
-            <div className="min-h-screen bg-canvas">
+            <div className="min-h-dvh bg-canvas">
                 <Navbar />
 
                 {/* Hero banner */}

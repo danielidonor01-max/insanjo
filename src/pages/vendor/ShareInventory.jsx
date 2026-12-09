@@ -362,11 +362,11 @@ export default function ShareInventory() {
     }
 
     return (
-        <main className="min-h-screen bg-surface pb-10">
+        <main className="min-h-dvh bg-surface pb-10">
             <DashboardHeader showBackButton title="Share Inventory" />
 
             <div className="mx-auto w-full max-w-4xl space-y-6 px-4 py-5 sm:px-6 sm:py-6 lg:px-8">
-               
+
                 {/* Store preview */}
                 <section className="overflow-hidden rounded-2xl border border-line bg-surface">
                     <div className="border-b border-line bg-[#558FD3] px-5 py-7 text-white sm:px-8 sm:py-9">
@@ -455,18 +455,16 @@ export default function ShareInventory() {
                                 </div>
 
                                 <span
-                                    className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-semibold ${
-                                        isPublic
+                                    className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-semibold ${isPublic
                                             ? "bg-emerald-500/10 text-emerald-600"
                                             : "bg-amber-500/10 text-amber-600"
-                                    }`}
+                                        }`}
                                 >
                                     <span
-                                        className={`h-1.5 w-1.5 rounded-full ${
-                                            isPublic
+                                        className={`h-1.5 w-1.5 rounded-full ${isPublic
                                                 ? "bg-emerald-500"
                                                 : "bg-amber-500"
-                                        }`}
+                                            }`}
                                     />
                                     {isPublic ? "Public" : "Private"}
                                 </span>
@@ -543,11 +541,10 @@ export default function ShareInventory() {
                                     event.preventDefault();
                                 }
                             }}
-                            className={`inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-line bg-surface text-sm font-semibold text-ink transition-colors hover:bg-canvas ${
-                                !isPublic || !inventoryUrl
+                            className={`inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-line bg-surface text-sm font-semibold text-ink transition-colors hover:bg-canvas ${!isPublic || !inventoryUrl
                                     ? "pointer-events-none opacity-40"
                                     : ""
-                            }`}
+                                }`}
                         >
                             <MessageCircle size={17} />
                             Share on WhatsApp

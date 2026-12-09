@@ -204,11 +204,10 @@ function StockMovement({ movement, index }) {
             }}
         >
             <div
-                className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${
-                    isAdded
+                className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${isAdded
                         ? "bg-emerald-500/10 text-emerald-600"
                         : "bg-red-500/10 text-red-500"
-                }`}
+                    }`}
             >
                 {isAdded ? <Plus size={18} /> : <Minus size={18} />}
             </div>
@@ -224,9 +223,8 @@ function StockMovement({ movement, index }) {
 
             <div className="shrink-0 text-right">
                 <p
-                    className={`text-sm font-semibold ${
-                        isAdded ? "text-emerald-600" : "text-red-500"
-                    }`}
+                    className={`text-sm font-semibold ${isAdded ? "text-emerald-600" : "text-red-500"
+                        }`}
                 >
                     {isAdded ? "+" : "-"}{quantity}
                 </p>
@@ -370,7 +368,7 @@ export default function ProductDetails() {
                 const profile =
                     profileResponse.status === "fulfilled"
                         ? profileResponse.value?.data?.data ??
-                          profileResponse.value?.data
+                        profileResponse.value?.data
                         : null;
 
                 setFirstName(
@@ -383,7 +381,7 @@ export default function ProductDetails() {
                 const businessData =
                     businessResponse.status === "fulfilled"
                         ? businessResponse.value?.data?.data ??
-                          businessResponse.value?.data
+                        businessResponse.value?.data
                         : null;
 
                 const business =
@@ -665,7 +663,7 @@ export default function ProductDetails() {
 
     if (loading) {
         return (
-            <main className="min-h-screen bg-canvas">
+            <main className="min-h-dvh bg-canvas">
                 <DashboardHeader firstName={firstName} notificationCount={0} />
                 <div className="mx-auto max-w-7xl space-y-7 px-4 py-7 sm:px-6 lg:px-8">
                     <div className="h-4 w-28 animate-pulse rounded bg-surface" />
@@ -684,7 +682,7 @@ export default function ProductDetails() {
 
     if (error || !product) {
         return (
-            <main className="min-h-screen bg-canvas">
+            <main className="min-h-dvh bg-canvas">
                 <DashboardHeader firstName={firstName} notificationCount={0} />
                 <div className="flex min-h-[65vh] items-center justify-center px-4">
                     <div className="w-full max-w-md py-10 text-center">
@@ -714,12 +712,12 @@ export default function ProductDetails() {
         : 0;
 
     return (
-        <main className="min-h-screen bg-surface">
-            <DashboardHeader title="Product Details" showBackButton/>
+        <main className="min-h-dvh bg-surface">
+            <DashboardHeader title="Product Details" showBackButton />
 
             <div className="mx-auto space-y-8 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-             
+
                     <div className="flex shrink-0 items-center gap-2">
                         <button type="button" onClick={() => void loadProduct(true)} disabled={refreshing} title="Refresh product" className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-surface text-muted transition hover:text-ink disabled:opacity-60">
                             <RefreshCw size={16} className={refreshing ? "animate-spin" : ""} />

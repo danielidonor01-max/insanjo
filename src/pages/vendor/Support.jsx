@@ -131,7 +131,7 @@ export default function Support() {
     };
 
     return (
-        <div className="min-h-screen bg-surface">
+        <div className="min-h-dvh bg-surface">
             <DashboardHeader showBackButton title={"How can we help?"}
                 subtitle="Send us an enquiry or report a problem. Our support team is here to help you."
                 actions={<Link to="/vendor/support/track" className="bg-accent hidden lg:block font-semibold text-xs p-3 rounded-full text-white">Track Enquiry/Complaint</Link>} />

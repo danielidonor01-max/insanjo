@@ -62,7 +62,7 @@ export default function ForgotPassword() {
   };
 
   return (
-    <main className="min-h-screen bg-bg text-text flex items-center justify-center px-5 py-12">
+    <main className="min-h-dvh bg-bg text-text flex items-center justify-center px-5 py-12">
       <div className="w-full max-w-md">
         <div className="mb-9 text-center">
           <Link to="/" className="inline-flex items-center justify-center">

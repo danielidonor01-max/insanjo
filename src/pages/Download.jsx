@@ -208,7 +208,7 @@ export default function Download() {
         url="https://insanjo.com/download"
       />
 
-      <div className="relative overflow-hidden bg-[#060f1c] px-5 py-8 sm:px-8 lg:flex lg:min-h-screen lg:flex-col lg:justify-center lg:py-4">
+      <div className="relative overflow-hidden bg-[#060f1c] px-5 py-8 sm:px-8 lg:flex lg:min-h-dvh lg:flex-col lg:justify-center lg:py-4">
         {/* Soft brand glows */}
         <div
           aria-hidden="true"

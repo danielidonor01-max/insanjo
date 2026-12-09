@@ -153,7 +153,7 @@ export default function DeviceApproval() {
   };
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-bg px-5 py-12 text-text">
+    <main className="flex min-h-dvh items-center justify-center bg-bg px-5 py-12 text-text">
       <div className="w-full max-w-md">
         <div className="mb-10 text-center">
           <div className="mb-5 inline-flex items-center justify-center">

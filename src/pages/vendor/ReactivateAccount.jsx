@@ -118,7 +118,7 @@ export default function ReactivateAccount() {
       if (!id) {
         throw new Error(
           response?.message ||
-            "We couldn't start the reactivation process. Please try again."
+          "We couldn't start the reactivation process. Please try again."
         );
       }
 
@@ -135,8 +135,8 @@ export default function ReactivateAccount() {
     } catch (err) {
       setError(
         err?.userMessage ||
-          err?.message ||
-          "Failed to send the verification code. Please try again."
+        err?.message ||
+        "Failed to send the verification code. Please try again."
       );
     } finally {
       setSendingOtp(false);
@@ -163,8 +163,8 @@ export default function ReactivateAccount() {
     } catch (err) {
       setError(
         err?.userMessage ||
-          err?.message ||
-          "We couldn't reactivate your account. Please check your code and try again."
+        err?.message ||
+        "We couldn't reactivate your account. Please check your code and try again."
       );
     } finally {
       setLoading(false);
@@ -199,7 +199,7 @@ export default function ReactivateAccount() {
         url="https://insanjo.com/reactivate-account"
       />
 
-      <div className="flex min-h-screen flex-col lg:flex-row">
+      <div className="flex min-h-dvh flex-col lg:flex-row">
         <AuthBrandPanel
           heroImage="/2.png"
           heroHeading={

@@ -479,7 +479,7 @@ function BusinessProfile() {
 
     if (loading) {
         return (
-            <div className="min-h-screen bg-canvas px-4 py-6 sm:px-6 lg:px-8">
+            <div className="min-h-dvh bg-canvas px-4 py-6 sm:px-6 lg:px-8">
                 <div className="mx-auto max-w-7xl space-y-6">
                     <div className="h-14 animate-pulse rounded-2xl bg-surface-hover" />
                     <div className="h-56 animate-pulse rounded-2xl bg-surface-hover" />
@@ -490,10 +490,10 @@ function BusinessProfile() {
     }
 
     return (
-        <div className="min-h-screen bg-surface ">
+        <div className="min-h-dvh bg-surface ">
             <DashboardHeader showBackButton title="Business Profile" subtitle="Manage your business information" />
             <div className="mx-auto max-w-7xl">
-                
+
                 <div className="min-w-0 px-4 sm:px-6 lg:px-8">
                     <div className="mb-7 mt-7 flex  gap-4 justify-end">
 

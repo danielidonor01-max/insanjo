@@ -232,19 +232,19 @@ export default function ReferralLanding({ role = 'vendor' }) {
     return (
       <>
         <SEO {...cfg.seo} />
-        <div className="grid min-h-screen place-items-center bg-canvas">
+        <div className="grid min-h-dvh place-items-center bg-canvas">
           <Loader2 size={22} className="animate-spin text-accent" />
         </div>
       </>
     );
   }
 
-// ── Invalid / missing referral link ──
+  // ── Invalid / missing referral link ──
   if (mode === 'invalid') {
     return (
       <>
         <SEO {...cfg.seo} />
-        <div className="flex min-h-screen flex-col items-center justify-center bg-canvas px-5 py-16 sm:px-8">
+        <div className="flex min-h-dvh flex-col items-center justify-center bg-canvas px-5 py-16 sm:px-8">
           <div className="w-full max-w-sm text-center">
             <div className="mb-10 flex justify-center">
               <Logo height={28} />
@@ -290,7 +290,7 @@ export default function ReferralLanding({ role = 'vendor' }) {
     <>
       <SEO {...cfg.seo} />
 
-      <div className="flex min-h-screen flex-col lg:flex-row">
+      <div className="flex min-h-dvh flex-col lg:flex-row">
         <AuthBrandPanel
           heroImage={role === 'customer' ? '/1.png' : '/2.png'}
           heroHeading={cfg.brand.heroHeading}
@@ -304,7 +304,7 @@ export default function ReferralLanding({ role = 'vendor' }) {
               <Logo height={24} />
             </div>
 
-{mode === 'continue' ? (
+            {mode === 'continue' ? (
               <>
                 <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-accent-soft">
                   <CheckCircle className="text-accent" size={30} />
@@ -391,7 +391,7 @@ export default function ReferralLanding({ role = 'vendor' }) {
                   </div>
                 )}
 
-<form onSubmit={handleSignup} noValidate className="mt-7 space-y-5">
+                <form onSubmit={handleSignup} noValidate className="mt-7 space-y-5">
                   <div className="grid grid-cols-2 gap-3.5">
                     <div>
                       <label htmlFor="first-name" className={labelClass}>First name</label>
@@ -439,7 +439,7 @@ export default function ReferralLanding({ role = 'vendor' }) {
                     </div>
                   </div>
 
-<div>
+                  <div>
                     <label htmlFor="password" className={labelClass}>Password</label>
                     <div className="relative">
                       <Lock size={16} className={iconClass} />

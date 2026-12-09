@@ -375,7 +375,7 @@ export default function DeleteAccount() {
     const isDelete = selectedAction === "delete";
 
     return (
-        <div className="mx-auto w-full max-w-4xl px-4 py-6 sm:px-6 lg:px-8">
+        <div className="mx-auto w-full bg-surface min-h-dvh px-4 py-6 sm:px-6 lg:px-8">
             <div className="mb-8">
                 <div className="flex items-center gap-2 text-sm text-muted">
                     <span>Settings</span>

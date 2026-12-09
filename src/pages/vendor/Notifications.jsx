@@ -631,8 +631,8 @@ export default function Notifications() {
 
     if (!userId && !profileResolved) {
         return (
-            <div className="min-h-screen bg-canvas">
-                 <DashboardHeader title="Notifications" showBackButton />
+            <div className="min-h-dvh bg-canvas">
+                <DashboardHeader title="Notifications" showBackButton />
                 <main className="mx-auto w-full max-w-7xl px-4 py-7 sm:px-6 lg:px-8">
                     <div className="mb-8 space-y-2">
                         <div className="h-7 w-44 animate-pulse rounded-lg bg-surface-hover" />
@@ -650,7 +650,7 @@ export default function Notifications() {
 
     if (!userId) {
         return (
-            <div className="min-h-screen bg-canvas">
+            <div className="min-h-dvh bg-canvas">
                 <DashboardHeader title="Notifications" showBackButton />
                 <main className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
                     <div className="mx-auto max-w-md py-16 text-center">
@@ -670,12 +670,12 @@ export default function Notifications() {
     }
 
     return (
-        <div className="min-h-screen bg-surface">
-           <DashboardHeader title="Notifications" showBackButton />
+        <div className="min-h-dvh bg-surface">
+            <DashboardHeader title="Notifications" showBackButton />
 
             <main className="mx-auto w-full max-w-7xl px-4 pb-12 pt-7 sm:px-6 lg:px-8 lg:pt-9">
                 <section className="mb-8 flex flex-col justify-end gap-5 sm:flex-row sm:items-end">
-                  
+
                     <div className="flex flex-wrap items-center gap-2">
                         <button
                             type="button"
@@ -714,11 +714,10 @@ export default function Notifications() {
                                         key={item.value}
                                         type="button"
                                         onClick={() => setFilter(item.value)}
-                                        className={`rounded-lg px-3.5 py-2 text-xs font-medium transition ${
-                                            filter === item.value
+                                        className={`rounded-lg px-3.5 py-2 text-xs font-medium transition ${filter === item.value
                                                 ? "bg-canvas text-ink shadow-sm"
                                                 : "text-muted hover:text-ink"
-                                        }`}
+                                            }`}
                                     >
                                         {item.label}
                                         {item.value === "unread" && unreadCount > 0 && (
@@ -798,18 +797,16 @@ export default function Notifications() {
                                                 return (
                                                     <div
                                                         key={id || `${date}-${getTitle(notification)}`}
-                                                        className={`group flex items-start gap-3 rounded-2xl px-3 py-4 transition sm:gap-4 sm:px-4 ${
-                                                            !isRead ? "bg-accent-soft/35" : "hover:bg-surface/70"
-                                                        }`}
+                                                        className={`group flex items-start gap-3 rounded-2xl px-3 py-4 transition sm:gap-4 sm:px-4 ${!isRead ? "bg-accent-soft/35" : "hover:bg-surface/70"
+                                                            }`}
                                                     >
                                                         <button
                                                             type="button"
                                                             onClick={() => handleOpenNotification(notification)}
                                                             className="flex min-w-0 flex-1 items-start gap-3 text-left sm:gap-4"
                                                         >
-                                                            <div className={`relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
-                                                                isRead ? "bg-surface text-muted" : "bg-accent-soft text-accent"
-                                                            }`}>
+                                                            <div className={`relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${isRead ? "bg-surface text-muted" : "bg-accent-soft text-accent"
+                                                                }`}>
                                                                 <Icon size={18} />
                                                                 {!isRead && (
                                                                     <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-canvas bg-accent" />

@@ -478,7 +478,7 @@ export default function Sales() {
   const hasFilters = Boolean(searchText || selectedDate);
 
   return (
-    <div className="min-h-screen bg-surface">
+    <div className="min-h-dvh bg-surface">
       <DashboardHeader title="Sales"
         subtitle="Track your business performance" />
       <main className="mx-auto max-w-360 px-4 py-7 sm:px-6 lg:px-6 lg:py-5">

@@ -442,7 +442,7 @@ export default function TermsAndPrivacy() {
                 url="https://insanjo.com/legal/terms-and-privacy"
             />
 
-            <div className="min-h-screen bg-canvas">
+            <div className="min-h-dvh bg-canvas">
                 <Navbar />
 
                 {/* Hero banner */}

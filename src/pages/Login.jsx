@@ -136,7 +136,7 @@ export default function Login() {
       if (!result?.user) {
         throw new Error(
           result?.message ||
-            "Login was not completed. Please check your details and try again."
+          "Login was not completed. Please check your details and try again."
         );
       }
 
@@ -144,8 +144,8 @@ export default function Login() {
     } catch (err) {
       setError(
         err.userMessage ||
-          err.message ||
-          "Something went wrong. Please try again."
+        err.message ||
+        "Something went wrong. Please try again."
       );
     } finally {
       setLoading(false);
@@ -169,7 +169,7 @@ export default function Login() {
         url="https://insanjo.com/login"
       />
 
-      <div className="flex min-h-screen flex-col lg:flex-row">
+      <div className="flex min-h-dvh flex-col lg:flex-row">
         <AuthBrandPanel
           heroImage="/2.png"
           heroHeading={
