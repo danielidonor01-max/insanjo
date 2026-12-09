@@ -127,39 +127,82 @@ export function AuthProvider({ children }) {
     [signIn]
   );
 
-  const completeDeviceApproval = useCallback(
-    async ({ token, deviceId, user: approvedUser }) => {
-      auth.completeDeviceApproval({
-        token,
-        deviceId,
-        user: approvedUser,
-      });
+  // const completeDeviceApproval = useCallback(
+  //   async ({ token, deviceId, user: approvedUser }) => {
+  //     auth.completeDeviceApproval({
+  //       token,
+  //       deviceId,
+  //       user: approvedUser,
+  //     });
 
-      let nextUser = approvedUser ?? null;
+  //     let nextUser = approvedUser ?? null;
 
-      if (!nextUser) {
-        try {
-          const profile = await auth.fetchCurrentUser();
-          nextUser = profile?.user ?? null;
-        } catch (error) {
-          auth.logout();
-          throw error;
-        }
-      }
+  //     if (!nextUser) {
+  //       try {
+  //         const profile = await auth.fetchCurrentUser();
+  //         nextUser = profile?.user ?? null;
+  //       } catch (error) {
+  //         auth.logout();
+  //         throw error;
+  //       }
+  //     }
 
-      if (!nextUser) {
+  //     if (!nextUser) {
+  //       auth.logout();
+  //       throw new Error(
+  //         "Your device was approved, but we couldn't retrieve your account."
+  //       );
+  //     }
+
+  //     signIn(nextUser, "vendor");
+
+  //     return nextUser;
+  //   },
+  //   [signIn]
+  // );
+
+const completeDeviceApproval = useCallback(
+  async ({ token, deviceId, user: approvedUser, role: approvedRole }) => {
+    if (!["vendor", "customer"].includes(approvedRole)) {
+      throw new Error("Invalid account type for device verification.");
+    }
+
+    if (!token) {
+      throw new Error("Device verification did not return an authentication token.");
+    }
+
+    auth.completeDeviceApproval({
+      token,
+      deviceId,
+      user: approvedUser,
+      role: approvedRole,
+    });
+
+    let nextUser = approvedUser ?? null;
+
+    if (!nextUser) {
+      try {
+        const profile = await auth.fetchCurrentUser(approvedRole);
+        nextUser = profile?.user ?? null;
+      } catch (error) {
         auth.logout();
-        throw new Error(
-          "Your device was approved, but we couldn't retrieve your account."
-        );
+        throw error;
       }
+    }
 
-      signIn(nextUser, "vendor");
+    if (!nextUser) {
+      auth.logout();
+      throw new Error(
+        "Your device was approved, but we couldn't retrieve your account."
+      );
+    }
 
-      return nextUser;
-    },
-    [signIn]
-  );
+    signIn(nextUser, approvedRole);
+
+    return nextUser;
+  },
+  [signIn]
+);
 
   const signup = useCallback(async (payload) => {
     return auth.requestOtp(payload);

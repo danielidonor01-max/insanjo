@@ -1,5 +1,5 @@
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import {
   LoaderCircle,
@@ -13,27 +13,25 @@ import { useAuth } from "../../hooks/useAuth";
 const POLL_INTERVAL = 3000;
 const TIMEOUT = 3 * 60 * 1000;
 
+const ROLE_ROUTES = {
+  customer: {
+    destination: "/customer/home",
+    login: "/customer/login",
+  },
+  vendor: {
+    destination: "/vendor/dashboard",
+    login: "/vendor/login",
+  },
+};
+
 export default function DeviceApproval() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
 
   const approvalId = searchParams.get("approvalId");
-  const role = searchParams.get("role");
-  const requestedNext = searchParams.get("next");
+  const role = searchParams.get("role")?.toLowerCase();
 
-  const nextPath = useMemo(() => {
-    if (
-      requestedNext &&
-      requestedNext.startsWith("/") &&
-      !requestedNext.startsWith("//")
-    ) {
-      return requestedNext;
-    }
-
-    return role === "customer"
-      ? "/customer/home"
-      : "/vendor/dashboard";
-  }, [requestedNext, role]);
+  const intendedRoutes = ROLE_ROUTES[role];
 
   const {
     getDeviceApprovalStatus,
@@ -48,6 +46,14 @@ export default function DeviceApproval() {
       setStatus("failed");
       setErrorMessage(
         "We couldn't find your device verification request."
+      );
+      return;
+    }
+
+    if (!intendedRoutes) {
+      setStatus("failed");
+      setErrorMessage(
+        "We couldn't determine your account type. Please return to the correct login page and try again."
       );
       return;
     }
@@ -84,6 +90,7 @@ export default function DeviceApproval() {
             token: response.token,
             deviceId: response.deviceId,
             user: response.user,
+            role,
           });
 
           if (!active) return;
@@ -105,7 +112,6 @@ export default function DeviceApproval() {
           return;
         }
       } catch (error) {
-        // Temporary network errors should not immediately end verification.
         if (!active) return;
       }
 
@@ -122,32 +128,35 @@ export default function DeviceApproval() {
     };
   }, [
     approvalId,
+    intendedRoutes,
     getDeviceApprovalStatus,
     completeDeviceApproval,
   ]);
 
   useEffect(() => {
-    if (status !== "approved") return;
+    if (status !== "approved" || !intendedRoutes) return;
 
     const timer = setTimeout(() => {
-      navigate(nextPath, { replace: true });
+      navigate(intendedRoutes.destination, { replace: true });
     }, 1800);
 
     return () => clearTimeout(timer);
-  }, [status, navigate, nextPath]);
+  }, [status, navigate, intendedRoutes]);
 
   const goToLogin = () => {
-    navigate(
-      role === "customer" ? "/customer/login" : "/vendor/login",
-      { replace: true }
-    );
+    if (!intendedRoutes) {
+      navigate("/customer/login", { replace: true });
+      return;
+    }
+
+    navigate(intendedRoutes.login, { replace: true });
   };
 
   return (
-    <main className="min-h-screen bg-bg text-text flex items-center justify-center px-5 py-12">
+    <main className="flex min-h-screen items-center justify-center bg-bg px-5 py-12 text-text">
       <div className="w-full max-w-md">
         <div className="mb-10 text-center">
-          <div className="inline-flex items-center justify-center mb-5">
+          <div className="mb-5 inline-flex items-center justify-center">
             <img
               src="/logo.png"
               alt="Insanjo"
@@ -160,7 +169,7 @@ export default function DeviceApproval() {
           </p>
         </div>
 
-        <div className="rounded-2xl border border-border bg-card px-6 py-10 sm:px-10 text-center">
+        <div className="rounded-2xl border border-border bg-card px-6 py-10 text-center sm:px-10">
           {status === "pending" && (
             <>
               <div className="mx-auto mb-7 flex h-20 w-20 items-center justify-center rounded-full bg-store-primary/10">
@@ -181,7 +190,7 @@ export default function DeviceApproval() {
               </p>
 
               <div className="mt-8 flex items-center justify-center gap-2 rounded-xl border border-border bg-bg px-4 py-3">
-                <span className="h-2 w-2 rounded-full bg-store-primary animate-pulse" />
+                <span className="h-2 w-2 animate-pulse rounded-full bg-store-primary" />
                 <span className="text-sm text-muted">
                   Checking verification status...
                 </span>

@@ -2,12 +2,16 @@
 import webApi from "./webApi";
 
 const TOKEN_KEY = "authToken";
-// Which audience the stored token belongs to: "vendor" | "customer".
-// Sessions saved before this key existed are vendor sessions.
 const ROLE_KEY = "authRole";
 const DEVICE_ID_KEY = "insanjoBrowserDeviceId";
 
 export const REACTIVATE_PHRASE = "REACTIVATE MY ACCOUNT";
+
+const VALID_ROLES = ["vendor", "customer"];
+
+function normalizeRole(role) {
+  return VALID_ROLES.includes(role) ? role : "vendor";
+}
 
 export function getToken() {
   try {
@@ -20,7 +24,7 @@ export function getToken() {
 /** @returns {"vendor" | "customer"} */
 export function getSessionRole() {
   try {
-    return localStorage.getItem(ROLE_KEY) === "customer" ? "customer" : "vendor";
+    return normalizeRole(localStorage.getItem(ROLE_KEY));
   } catch {
     return "vendor";
   }
@@ -30,13 +34,13 @@ function setToken(token, role = "vendor") {
   try {
     if (token) {
       localStorage.setItem(TOKEN_KEY, token);
-      localStorage.setItem(ROLE_KEY, role);
+      localStorage.setItem(ROLE_KEY, normalizeRole(role));
     } else {
       localStorage.removeItem(TOKEN_KEY);
       localStorage.removeItem(ROLE_KEY);
     }
   } catch {
-    // storage may be unavailable
+    // Storage may be unavailable.
   }
 }
 
@@ -175,10 +179,7 @@ export async function login(identifier, password) {
     },
   });
 
-  if (
-    response.requiresDeviceApproval ||
-    response.requiresReactivation
-  ) {
+  if (response.requiresDeviceApproval || response.requiresReactivation) {
     return {
       ...response,
       token: null,
@@ -187,7 +188,7 @@ export async function login(identifier, password) {
   }
 
   if (response.token) {
-    setToken(response.token);
+    setToken(response.token, "vendor");
   }
 
   return {
@@ -206,20 +207,30 @@ export async function getDeviceApprovalStatus(approvalId) {
   );
 }
 
-export function completeDeviceApproval({ token, deviceId, user }) {
+export function completeDeviceApproval({
+  token,
+  deviceId,
+  user,
+  role = "vendor",
+}) {
   if (!token) {
     throw new Error(
       "The approval response did not contain an authentication token."
     );
   }
 
-  setToken(token);
+  if (!VALID_ROLES.includes(role)) {
+    throw new Error("Invalid account type for device verification.");
+  }
+
+  // Persist the token and its account role together.
+  setToken(token, role);
 
   if (deviceId) {
     try {
       localStorage.setItem(DEVICE_ID_KEY, deviceId);
     } catch {
-      // storage may be unavailable
+      // Storage may be unavailable.
     }
   }
 
@@ -273,10 +284,7 @@ export async function googleLogin(idToken) {
     },
   });
 
-  if (
-    response.requiresDeviceApproval ||
-    response.requiresReactivation
-  ) {
+  if (response.requiresDeviceApproval || response.requiresReactivation) {
     return {
       ...response,
       token: null,
@@ -295,18 +303,19 @@ export async function googleLogin(idToken) {
 }
 
 export async function fetchCurrentUser(role = getSessionRole()) {
+  const sessionRole = normalizeRole(role);
+
   const response = await get(
-    role === "customer" ? "/customers/profile" : "/pages/profile"
+    sessionRole === "customer"
+      ? "/customers/profile"
+      : "/pages/profile"
   );
 
-  
-
   return {
-    user:response??
-      response.user ??
-      response.data?.user ??
-      response.data 
-      
+    user:
+      response?.user ??
+      response?.data?.user ??
+      response,
   };
 }
 
@@ -321,8 +330,6 @@ export async function fetchReferrals() {
 }
 
 export const isDemoAuth = false;
-
-
 
 export async function linkGoogle(idToken) {
   if (!idToken) {
