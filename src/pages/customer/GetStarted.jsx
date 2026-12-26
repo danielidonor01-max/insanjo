@@ -16,7 +16,7 @@ export default function CustomerGetStarted() {
       />
 
       {/* Below desktop the photo panel is hidden, so show it inline */}
-      <div className="relative mb-7 aspect-[4/3] overflow-hidden rounded-auth-card border border-auth-line lg:hidden">
+      <div className="relative mb-7 aspect-4/3 overflow-hidden rounded-auth-card border bg-line lg:hidden">
         <img src="/2.png" alt="" className="h-full w-full object-cover object-top" />
         <div className="absolute inset-0 bg-[linear-gradient(to_top,rgba(4,22,56,0.55),transparent_55%)]" />
       </div>

@@ -3,14 +3,14 @@ import { cn } from '../../../utils/cn';
 
 export const inputClass = (hasError, hasTrailing) =>
   cn(
-    'h-12 w-full rounded-auth-control border bg-auth-input px-3.5 text-[16px] text-auth-fg sm:h-11',
-    'placeholder:text-auth-placeholder caret-auth-primary',
+    'h-12 w-full rounded-auth-control border border-line bg-surface px-3.5 text-[16px]  sm:h-11',
+    'placeholder:text-muted caret-primary',
     'transition-[border-color,box-shadow] duration-100',
     'focus:outline-none focus-visible:outline-none',
     'disabled:cursor-not-allowed disabled:opacity-60',
     hasError
       ? 'border-auth-danger focus:shadow-[0_0_0_3px_rgba(242,85,90,0.18)]'
-      : 'border-auth-line hover:border-auth-line-strong focus:border-auth-primary focus:shadow-[0_0_0_3px_rgba(78,152,252,0.18)]',
+      : 'border-line hover:bg-line focus:border-primary focus:shadow-[0_0_0_3px_rgba(78,152,252,0.18)]',
     hasTrailing && 'pr-11',
   );
 

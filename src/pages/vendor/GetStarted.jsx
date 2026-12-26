@@ -20,7 +20,7 @@ export default function VendorGetStarted() {
       <AuthHeading
         icon={<StatusIcon icon={Store} />}
         title="Vendor accounts"
-        subtitle="The new vendor sign-in is on its way. Until then, use the current vendor login."
+        subtitle="Choose below; to continue"
       />
       <TextLink
         to="/login"
@@ -28,6 +28,14 @@ export default function VendorGetStarted() {
       >
         Go to vendor login
       </TextLink>
+
+      <TextLink
+        to="/signup"
+        className="mt-2 flex h-12 items-center justify-center rounded-auth-control bg-surface text-[15px] font-semibold text-white hover:bg-auth-action-h hover:text-white hover:no-underline sm:h-11"
+      >
+        Go to vendor Signup
+      </TextLink>
+
     </AuthLayout>
   );
 }

@@ -21,7 +21,7 @@ export default function ProtectedRoute({ children, role = "vendor" }) {
       return (
         <div className="flex min-h-dvh items-center justify-center bg-auth-bg" role="status">
           <span className="sr-only">Loading…</span>
-          <div className="h-8 w-8 animate-spin rounded-full border-2 border-auth-line border-t-auth-primary" />
+          <div className="h-8 w-8 animate-spin rounded-full border-2 bg-line border-t-auth-primary" />
         </div>
       );
     }

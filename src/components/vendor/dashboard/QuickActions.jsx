@@ -71,7 +71,7 @@ function QuickActionCard({
   const navigate = useNavigate();
   const Icon = action.icon;
 
- const isLocked = !isComplete && !action.comingSoon;
+  const isLocked = !isComplete && !action.comingSoon;
 
   const handleClick = (event) => {
     if (action.comingSoon) {
@@ -158,7 +158,7 @@ function QuickActionCard({
       to={action.href}
       onClick={handleClick}
       aria-disabled={isLocked}
-      className="group flex min-h-35 flex-col items-start rounded-2xl border border-line bg-surface p-4 transition-all duration-200 hover:border-line-strong hover:bg-accent-soft/10 sm:min-h-37"
+      className="group flex min-h-35 flex-col items-start rounded-2xl border border-line bg-surface p-4 transition-all duration-200 hover:bg-line hover:bg-accent-soft/10 sm:min-h-37"
     >
       {content}
     </Link>
@@ -177,7 +177,7 @@ export default function QuickActions({
           Quick actions
         </h2>
 
-        
+
       </div>
 
       <div className="grid grid-cols-2 gap-3 ">
@@ -190,7 +190,7 @@ export default function QuickActions({
           />
         ))}
       </div>
-     
+
     </section>
   );
 }

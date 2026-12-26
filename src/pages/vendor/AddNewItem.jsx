@@ -385,7 +385,7 @@ export default function AddNewItem() {
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="relative flex aspect-square w-full max-w-47.5 flex-col items-center justify-center overflow-hidden rounded-2xl border border-dashed border-line-strong bg-canvas text-muted transition-colors hover:border-primary"
+                  className="relative flex aspect-square w-full max-w-47.5 flex-col items-center justify-center overflow-hidden rounded-2xl border border-dashed bg-line bg-canvas text-muted transition-colors hover:border-primary"
                 >
                   {imagePreview ? (
                     <img

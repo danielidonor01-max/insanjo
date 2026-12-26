@@ -145,7 +145,7 @@ function DetailsStep({ form, onSent }) {
           />
 
           <div className="pt-1">
-            <label className="flex cursor-pointer items-start gap-3 text-[14px] leading-snug text-auth-muted">
+            <label className="flex cursor-pointer items-start gap-3 text-[14px] leading-snug text-muted">
               <span className="relative mt-px flex shrink-0">
                 <input
                   type="checkbox"
@@ -158,10 +158,10 @@ function DetailsStep({ form, onSent }) {
                   aria-invalid={terms.error ? true : undefined}
                   aria-describedby={terms.error ? 'terms-error' : undefined}
                   className={cn(
-                    'peer h-[18px] w-[18px] cursor-pointer appearance-none rounded-[5px] border bg-auth-input transition-colors duration-100',
+                    'peer h-[18px] w-[18px] cursor-pointer appearance-none rounded-[5px] border bg-surface transition-colors duration-100',
                     'checked:border-auth-action checked:bg-auth-action',
                     'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-auth-primary',
-                    terms.error ? 'border-auth-danger' : 'border-auth-line-strong',
+                    terms.error ? 'border-auth-danger' : 'bg-line-strong',
                   )}
                 />
                 <Check
@@ -315,7 +315,7 @@ function VerifyStep({ email, onBack, onVerified }) {
         </PrimaryButton>
       </form>
 
-      <div className="mt-8 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 text-[14px] text-auth-muted">
+      <div className="mt-8 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 text-[14px] text-muted">
         <span>
           {remaining > 0 ? (
             <span className="tabular-nums">Resend code in {formatCountdown(remaining)}</span>

@@ -303,7 +303,7 @@ function StatCard({
         focus-visible:ring-primary focus-visible:ring-offset-2
         ${active
             ? `${colors.active} `
-            : "border-line bg-canvas hover:border-line-strong hover:bg-canvas"
+            : "border-line bg-canvas hover:bg-line hover:bg-canvas"
         }
     `;
 

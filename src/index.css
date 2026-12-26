@@ -70,7 +70,7 @@
   --color-auth-line-hover: #36506d;
   --color-auth-fg: #f7f9fc;
   --color-auth-label: #c2cedd;
-  --color-auth-muted: #8d9db2;
+  --color-muted: #8d9db2;
   --color-auth-placeholder: #5d6f86;
   --color-auth-danger: #f2555a;
   --color-auth-success: #3dd68c;
@@ -187,6 +187,7 @@
     font-feature-settings: 'cv11', 'ss01';
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
+    letter-spacing: -0.7px;
   }
 
   ::selection {

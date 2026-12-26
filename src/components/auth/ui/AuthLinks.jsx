@@ -17,7 +17,7 @@ export function TextLink({ to, children, className, state, ...props }) {
 
 /** "Don't have an account? Sign up" style line under a form. */
 export function AuthFooter({ children, className }) {
-  return <p className={cn('text-[14px] text-auth-muted', className)}>{children}</p>;
+  return <p className={cn('text-[14px] text-muted', className)}>{children}</p>;
 }
 
 /** Text-style button used for "Resend code", "Use a different email"… */
@@ -25,7 +25,7 @@ export function LinkButton({ children, className, ...props }) {
   return (
     <button
       type="button"
-      className={cn(linkClass, 'disabled:cursor-not-allowed disabled:text-auth-muted disabled:no-underline', className)}
+      className={cn(linkClass, 'disabled:cursor-not-allowed disabled:text-muted disabled:no-underline', className)}
       {...props}
     >
       {children}

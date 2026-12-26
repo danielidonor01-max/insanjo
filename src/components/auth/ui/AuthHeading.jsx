@@ -5,8 +5,8 @@ export default function AuthHeading({ title, subtitle, icon, className }) {
   return (
     <header className={cn('text-left', className)}>
       {icon && <div className="mb-5">{icon}</div>}
-      <h1 className="text-[26px] font-semibold leading-[1.15] tracking-[-0.022em] text-auth-fg sm:text-[28px]">{title}</h1>
-      {subtitle && <p className="mt-2 text-[15px] leading-relaxed text-auth-muted">{subtitle}</p>}
+      <h1 className="text-[26px] font-semibold leading-[1.15] tracking-[-0.022em]  sm:text-[28px]">{title}</h1>
+      {subtitle && <p className="mt-2 text-[15px] leading-relaxed text-muted">{subtitle}</p>}
     </header>
   );
 }

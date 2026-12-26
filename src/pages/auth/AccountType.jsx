@@ -9,7 +9,7 @@ const OPTIONS = [
   {
     id: 'customer',
     title: 'Customer',
-    description: 'View invoices, make payments, and track your spending',
+    description: 'Find Products and Stores Around you! Get navigation help and contact vendors.',
     icon: ShoppingBag,
     to: '/customer',
   },

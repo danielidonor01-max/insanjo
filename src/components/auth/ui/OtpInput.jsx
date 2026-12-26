@@ -46,15 +46,15 @@ export default function OtpInput({
               <div
                 key={i}
                 className={cn(
-                  'relative flex h-[52px] min-w-0 max-w-[52px] flex-1 items-center justify-center rounded-auth-control border bg-auth-input',
+                  'relative flex h-[52px] min-w-0 max-w-[52px] flex-1 items-center justify-center rounded-auth-control border bg-surface',
                   'text-[20px] font-semibold tabular-nums text-auth-fg transition-[border-color,box-shadow] duration-100',
                   error
                     ? 'border-auth-danger'
                     : isActive
                       ? 'border-auth-primary shadow-[0_0_0_3px_rgba(78,152,252,0.18)]'
                       : char
-                        ? 'border-auth-line-strong'
-                        : 'border-auth-line',
+                        ? 'bg-line-strong'
+                        : 'bg-line',
                   disabled && 'opacity-60',
                 )}
               >

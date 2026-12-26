@@ -1,52 +1,76 @@
+
 import { ChevronRight } from 'lucide-react';
 import { cn } from '../../../utils/cn';
 
-/**
- * One option on "Choose your account type". Choosing it moves straight on,
- * so it is a plain button (Tab to it, Enter/Space to choose). `selected`
- * shows the brief pressed state before the page changes.
- */
-export default function AccountTypeCard({ icon: Icon, title, description, selected = false, disabled, onSelect }) {
+export default function AccountTypeCard({
+  icon: Icon,
+  title,
+  description,
+  selected = false,
+  disabled = false,
+  onSelect,
+}) {
   return (
     <button
       type="button"
       onClick={onSelect}
       disabled={disabled}
+      aria-pressed={selected}
       className={cn(
-        'group relative flex w-full items-center gap-4 rounded-auth-card border p-4 text-left sm:p-5',
-        'transition-[border-color,background-color,box-shadow] duration-100',
-        'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-auth-primary',
-        'disabled:cursor-default',
+        'group relative flex w-full items-center gap-4 rounded-xl border p-4 text-left sm:p-5',
+        'bg-surface transition-all duration-200 ease-out',
+        'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
+        'disabled:cursor-not-allowed disabled:opacity-60',
         selected
-          ? 'border-auth-primary bg-auth-primary/[0.07] shadow-[0_0_0_1px_var(--color-auth-primary)]'
-          : 'border-auth-line bg-auth-surface hover:border-auth-line-strong hover:bg-auth-surface-hover',
+          ? 'border-accent bg-accent-soft shadow-[0_0_0_1px_var(--color-accent)]'
+          : 'border-line hover:bg-line hover:bg-accent-soft/40 hover:shadow-sm',
       )}
     >
+      {/* Icon */}
       <span
         aria-hidden="true"
         className={cn(
-          'flex h-10 w-10 shrink-0 items-center justify-center rounded-[9px] border transition-colors',
+          'flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border',
+          'transition-all duration-200',
           selected
-            ? 'border-auth-primary/40 bg-auth-primary/15 text-auth-primary'
-            : 'border-auth-line-strong bg-auth-bg text-auth-label group-hover:text-auth-fg',
+            ? 'border-accent/30 bg-accent/10 text-accent'
+            : 'border-line bg-canvas text-muted group-hover:border-accent/20 group-hover:text-accent',
         )}
       >
-        <Icon size={19} strokeWidth={1.8} />
+        <Icon size={20} strokeWidth={1.8} />
       </span>
 
+      {/* Content */}
       <span className="min-w-0 flex-1">
-        <span className="block text-[15.5px] font-semibold text-auth-fg">{title}</span>
-        <span className="mt-1 block text-[14px] leading-snug text-auth-muted">{description}</span>
+        <span className="block text-[15px] font-semibold tracking-tight text-ink transition-colors">
+          {title}
+        </span>
+
+        <span className="mt-1 block text-[13.5px] leading-relaxed text-muted">
+          {description}
+        </span>
       </span>
 
-      <ChevronRight
-        size={18}
-        aria-hidden="true"
+      {/* Indicator */}
+      <span
         className={cn(
-          'shrink-0 transition-[transform,color] duration-150',
-          selected ? 'translate-x-0.5 text-auth-primary' : 'text-auth-muted group-hover:translate-x-0.5 group-hover:text-auth-fg',
+          'flex h-8 w-8 shrink-0 items-center justify-center rounded-full',
+          'transition-all duration-200',
+          selected
+            ? 'bg-accent text-white'
+            : 'bg-canvas text-faint group-hover:bg-accent-soft group-hover:text-accent',
         )}
-      />
+      >
+        <ChevronRight
+          size={17}
+          strokeWidth={2}
+          className={cn(
+            'transition-transform duration-200',
+            selected && 'translate-x-0.5',
+            !selected && 'group-hover:translate-x-0.5',
+          )}
+        />
+      </span>
     </button>
   );
 }

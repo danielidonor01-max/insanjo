@@ -36,11 +36,11 @@ export function PasswordStrength({ password = '' }) {
         {PASSWORD_RULES.map((rule, i) => (
           <span
             key={rule.key}
-            className={cn('h-1 flex-1 rounded-full transition-colors duration-150', password && i < score ? level.bar : 'bg-auth-line')}
+            className={cn('h-1 flex-1 rounded-full transition-colors duration-150', password && i < score ? level.bar : 'bg-line')}
           />
         ))}
       </div>
-      <p className="mt-2 text-[12.5px] leading-snug text-auth-muted" aria-live="polite">
+      <p className="mt-2 text-[12.5px] leading-snug text-muted" aria-live="polite">
         {!password
           ? 'Use 8+ characters with upper and lowercase letters, a number and a symbol.'
           : missing.length
@@ -74,7 +74,7 @@ export default function PasswordField({ showStrength = false, ...props }) {
           onClick={() => setVisible((v) => !v)}
           aria-label={visible ? 'Hide password' : 'Show password'}
           aria-pressed={visible}
-          className="flex h-9 w-9 items-center justify-center rounded-md text-auth-muted transition-colors hover:text-auth-fg focus-visible:outline-2 focus-visible:outline-auth-primary"
+          className="flex h-9 w-9 items-center justify-center rounded-md text-muted transition-colors hover:text-auth-fg focus-visible:outline-2 focus-visible:outline-auth-primary"
         >
           <Icon size={17} strokeWidth={1.75} aria-hidden="true" />
         </button>

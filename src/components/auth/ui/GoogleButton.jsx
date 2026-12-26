@@ -132,10 +132,10 @@ export default function GoogleButton({
         disabled={isDisabled}
         aria-busy={busy || undefined}
         className={cn(
-          'flex h-full w-full items-center justify-center gap-2.5 rounded-auth-control border border-auth-line-strong bg-auth-surface',
+          'flex h-full w-full items-center justify-center gap-2.5 rounded-auth-control border bg-line-strong bg-auth-surface',
           'text-[15px] font-semibold text-auth-fg transition-colors duration-100',
           // Hover is driven by the wrapper: Google's invisible iframe sits on top of this button.
-          'group-hover:border-auth-line-hover group-hover:bg-auth-surface-hover',
+          'group-hover:bg-line-hover group-hover:bg-auth-surface-hover',
           'focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-55',
           ready && 'pointer-events-none',
         )}

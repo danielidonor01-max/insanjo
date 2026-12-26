@@ -3,7 +3,7 @@ import Spinner from './Spinner';
 
 const VARIANTS = {
   primary: 'bg-auth-action text-white hover:bg-auth-action-hover shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]',
-  secondary: 'border border-auth-line-strong bg-auth-surface text-auth-fg hover:bg-auth-surface-hover hover:border-auth-line-hover',
+  secondary: 'border bg-line-strong bg-auth-surface text-auth-fg hover:bg-auth-surface-hover hover:bg-line-hover',
 };
 
 /**

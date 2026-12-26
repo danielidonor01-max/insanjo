@@ -12,6 +12,7 @@ import Navbar from '../components/Navbar';
 import Hero from '../components/home/Hero';
 import SEO from '../components/SEO';
 import FindStoresInYourArea from '../components/home/FindStoresInYourArea';
+import PlayStoreSection from '../components/home/WeAreLive';
 
 export default function App() {
   useScrollReveal();
@@ -31,6 +32,7 @@ export default function App() {
       <Navbar />
       <main className="bg-canvas">
         <Hero />
+        <PlayStoreSection/>
         <Features />
         <HowItWorks />
         <Audience />
