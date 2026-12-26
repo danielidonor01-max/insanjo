@@ -347,6 +347,9 @@ export default function ProductDetails() {
         void loadProduct();
     }, [loadProduct]);
 
+
+    console.log("ProductDetails product:", product);
+
     // Load the business base currency and the user's display currency.
     useEffect(() => {
         let active = true;
@@ -569,9 +572,9 @@ export default function ProductDetails() {
                 Object.entries(payload).forEach(([key, value]) => {
                     if (key === "productImage") {
                         if (value instanceof File) {
-                            formData.append("productImage", value);
+                            formData.append("product_image", value);
                         } else {
-                            formData.append("productImage", "");
+                            formData.append("product_image", "");
                         }
                     } else {
                         const apiKey = {
@@ -744,6 +747,9 @@ export default function ProductDetails() {
                                 <div className="flex h-full flex-col items-center justify-center gap-3 text-muted">
                                     <ImageIcon size={36} strokeWidth={1.25} />
                                     <span className="text-xs">No product image</span>
+                                    <a href={product.productImage} target="_blank" rel="noopener noreferrer" className="text-blue-500 hover:text-blue-700">
+                                        {product.productImage}
+                                    </a>
                                 </div>
                             )}
                             {expiryStatus && (

@@ -17,7 +17,8 @@ function getGreeting() {
 }
 
 function getUserId(user) {
-  return user?._id ?? user?.id ?? user?.userId ?? user?.user_id;
+
+  return user?.userId ?? user?._id ?? user?.id ?? user?.user_id;
 }
 
 function getNotificationCount(notifications) {
@@ -62,6 +63,10 @@ export default function DashboardHeader({
 
   const { dashboard } = useVendorDashboard(userId);
 
+
+
+
+
   const profile = useMemo(
     () => ({
       ...user,
@@ -70,6 +75,8 @@ export default function DashboardHeader({
     }),
     [user, dashboard?.profile, dashboard?.business]
   );
+
+
 
   const firstName = profile?.firstName || user?.firstName || "User";
   const fullName = profile?.fullName || firstName;
@@ -150,10 +157,12 @@ export default function DashboardHeader({
             </Link>
           )}
 
+
+
           {showAvatar && (
             <Avatar
               size={40}
-              source={profile?.profileImage}
+              source={profile?.businessProfile?.businessProfileImage}
               initials={fullName}
             />
           )}

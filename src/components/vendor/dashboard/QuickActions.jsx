@@ -19,7 +19,7 @@ const QUICK_ACTIONS = [
     icon: ShoppingBag,
     iconColor: "#00BC6D",
     background: "#C7FFE7",
-    href: "/vendor/sales",
+    href: "/vendor/sales/new",
   },
   {
     title: "Return Sales",
@@ -27,7 +27,7 @@ const QUICK_ACTIONS = [
     icon: RotateCcw,
     iconColor: "#EF3D3D",
     background: "#FFE0E0",
-    href: "/vendor/sales",
+    href: "/vendor/returns",
   },
   {
     title: "Predictive Analysis",
@@ -43,7 +43,7 @@ const QUICK_ACTIONS = [
     icon: PackagePlus,
     iconColor: "#F75274",
     background: "#FFE6EB",
-    href: "/vendor/products",
+    href: "/vendor/products/add",
   },
   {
     title: "Share Inventory",
@@ -51,7 +51,7 @@ const QUICK_ACTIONS = [
     icon: Share2,
     iconColor: "#F4781F",
     background: "#FFE6D4",
-    href: "/vendor/products",
+    href: "/vendor/products/share",
   },
   {
     title: "Business Profile",

@@ -177,10 +177,10 @@ async function convertAmount(amount, fromCurrency, toCurrency) {
             return converted;
         }
 
-        console.error("Currency conversion response:", response.data);
+        // console.error("Currency conversion response:", response.data);
         return value;
     } catch (error) {
-        console.error("Currency conversion error:", error?.response?.data || error);
+        // console.error("Currency conversion error:", error?.response?.data || error);
         return value;
     }
 }
@@ -517,7 +517,7 @@ export default function VendorInventory() {
                 setDisplayCurrency(selectedCurrency);
             }
         } catch (err) {
-            console.error("Inventory loading error:", err);
+            // console.error("Inventory loading error:", err);
             setError(
                 err?.response?.data?.message ||
                 err?.message ||
@@ -553,7 +553,7 @@ export default function VendorInventory() {
                         baseCurrency
                     );
 
-                    console.log(product)
+                    // console.log(product)
 
                     const convertedPrice = await convertAmount(
                         price,

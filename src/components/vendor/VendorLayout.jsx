@@ -165,11 +165,11 @@ function VendorLayout() {
             path: "/vendor/returns",
             icon: RotateCcw,
         },
-        {
-            label: "Receipts",
-            path: "/vendor/receipt",
-            icon: FileText,
-        },
+        // {
+        //     label: "Receipts",
+        //     path: "/vendor/receipt",
+        //     icon: FileText,
+        // },
     ];
 
     const settingsLinks = [
@@ -415,8 +415,8 @@ function VendorLayout() {
                                 <ChevronDown
                                     size={16}
                                     className={`transition-transform duration-200 ${inventoryOpen || isInventoryRoute
-                                            ? "rotate-180"
-                                            : ""
+                                        ? "rotate-180"
+                                        : ""
                                         }`}
                                 />
                             )}
@@ -473,8 +473,8 @@ function VendorLayout() {
                                 <ChevronDown
                                     size={16}
                                     className={`transition-transform duration-200 ${settingsOpen || isSettingsRoute
-                                            ? "rotate-180"
-                                            : ""
+                                        ? "rotate-180"
+                                        : ""
                                         }`}
                                 />
                             )}
@@ -626,19 +626,19 @@ function VendorLayout() {
                         aria-expanded={mobileMenuOpen}
                         aria-label="Open more navigation"
                         className={`flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl px-1 text-xs font-medium transition-colors ${mobileMenuOpen ||
-                                isSettingsRoute ||
-                                isSupportRoute ||
-                                location.pathname === "/vendor/business-profile"
-                                ? "text-accent"
-                                : "text-muted"
+                            isSettingsRoute ||
+                            isSupportRoute ||
+                            location.pathname === "/vendor/business-profile"
+                            ? "text-accent"
+                            : "text-muted"
                             }`}
                     >
                         <span className={`flex h-8 w-10 items-center justify-center rounded-xl ${mobileMenuOpen ||
-                                isSettingsRoute ||
-                                isSupportRoute ||
-                                location.pathname === "/vendor/business-profile"
-                                ? "bg-accent/10"
-                                : ""
+                            isSettingsRoute ||
+                            isSupportRoute ||
+                            location.pathname === "/vendor/business-profile"
+                            ? "bg-accent/10"
+                            : ""
                             }`}>
                             <MoreHorizontal size={22} />
                         </span>

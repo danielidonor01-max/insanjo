@@ -425,8 +425,14 @@ function BusinessProfile() {
 
             IMAGE_FIELDS.forEach((field) => {
                 const change = imageChanges[field.key];
-                if (change?.file) payload.append(field.key, change.file, change.file.name);
-                else if (change === null) payload.append(field.removeField, "true");
+
+                if (change === null) {
+                    // Explicitly remove the existing image
+                    payload.append(field.removeField, "true");
+                } else if (change?.file instanceof File) {
+                    // Upload or replace the image
+                    payload.append(field.key, change.file, change.file.name);
+                }
             });
 
             const response = await api.patch("/pages/business-profile", payload, {

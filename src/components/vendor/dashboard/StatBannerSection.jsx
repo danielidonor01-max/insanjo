@@ -9,7 +9,7 @@ import {
 
 import useCurrency from "../../../hooks/useCurrency";
 
-const StatCard = ({ icon: Icon, title, value, description , iconBgColor , iconColor, dropBelow = false }) => (
+const StatCard = ({ icon: Icon, title, value, description, iconBgColor, iconColor, dropBelow = false }) => (
     <div className="min-w-0 rounded-xl  flex items-center gap-4 bg-canvas p-4 transition-colors hover:scale-95  sm:p-5">
         <div className="flex h-10 w-10 items-center justify-center rounded-xl" style={{ backgroundColor: iconBgColor }}>
             <Icon size={19} strokeWidth={1.8} style={{ color: iconColor }} />
@@ -19,7 +19,7 @@ const StatCard = ({ icon: Icon, title, value, description , iconBgColor , iconCo
             <p className="text-[10px] font-medium text-muted">{title}</p>
 
             <div className={dropBelow ? "mt-1 flex flex-col  gap-0.5" : "mt-1 flex items-center gap-2"}>
-                <p className="mt-1 truncate text-base font-semibold tracking-tight text-ink sm:text-lg">
+                <p className="mt-1 truncate text-[clamp(0.65rem,3vw,1.125rem)] font-semibold tracking-tight text-ink">
                     {value}
                 </p>
                 <p className={dropBelow ? "text-[10px]  text-muted" : "mt-2 text-xs text-muted"}>{description}</p>
@@ -135,14 +135,14 @@ export default function StatBannerSection({ dashboard = {} }) {
             title: "Total Products",
             value: products.length.toLocaleString(),
             description: "Products",
-              iconBgColor: "#ECE3FF",
+            iconBgColor: "#ECE3FF",
             iconColor: "#5500FF",
         },
         {
             icon: Wallet,
             title: "Total Net Sales",
             value: salesValue,
-              description: salesDescription,
+            description: salesDescription,
             iconBgColor: "#FFE6EB",
             iconColor: "#F75274",
             dropBelow: true,
@@ -152,7 +152,7 @@ export default function StatBannerSection({ dashboard = {} }) {
             title: "Completed Sales",
             value: stats.completedSales.toLocaleString(),
             description: "Sales",
-              iconBgColor: "#C7FFE7",
+            iconBgColor: "#C7FFE7",
             iconColor: "#00BC6D",
         },
         {
@@ -160,7 +160,7 @@ export default function StatBannerSection({ dashboard = {} }) {
             title: "Product Returns",
             value: stats.returns.toLocaleString(),
             description: "Returns",
-              iconBgColor: "#FFE6D4",
+            iconBgColor: "#FFE6D4",
             iconColor: "#EF3D3D",
         },
     ];

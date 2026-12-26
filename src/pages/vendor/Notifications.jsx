@@ -140,22 +140,25 @@ const getNotificationPayload = (response) => {
 
 const extractProfile = (response) => {
     const payload = response?.data ?? response;
+    console.log("Extracted profile payload:", payload);
 
     return (
+
+        payload ||
         payload?.user ||
         payload?.data?.user ||
         payload?.data?.profile ||
         payload?.profile ||
         payload?.data ||
-        payload ||
         null
     );
 };
 
 const getProfileUserId = (profile) =>
+    profile?.userId ||
     profile?._id ||
     profile?.id ||
-    profile?.userId ||
+
     profile?.user_id ||
     profile?.user?._id ||
     profile?.user?.id ||
@@ -286,9 +289,10 @@ export default function Notifications() {
 
     // Resolve the user ID from the authentication context when available.
     const contextUserId =
+        user?.userId ??
         user?._id ??
         user?.id ??
-        user?.userId ??
+
         user?.user_id ??
         user?.user?._id ??
         user?.user?.id ??
@@ -321,10 +325,10 @@ export default function Notifications() {
         let active = true;
 
         const fetchProfile = async () => {
-            if (contextUserId) {
-                setProfileResolved(true);
-                return;
-            }
+            // if (contextUserId) {
+            //     setProfileResolved(true);
+            //     return;
+            // }
 
             setProfileResolved(false);
 
@@ -715,8 +719,8 @@ export default function Notifications() {
                                         type="button"
                                         onClick={() => setFilter(item.value)}
                                         className={`rounded-lg px-3.5 py-2 text-xs font-medium transition ${filter === item.value
-                                                ? "bg-canvas text-ink shadow-sm"
-                                                : "text-muted hover:text-ink"
+                                            ? "bg-canvas text-ink shadow-sm"
+                                            : "text-muted hover:text-ink"
                                             }`}
                                     >
                                         {item.label}

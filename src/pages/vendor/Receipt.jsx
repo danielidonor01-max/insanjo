@@ -125,7 +125,7 @@ export default function Receipt() {
 
   const baseCurrency = getCurrencyCode(
     receiptData?.baseCurrency ||
-      dashboard.business?.businessProfile?.base_currency
+    dashboard.business?.businessProfile?.base_currency
   );
 
   const [selectedCurrency, setSelectedCurrency] = useState(baseCurrency);
@@ -224,29 +224,85 @@ export default function Receipt() {
     [receiptData, businessProfile, dashboard.business]
   );
 
-  const handleShareImage = async () => {
-    if (!receiptRef.current || !convertedItems.length || converting) return;
 
-    setExportingImage(true);
 
-    try {
-      const dataUrl = await toPng(receiptRef.current, {
-        cacheBust: true,
-        pixelRatio: 2,
-        backgroundColor: "#ffffff",
-      });
 
-      const link = document.createElement("a");
-      link.download = `insanjo-receipt-${Date.now()}.png`;
-      link.href = dataUrl;
-      link.click();
-    } catch (error) {
-      console.error("Receipt image export failed:", error);
-      window.alert("Unable to generate the receipt image. Please try again.");
-    } finally {
-      setExportingImage(false);
+const handleShareImage = async () => {
+  const element = receiptRef.current;
+
+  if (!element || !convertedItems.length || converting || exportingImage) {
+    return;
+  }
+
+  setExportingImage(true);
+
+  try {
+    // Wait for fonts and layout to finish rendering
+    if (document.fonts?.ready) {
+      await document.fonts.ready;
     }
-  };
+
+    await new Promise((resolve) =>
+      requestAnimationFrame(() =>
+        requestAnimationFrame(resolve)
+      )
+    );
+
+    // Measure the complete receipt, not just its visible portion
+    const rect = element.getBoundingClientRect();
+
+    const width = Math.ceil(rect.width);
+    const height = Math.ceil(
+      Math.max(
+        element.scrollHeight,
+        element.offsetHeight,
+        rect.height
+      )
+    );
+
+    if (!width || !height) {
+      throw new Error("Receipt dimensions could not be determined.");
+    }
+
+    const dataUrl = await toPng(element, {
+      cacheBust: true,
+      pixelRatio: 2,
+      // backgroundColor: "#ffffff",
+      width,
+      height,
+
+      // Apply these styles to the export clone only.
+      style: {
+        width: `${width}px`,
+        height: `${height}px`,
+        maxHeight: "none",
+        overflow: "visible",
+        transform: "none",
+        margin: "0",
+      },
+    });
+
+    const link = document.createElement("a");
+
+    link.download = `insanjo-receipt-${Date.now()}.png`;
+    link.href = dataUrl;
+
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+  } catch (error) {
+    console.error("Receipt image export failed:", error);
+
+    window.alert(
+      "Unable to generate the receipt image. Please try again."
+    );
+  } finally {
+    setExportingImage(false);
+  }
+};
+
+
 
   const handleSharePDF = () => {
     if (converting || !convertedItems.length) return;
@@ -281,7 +337,7 @@ export default function Receipt() {
       <DashboardHeader showBackButton title="Receipt" />
       <main className=" px-4 py-7 sm:px-6 lg:px-8">
         <div className="mb-6 flex flex-wrap items-center  gap-3 print:hidden">
-        
+
           <div className="flex flex-wrap items-center gap-2">
             <label htmlFor="receipt-currency" className="text-sm text-muted">
               Receipt currency
@@ -314,54 +370,54 @@ export default function Receipt() {
         </div>
         <section
           ref={receiptRef}
-          className="mx-auto max-w-xl rounded-2xl border border-line bg-white p-6 text-slate-900 sm:p-9"
+          className="mx-auto box-border max-w-xl rounded-2xl border border-line bg-surface p-6 text-ink sm:p-9"
         >
           <div className="flex items-center justify-between gap-4">
             <Logo height={32} className="w-auto" />
-            <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-400">
+            <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted">
               Powered by Insanjo
             </span>
           </div>
-          <div className="mt-8 flex flex-wrap items-start justify-between gap-4 border-b border-dashed border-slate-200 pb-5">
+          <div className="mt-8 flex flex-wrap items-start justify-between gap-4 border-b border-dashed border-line pb-5">
             <div>
-              <p className="text-sm font-semibold text-slate-800">
+              <p className="text-sm font-semibold ">
                 {businessName}
               </p>
-              <h1 className="mt-1 text-lg font-bold text-slate-950">
+              <h1 className="mt-1 text-lg font-bold ">
                 {isReturn ? "Returns Receipt" : "Sales Receipt"}
               </h1>
             </div>
             <div className="text-right">
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-muted">
                 {formatDate(receiptData.saleDate)}
               </p>
               {receiptData.transactionId && (
-                <p className="mt-1 break-all text-[10px] text-slate-400">
+                <p className="mt-1 break-all text-[10px]">
                   ID: {receiptData.transactionId}
                 </p>
               )}
             </div>
           </div>
           <div className="mt-6">
-            <h2 className="mb-2 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+            <h2 className="mb-2 text-[11px] font-bold uppercase tracking-wider text-muted">
               Items
             </h2>
             {convertedItems.map((item, index) => (
               <div
                 key={`${item.productId || item.name}-${index}`}
-                className="flex items-start justify-between gap-4 border-b border-slate-100 py-4 last:border-0"
+                className="flex items-start justify-between gap-4 border-b border-line py-4 last:border-0"
               >
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm font-semibold text-slate-900">
+                  <p className="text-sm font-semibold ">
                     {item.name || "Item"}
                   </p>
-                  <p className="mt-1 text-xs text-slate-500">
+                  <p className="mt-1 text-xs text-muted">
                     {item.quantity} ×{" "}
                     {formatCurrency(item.price, selectedCurrency)}
                   </p>
                 </div>
                 <div className="text-right">
-                  <p className="text-sm font-semibold tabular-nums text-slate-900">
+                  <p className="text-sm font-semibold tabular-nums ">
                     {formatCurrency(
                       item.price * item.quantity,
                       selectedCurrency
@@ -376,7 +432,7 @@ export default function Receipt() {
               </div>
             ))}
           </div>
-          <div className="mt-5 border-t border-dashed border-slate-200 pt-4">
+          <div className="mt-5 border-t border-dashed border-line pt-4">
             <ReceiptLine
               label={isReturn ? "Refund method" : "Payment method"}
               value={receiptData.paymentType || "N/A"}
@@ -384,23 +440,23 @@ export default function Receipt() {
             {receiptData.paymentNote && (
               <ReceiptLine label="Note" value={receiptData.paymentNote} />
             )}
-            <div className="mt-2 flex items-center justify-between gap-4 border-t border-slate-200 pt-5">
-              <span className="text-sm font-bold text-slate-900">
+            <div className="mt-2 flex items-center justify-between gap-4 border-t border-line pt-5">
+              <span className="text-sm font-bold ">
                 {isReturn ? "Total refunded" : "Total"}
               </span>
-              <span className="text-xl font-extrabold tabular-nums text-slate-950">
+              <span className="text-xl font-extrabold tabular-nums ">
                 {formatCurrency(convertedTotals.total, selectedCurrency)}
               </span>
             </div>
           </div>
           {selectedCurrency !== baseCurrency && (
-            <p className="mt-5 rounded-lg bg-slate-50 px-3 py-2 text-[10px] leading-5 text-slate-500">
+            <p className="mt-5 rounded-lg bg-slate-50 px-3 py-2 text-[10px] leading-5 text-muted">
               Displayed in {selectedCurrency}. Original transaction recorded in{" "}
               {baseCurrency}. Converted figures are for reference only.
             </p>
           )}
-          <div className="mt-8 border-t border-dashed border-slate-200 pt-5 text-center">
-            <p className="text-xs text-slate-500">
+          <div className="mt-8 border-t border-dashed border-line pt-5 text-center">
+            <p className="text-xs text-muted">
               Thank you for your business.
             </p>
             <p className="mt-2 text-[10px] text-slate-400">

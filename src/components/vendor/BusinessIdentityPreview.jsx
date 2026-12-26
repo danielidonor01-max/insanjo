@@ -35,7 +35,7 @@ export default function BusinessIdentityPreview({
     const businessAddress = form.businessAddress?.trim();
 
     return (
-        <section className="relative isolate h-[300px] overflow-hidden rounded-2xl bg-surface sm:h-[340px]">
+        <section className="relative isolate h-75 overflow-hidden rounded-2xl bg-surface sm:h-[340px]">
             {/* Cover images */}
             {covers.length > 0 ? (
                 covers.map((image, index) => (
@@ -54,13 +54,13 @@ export default function BusinessIdentityPreview({
             )}
 
             {/* Image contrast */}
-            <div className="absolute inset-0 bg-gradient-to-b from-black/10 via-black/10 to-black/55" />
+            <div className="absolute inset-0 bg-linear-to-b from-black/10 via-black/10 to-black/55" />
 
             {/* Glass identity panel */}
             <div className="absolute inset-x-3 bottom-3 z-10 sm:inset-x-5 sm:bottom-5">
                 <div className="flex flex-col gap-4 rounded-xl border border-white/20 bg-black/35 p-4 shadow-sm backdrop-blur-xl sm:flex-row sm:items-center sm:gap-5 sm:p-5">
                     {/* Business avatar */}
-                    <div className="flex h-[68px] w-[68px] shrink-0 items-center justify-center overflow-hidden rounded-xl border border-white/25 bg-white/15 text-xl font-semibold text-white sm:h-20 sm:w-20">
+                    <div className="flex h-17 w-17 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-white/25 bg-white/15 text-xl font-semibold text-white sm:h-20 sm:w-20">
                         {logoPreview ? (
                             <img
                                 src={logoPreview}
@@ -98,9 +98,7 @@ export default function BusinessIdentityPreview({
                     </div>
 
                     {/* Visibility indicator */}
-                    <div className="hidden shrink-0 items-center justify-center text-white/70 sm:flex">
-                        {form.isPublic ? <Eye size={17} /> : <EyeOff size={17} />}
-                    </div>
+                   
                 </div>
             </div>
 

@@ -185,8 +185,7 @@ export default function DeviceApproval() {
 
               <p className="mx-auto mt-3 max-w-sm text-sm leading-6 text-muted">
                 You're signing in from a new device. Please approve this
-                sign-in request using a device already connected to your
-                Insanjo account.
+                sign-in request from your mail.
               </p>
 
               <div className="mt-8 flex items-center justify-center gap-2 rounded-xl border border-border bg-bg px-4 py-3">
