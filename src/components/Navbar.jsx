@@ -105,9 +105,9 @@ export default function Navbar() {
   return (
     <header className="fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-5">
       <nav
-        className={`relative mx-auto flex h-[66px] max-w-7xl items-center justify-between rounded-2xl px-4 sm:px-6 transition-all duration-300 ${
+        className={`relative mx-auto flex h-16.5 max-w-7xl items-center justify-between rounded-2xl px-4 sm:px-6 transition-all duration-300 ${
           scrolled
-            ? "border border-line/80 bg-canvas/85 shadow-lg shadow-black/[0.04] backdrop-blur-2xl"
+            ? "border border-line/80 bg-canvas/85 shadow-lg shadow-black/4 backdrop-blur-2xl"
             : "border border-transparent bg-canvas/30 backdrop-blur-md"
         }`}
       >
@@ -188,7 +188,7 @@ export default function Navbar() {
       <div
         id="mobile-navigation"
         aria-hidden={!open}
-        className={`mx-auto mt-2 max-w-7xl overflow-hidden rounded-2xl border border-line/80 bg-canvas/95 shadow-xl shadow-black/[0.06] backdrop-blur-2xl transition-all duration-300 md:hidden ${
+        className={`mx-auto mt-2 max-w-7xl overflow-hidden rounded-2xl border border-line/80 bg-canvas/95 shadow-xl shadow-black/6 backdrop-blur-2xl transition-all duration-300 md:hidden ${
           open
             ? "visible translate-y-0 opacity-100"
             : "invisible -translate-y-2 opacity-0 pointer-events-none"
