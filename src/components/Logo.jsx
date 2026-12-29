@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { useTheme } from "../hooks/useTheme";
+import { divIcon } from "leaflet";
 
 /** Insanjo icon mark (official asset). */
 export function InsanjoMark({ size = 32, className = "" }) {
@@ -16,9 +17,18 @@ export function InsanjoMark({ size = 32, className = "" }) {
 }
 
 /** Full Insanjo wordmark + mark (official asset). */
-export default function Logo({ className = "", height = 28 }) {
+export default function Logo({ className = "", height = 28, deactivateLink = false }) {
   const { isDark } = useTheme();
 
+  if (deactivateLink)
+    return (
+      <div className={`inline-flex items-center ${className}`}>   <img
+        src={isDark ? "/insanjo-logo.svg" : "/insanjo-logo.svg"}
+        alt="Insanjo"
+        height={height}
+        style={{ height }}
+        className="w-auto"
+      /></div>)
   return (
     <Link
       to="/"

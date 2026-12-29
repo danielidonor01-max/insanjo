@@ -129,7 +129,7 @@ const Avatar = ({
 
       {isPreviewOpen && hasImage && (
         <div
-          className="fixed inset-0 z-100 flex items-center justify-center bg-black/85 p-5 backdrop-blur-sm"
+          className="fixed min-h-dvh h-full w-full inset-0 z-100 flex items-center justify-center bg-black/85 p-5 backdrop-blur-sm"
           onMouseDown={(event) => {
             if (event.target === event.currentTarget) closePreview();
           }}

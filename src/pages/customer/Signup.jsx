@@ -158,7 +158,7 @@ function DetailsStep({ form, onSent }) {
                   aria-invalid={terms.error ? true : undefined}
                   aria-describedby={terms.error ? 'terms-error' : undefined}
                   className={cn(
-                    'peer h-[18px] w-[18px] cursor-pointer appearance-none rounded-[5px] border bg-surface transition-colors duration-100',
+                    'peer h-4.5 w-4.5 cursor-pointer appearance-none rounded-[5px] border bg-surface transition-colors duration-100',
                     'checked:border-auth-action checked:bg-auth-action',
                     'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-auth-primary',
                     terms.error ? 'border-auth-danger' : 'bg-line-strong',

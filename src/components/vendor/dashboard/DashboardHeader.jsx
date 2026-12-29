@@ -1,7 +1,9 @@
 
 import { useMemo } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ArrowLeft, Bell } from "lucide-react";
+import { ArrowLeft, Bell, Moon, Sun } from "lucide-react";
+
+import { useTheme } from "../../../hooks/useTheme";
 
 import { useAuthContext } from "../../../context/AuthContext";
 import useVendorDashboard from "../../../hooks/vendor/useVendorDashboard";
@@ -62,8 +64,23 @@ export default function DashboardHeader({
   const userId = getUserId(user);
 
   const { dashboard } = useVendorDashboard(userId);
+  const { isDark, toggleTheme } = useTheme();
 
 
+  const themeButton = (
+    <button
+      type="button"
+      onClick={toggleTheme}
+      aria-label={`Switch to ${isDark ? "light" : "dark"} mode`}
+      className="group grid h-10 w-10 shrink-0 place-items-center rounded-full border border-line/80 bg-surface/70 text-muted transition-all duration-300 hover:border-accent/30 hover:bg-accent-soft hover:text-ink"
+    >
+      {isDark ? (
+        <Sun size={17} className="transition-transform duration-300 group-hover:rotate-45" />
+      ) : (
+        <Moon size={17} className="transition-transform duration-300 group-hover:-rotate-12" />
+      )}
+    </button>
+  );
 
 
 
@@ -80,6 +97,8 @@ export default function DashboardHeader({
 
   const firstName = profile?.firstName || user?.firstName || "User";
   const fullName = profile?.fullName || firstName;
+
+
 
   const notificationCount = getNotificationCount(
     dashboard?.notifications
@@ -139,7 +158,10 @@ export default function DashboardHeader({
         </div>
 
         <div className="flex shrink-0 items-center gap-3">
+
           {actions}
+
+          {themeButton}
 
           {showNotifications && (
             <Link

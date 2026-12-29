@@ -9,17 +9,30 @@ const api = axios.create({
 });
 
 // Lightweight interceptor: no AsyncStorage needed for public pages
+
 api.interceptors.request.use(
   (config) => {
-    // Optionally read token from localStorage for authenticated public requests
     const token = localStorage.getItem("authToken");
+
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
+
+    // Allow the browser to generate the multipart boundary.
+    if (config.data instanceof FormData) {
+      config.headers.delete?.("Content-Type");
+
+      // Fallback for AxiosHeaders compatibility.
+      if (typeof config.headers.delete !== "function") {
+        delete config.headers["Content-Type"];
+      }
+    }
+
     return config;
   },
   (error) => Promise.reject(error),
 );
+
 
 api.interceptors.response.use(
   (response) => response,

@@ -329,7 +329,7 @@ function VendorLayout() {
                             {collapsed ? (
                                 <InsanjoMark />
                             ) : (
-                                <Logo height={28} className="w-auto" />
+                                <Logo deactivateLink height={28} className="w-auto" />
                             )}
                         </Link>
                     </div>

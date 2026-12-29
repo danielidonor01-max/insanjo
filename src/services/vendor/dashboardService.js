@@ -239,6 +239,8 @@ export async function getVendorDashboardData(userId) {
     ],
   );
 
+  
+
   const results = [profile, business, products, sales, notifications];
 
   return {

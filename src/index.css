@@ -187,7 +187,7 @@
     font-feature-settings: 'cv11', 'ss01';
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
-    letter-spacing: -0.7px;
+    letter-spacing: -2%;
   }
 
   ::selection {
@@ -286,4 +286,73 @@
 input{
   font-size: 16px !important;
   touch-action: manipulation !important;
+}
+
+
+/* ==========================================
+   THEME-AWARE NATIVE INPUT CONTROLS
+========================================== */
+
+:root {
+  color-scheme: light;
+
+  --control-caret: #044395;
+  --control-icon-opacity: 0.65;
+}
+
+.dark {
+  color-scheme: dark;
+
+  --control-caret: #4d9bff;
+  --control-icon-opacity: 0.85;
+}
+
+/* Text cursor */
+input,
+textarea,
+[contenteditable="true"] {
+  caret-color: var(--control-caret);
+}
+
+/* Native select dropdown arrow */
+select {
+  color-scheme: inherit;
+  accent-color: var(--color-accent);
+}
+
+/* Calendar and time picker icons */
+input[type="date"]::-webkit-calendar-picker-indicator,
+input[type="datetime-local"]::-webkit-calendar-picker-indicator,
+input[type="time"]::-webkit-calendar-picker-indicator,
+input[type="month"]::-webkit-calendar-picker-indicator,
+input[type="week"]::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+  opacity: var(--control-icon-opacity);
+}
+
+/* Native search clear icon */
+input[type="search"]::-webkit-search-cancel-button {
+  cursor: pointer;
+  opacity: var(--control-icon-opacity);
+}
+
+/* Number input arrows */
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  cursor: pointer;
+}
+
+/* Checkboxes and radio buttons */
+input[type="checkbox"],
+input[type="radio"] {
+  accent-color: var(--color-accent);
+}
+
+/* Firefox native date/time controls */
+input[type="date"],
+input[type="datetime-local"],
+input[type="time"],
+input[type="month"],
+input[type="week"] {
+  color-scheme: inherit;
 }

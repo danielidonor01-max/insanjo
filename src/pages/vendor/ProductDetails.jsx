@@ -2,6 +2,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import {
+    compressImage,
+    formatFileSize,
+} from "../../utils/compressImage";
+import {
     Barcode,
     Boxes,
     CalendarDays,
@@ -205,8 +209,8 @@ function StockMovement({ movement, index }) {
         >
             <div
                 className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${isAdded
-                        ? "bg-emerald-500/10 text-emerald-600"
-                        : "bg-red-500/10 text-red-500"
+                    ? "bg-emerald-500/10 text-emerald-600"
+                    : "bg-red-500/10 text-red-500"
                     }`}
             >
                 {isAdded ? <Plus size={18} /> : <Minus size={18} />}
@@ -240,6 +244,9 @@ export default function ProductDetails() {
     const { productPublicId } = useParams();
     const navigate = useNavigate();
     const fileInputRef = useRef(null);
+
+    const [compressingImage, setCompressingImage] = useState(false);
+    const [compressionProgress, setCompressionProgress] = useState(0);
 
     const [product, setProduct] = useState(null);
     const [movements, setMovements] = useState([]);
@@ -348,7 +355,6 @@ export default function ProductDetails() {
     }, [loadProduct]);
 
 
-    console.log("ProductDetails product:", product);
 
     // Load the business base currency and the user's display currency.
     useEffect(() => {
@@ -505,24 +511,54 @@ export default function ProductDetails() {
 
     const currentImage = selectedImagePreview || (removeImage ? "" : product?.productImage);
 
-    const handleImageChange = (event) => {
+
+    const handleImageChange = async (event) => {
         const file = event.target.files?.[0];
+
         if (!file) return;
 
-        if (!file.type.startsWith("image/")) {
+        setNotice(null);
+        setCompressingImage(true);
+        setCompressionProgress(0);
+
+        try {
+            const result = await compressImage(file, {
+                maxSizeMB: 0.5,
+                maxInputSizeMB: 15,
+                maxWidthOrHeight: 1600,
+                initialQuality: 0.82,
+
+                onProgress: (progress) => {
+                    setCompressionProgress(Math.round(progress));
+                },
+            });
+
+            setSelectedImage(result.file);
+            setRemoveImage(false);
+            setImageError(false);
+
+            setNotice({
+                type: "success",
+                message: result.wasCompressed
+                    ? `Image optimized: ${result.original.formattedSize} → ${result.optimized.formattedSize} (${result.savedPercentage}% smaller).`
+                    : "Image is already optimized and ready for upload.",
+            });
+        } catch (error) {
+            console.error("Product image processing error:", error);
+
             setNotice({
                 type: "error",
-                message: "Please select an image file.",
+                message: error.message || "Unable to process this image.",
             });
-            event.target.value = "";
-            return;
-        }
+        } finally {
+            setCompressingImage(false);
+            setCompressionProgress(0);
 
-        setSelectedImage(file);
-        setRemoveImage(false);
-        setImageError(false);
-        event.target.value = "";
+            // Allow selecting the same image again.
+            event.target.value = "";
+        }
     };
+
 
     const updateField = (field, value) => {
         setForm((previous) => ({
@@ -530,32 +566,69 @@ export default function ProductDetails() {
             [field]: value,
         }));
     };
+    const handleRemoveImage = () => {
+        setSelectedImage(null);
+        setRemoveImage(true);
+        setImageError(false);
+
+        if (fileInputRef.current) {
+            fileInputRef.current.value = "";
+        }
+    };
 
     const handleSave = async (event) => {
         event.preventDefault();
 
-        if (!product) return;
+        if (!product || saving) return;
 
         const payload = {};
 
-        if (hasFormChanged) {
-            payload.availableStock = Number(form.availableStock);
-            payload.purchasePrice = Number(form.purchasePrice);
-            payload.sellingPrice = Number(form.sellingPrice);
-            payload.expiryDate = form.expiryDate;
+        const stockChanged =
+            Number(form.availableStock) !== Number(product.availableStock);
+
+        const purchasePriceChanged =
+            Number(form.purchasePrice) !== Number(product.purchasePrice);
+
+        const sellingPriceChanged =
+            Number(form.sellingPrice) !== Number(product.sellingPrice);
+
+        const expiryDateChanged =
+            String(form.expiryDate ?? "") !==
+            String(product.expiryDate ?? "").slice(0, 10);
+
+        const hasStockChanges =
+            stockChanged ||
+            purchasePriceChanged ||
+            sellingPriceChanged ||
+            expiryDateChanged;
+
+        const shouldRemoveImage = removeImage && !selectedImage;
+        const shouldUploadImage = Boolean(selectedImage);
+
+        if (hasStockChanges) {
+            if (stockChanged) {
+                payload.available_stock = Number(form.availableStock);
+            }
+
+            if (purchasePriceChanged) {
+                payload.purchase_price = Number(form.purchasePrice);
+            }
+
+            if (sellingPriceChanged) {
+                payload.selling_price = Number(form.sellingPrice);
+            }
+
+            if (expiryDateChanged) {
+                payload.expiry_date = form.expiryDate;
+            }
         }
 
-        if (selectedImage) {
-            payload.productImage = selectedImage;
-        } else if (removeImage) {
-            payload.productImage = "";
-        }
-
-        if (Object.keys(payload).length === 0) {
+        if (!hasStockChanges && !shouldRemoveImage && !shouldUploadImage) {
             setNotice({
                 type: "info",
                 message: "No changes to save.",
             });
+
             setEditOpen(false);
             return;
         }
@@ -566,43 +639,41 @@ export default function ProductDetails() {
         try {
             let response;
 
-            if (selectedImage || removeImage) {
+            if (shouldUploadImage || shouldRemoveImage) {
                 const formData = new FormData();
 
                 Object.entries(payload).forEach(([key, value]) => {
-                    if (key === "productImage") {
-                        if (value instanceof File) {
-                            formData.append("product_image", value);
-                        } else {
-                            formData.append("product_image", "");
-                        }
-                    } else {
-                        const apiKey = {
-                            availableStock: "available_stock",
-                            purchasePrice: "purchase_price",
-                            sellingPrice: "selling_price",
-                            expiryDate: "expiry_date",
-                        }[key] ?? key;
-
-                        formData.append(apiKey, String(value ?? ""));
-                    }
+                    formData.append(key, String(value ?? ""));
                 });
 
-                response = await api.patch(
-                    `/products/${encodeURIComponent(product.productPublicId)}`,
-                    formData
-                );
-            } else {
-                const transformed = {
-                    available_stock: payload.availableStock,
-                    purchase_price: payload.purchasePrice,
-                    selling_price: payload.sellingPrice,
-                    expiry_date: payload.expiryDate,
-                };
+                if (shouldUploadImage) {
+                    formData.append(
+                        "productImage",
+                        selectedImage,
+                        selectedImage.name
+                    );
+                }
+
+                if (shouldRemoveImage) {
+                    formData.append("removeProductImage", "true")
+                }
+
+
 
                 response = await api.patch(
                     `/products/${encodeURIComponent(product.productPublicId)}`,
-                    transformed
+                    formData,
+                    {
+                        headers: { "Content-Type": "multipart/form-data" },
+                    },
+                );
+            } else {
+                response = await api.patch(
+                    `/products/${encodeURIComponent(product.productPublicId)}`,
+                    payload,
+                    {
+                        headers: { "Content-Type": "multipart/form-data" },
+                    },
                 );
             }
 
@@ -612,14 +683,23 @@ export default function ProductDetails() {
                     message: "Product updated successfully.",
                 });
 
-                setEditOpen(false);
+                setSelectedImage(null);
+                setRemoveImage(false);
+
                 await loadProduct(true);
+                setEditOpen(false);
             }
         } catch (err) {
+            console.error(
+                "Product update error:",
+                err?.response?.data || err
+            );
+
             setNotice({
                 type: "error",
                 message:
                     err?.response?.data?.message ||
+                    err?.userMessage ||
                     err?.message ||
                     "Unable to update this product.",
             });
@@ -747,9 +827,7 @@ export default function ProductDetails() {
                                 <div className="flex h-full flex-col items-center justify-center gap-3 text-muted">
                                     <ImageIcon size={36} strokeWidth={1.25} />
                                     <span className="text-xs">No product image</span>
-                                    <a href={product.productImage} target="_blank" rel="noopener noreferrer" className="text-blue-500 hover:text-blue-700">
-                                        {product.productImage}
-                                    </a>
+
                                 </div>
                             )}
                             {expiryStatus && (
@@ -920,26 +998,48 @@ export default function ProductDetails() {
                                 <div className="mt-2 flex flex-wrap gap-2">
                                     <button
                                         type="button"
+                                        disabled={compressingImage || saving}
                                         onClick={() => fileInputRef.current?.click()}
-                                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline"
+                                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary transition hover:opacity-70 disabled:opacity-50"
                                     >
-                                        <Camera size={14} />
-                                        Change image
+                                        {compressingImage ? (
+                                            <>
+                                                <LoaderCircle size={14} className="animate-spin" />
+                                                Optimizing {compressionProgress}%
+                                            </>
+                                        ) : (
+                                            <>
+                                                <Camera size={14} />
+                                                Change image
+                                            </>
+                                        )}
                                     </button>
 
-                                    {(product.productImage || selectedImage) && (
+                                    {(product.productImage || selectedImage) && !removeImage && (
                                         <button
                                             type="button"
-                                            onClick={() => {
-                                                setSelectedImage(null);
-                                                setRemoveImage(true);
-                                            }}
+                                            onClick={handleRemoveImage}
                                             className="text-xs font-medium text-red-500 hover:underline"
                                         >
                                             Remove image
                                         </button>
                                     )}
+                                    {compressingImage && (
+                                        <div className="mt-3">
+                                            <div className="h-1.5 overflow-hidden rounded-full bg-canvas">
+                                                <div
+                                                    className="h-full rounded-full bg-store-primary transition-all duration-200"
+                                                    style={{ width: `${compressionProgress}%` }}
+                                                />
+                                            </div>
+
+                                            <p className=" text-[11px] text-muted">
+                                                Optimizing image for faster uploads...
+                                            </p>
+                                        </div>
+                                    )}
                                 </div>
+
 
                                 <input
                                     ref={fileInputRef}

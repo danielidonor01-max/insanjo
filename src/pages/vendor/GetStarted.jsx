@@ -31,7 +31,7 @@ export default function VendorGetStarted() {
 
       <TextLink
         to="/signup"
-        className="mt-2 flex h-12 items-center justify-center rounded-auth-control bg-surface text-[15px] font-semibold text-white hover:bg-auth-action-h hover:text-white hover:no-underline sm:h-11"
+        className="mt-2 flex h-12 items-center justify-center rounded-auth-control bg-blue text-[15px] font-semibold text-white hover:bg-auth-action-h hover:text-white hover:no-underline sm:h-11"
       >
         Go to vendor Signup
       </TextLink>
