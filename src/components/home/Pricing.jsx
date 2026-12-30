@@ -1,5 +1,6 @@
 import { Check, ArrowRight } from 'lucide-react';
 import SectionHeading from '../SectionHeading';
+import { Link } from 'react-router-dom';
 
 const FREE = [
   'Real-time sales tracking',
@@ -48,13 +49,13 @@ export default function Pricing() {
               ))}
             </ul>
 
-            <a
-              href="#waitlist"
+            <Link
+              to="/get-started"
               className="group mt-9 inline-flex items-center justify-center gap-2 rounded-full bg-ink px-7 py-3.5 text-sm font-semibold text-canvas transition-all duration-300 hover:bg-accent"
             >
               Join Now
               <ArrowRight size={16} className="transition-transform duration-300 group-hover:translate-x-1" />
-            </a>
+            </Link>
           </div>
 
           {/* Premium */}

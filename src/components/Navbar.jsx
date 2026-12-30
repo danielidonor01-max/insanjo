@@ -107,7 +107,7 @@ export default function Navbar() {
       <nav
         className={`relative mx-auto flex h-16.5 max-w-7xl items-center justify-between rounded-2xl px-4 sm:px-6 transition-all duration-300 ${
           scrolled
-            ? "border border-line/80 bg-canvas/85 shadow-lg shadow-black/4 backdrop-blur-2xl"
+            ? "border border-line/30  shadow-lg shadow-black/4 backdrop-blur-2xl"
             : "border border-transparent bg-canvas/30 backdrop-blur-md"
         }`}
       >

@@ -40,7 +40,7 @@ export default function AccountType() {
   };
 
   return (
-    <AuthLayout wide>
+    <AuthLayout back={{to:"/", label:"Back home"}} wide>
       <SEO
         title="Choose your account type | Insanjo"
         description="Sign in or create an Insanjo account as a customer or a vendor."

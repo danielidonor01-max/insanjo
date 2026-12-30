@@ -2,6 +2,7 @@
 import { Link } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { cn } from '../../../utils/cn';
+import Logo from '../../Logo';
 
 const YEAR = new Date().getFullYear();
 
@@ -80,27 +81,21 @@ export default function AuthLayout({
         {/* Header */}
         <header className="flex h-16 shrink-0 items-center px-5 pt-[env(safe-area-inset-top)] sm:h-[72px] sm:px-8 lg:h-20 lg:px-12">
           <span className="lg:hidden">
-            <Link to="/" aria-label="Insanjo home">
-              <img
-                src="/insanjo.svg"
-                alt="Insanjo"
-                className="h-6 w-auto"
-              />
-            </Link>
+            <Logo />
           </span>
         </header>
 
         {/* Form */}
-        <main className="flex flex-1 flex-col px-5 pb-8 sm:px-8 sm:pb-12 lg:px-12">
+        <main className="flex flex-1 flex-col  pb-8 sm:px-8 sm:pb-12 lg:px-12">
           <div
             className={cn(
               'mx-auto w-full sm:my-auto',
               wide
-                ? 'max-w-[440px] sm:max-w-[520px]'
-                : 'max-w-[400px] sm:max-w-[464px] lg:max-w-[400px]',
-              'rounded-auth-card border border-line bg-surface p-6 shadow-sm sm:p-8',
+                ? 'max-w-110 sm:max-w-130'
+                : 'max-w-100 sm:max-w-116 lg:max-w-100',
+              'rounded-auth-card p-6 shadow-sm sm:p-8',
               'lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none',
-              wide && 'lg:max-w-[440px]',
+              wide && 'lg:max-w-110',
             )}
           >
 

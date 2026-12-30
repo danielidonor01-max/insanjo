@@ -17,8 +17,14 @@ export default function VendorGetStarted() {
       }}
     >
       <SEO title="Vendors | Insanjo" description="Vendor sign-in on the web." url="https://insanjo.com/vendor/get-started" />
+
+      <div className="relative mb-7 aspect-4/3 overflow-hidden rounded-auth-card border bg-line lg:hidden">
+        <img src="/1.png" alt="" className="h-full w-full object-cover object-top" />
+        <div className="absolute inset-0 bg-[linear-gradient(to_top,rgba(4,22,56,0.55),transparent_55%)]" />
+      </div>
+
       <AuthHeading
-        icon={<StatusIcon icon={Store} />}
+
         title="Vendor accounts"
         subtitle="Choose below; to continue"
       />
