@@ -201,7 +201,7 @@ function NotificationModal({ notification, onClose, onDelete }) {
             >
                 <div className="flex items-center justify-between border-b border-line px-6 py-5">
                     <div>
-                        <p className="text-xs font-medium uppercase tracking-wider text-muted">
+                        <p className="text-xs font-medium  text-muted">
                             Notification details
                         </p>
 

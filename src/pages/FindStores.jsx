@@ -155,7 +155,7 @@ export function CameraController({ center, zoom }) {
  * Embedded (signed-in customers), "View Shop" opens the store page and
  * "Directions" opens Google Maps instead of the get-the-app prompt.
  */
-export default function FindStores({ embedded = false, origin = null, originLabel = "", onChangeLocation } = {}) {
+export default function FindStores({ embedded = false, origin = null, originLabel = "", onChangeLocation, isCustomerProtected = false } = {}) {
   const navigate = useNavigate();
   const [coords, setCoords] = useState(null);
   const [locationError, setLocationError] = useState("");
@@ -178,13 +178,13 @@ export default function FindStores({ embedded = false, origin = null, originLabe
     trackEvent("app_prompt_restore", { source: "find_stores" });
   };
 
-  /* ── "Get the Insanjo app" modal state ───────────────── */ 
+  /* ── "Get the Insanjo app" modal state ───────────────── */
   /* Which high-intent action the user tapped: 'shop' | 'directions' | null */
   const [appModalAction, setAppModalAction] = useState(null);
 
   const openAppModal = (action) => {
     if (embedded && selected) {
-      if (action === "shop") navigate(`/store/${selected.publicId}`);
+      if (action === "shop") navigate(isCustomerProtected ? `/customer/storeDetails/${selected.publicId}` : `/store/${selected.publicId}`);
       else
         window.open(
           `https://www.google.com/maps/dir/?api=1&destination=${selected.latitude},${selected.longitude}`,
@@ -202,36 +202,56 @@ export default function FindStores({ embedded = false, origin = null, originLabe
 
   /* ── Get user location ─────────────────────────── */
   useEffect(() => {
-  if (origin) {
-    const c = { lat: origin.lat, lng: origin.lng };
-    setSelected(null);
-    setLocationError("");
-    setCoords(c);
-    setCenter(c);
-    setZoom(14);
-    return;
-  }
+    if (origin) {
+      const c = { lat: origin.lat, lng: origin.lng };
+      setSelected(null);
+      setLocationError("");
+      setCoords(c);
+      setCenter(c);
+      setZoom(14);
+      return;
+    }
 
-  if (!("geolocation" in navigator)) {
-    setLocationError("Geolocation is not supported by your browser.");
-    setCoords({ lat: 6.5244, lng: 3.3792 });
-    setCenter({ lat: 6.5244, lng: 3.3792 });
-    setZoom(10);
-    return;
-  }
+    if (!("geolocation" in navigator)) {
+      setLocationError("Geolocation is not supported by your browser.");
+      setCoords({ lat: 6.5244, lng: 3.3792 });
+      setCenter({ lat: 6.5244, lng: 3.3792 });
+      setZoom(10);
+      return;
+    }
 
-  const fallbackToLagos = (reason) => {
-    const c = { lat: 6.5244, lng: 3.3792 };
-    setCoords(c);
-    setCenter(c);
-    setZoom(10);
-    setLocationError(reason);
-  };
+    const fallbackToLagos = (reason) => {
+      const c = { lat: 6.5244, lng: 3.3792 };
+      setCoords(c);
+      setCenter(c);
+      setZoom(10);
+      setLocationError(reason);
+    };
 
-  const handleError = (err) => {
-    console.error("Geolocation error:", err.code, err.message);
-    // Retry once with relaxed accuracy + longer timeout before giving up.
-    // Handles Android's slow GPS cold-start under high-accuracy mode.
+    const handleError = (err) => {
+      console.error("Geolocation error:", err.code, err.message);
+      // Retry once with relaxed accuracy + longer timeout before giving up.
+      // Handles Android's slow GPS cold-start under high-accuracy mode.
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const c = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+          setCoords(c);
+          setCenter(c);
+          setZoom(14);
+        },
+        (err2) => {
+          console.error("Geolocation retry failed:", err2.code, err2.message);
+          const reasons = {
+            1: "Location permission denied. Showing Lagos, Nigeria.",
+            2: "Location unavailable. Showing Lagos, Nigeria.",
+            3: "Location request timed out. Showing Lagos, Nigeria.",
+          };
+          fallbackToLagos(reasons[err2.code] || "Couldn't get your location. Showing Lagos, Nigeria.");
+        },
+        { enableHighAccuracy: false, timeout: 20000, maximumAge: 60000 },
+      );
+    };
+
     navigator.geolocation.getCurrentPosition(
       (pos) => {
         const c = { lat: pos.coords.latitude, lng: pos.coords.longitude };
@@ -239,31 +259,11 @@ export default function FindStores({ embedded = false, origin = null, originLabe
         setCenter(c);
         setZoom(14);
       },
-      (err2) => {
-        console.error("Geolocation retry failed:", err2.code, err2.message);
-        const reasons = {
-          1: "Location permission denied. Showing Lagos, Nigeria.",
-          2: "Location unavailable. Showing Lagos, Nigeria.",
-          3: "Location request timed out. Showing Lagos, Nigeria.",
-        };
-        fallbackToLagos(reasons[err2.code] || "Couldn't get your location. Showing Lagos, Nigeria.");
-      },
-      { enableHighAccuracy: false, timeout: 20000, maximumAge: 60000 },
+      handleError,
+      { enableHighAccuracy: true, timeout: 8000, maximumAge: 0 },
     );
-  };
-
-  navigator.geolocation.getCurrentPosition(
-    (pos) => {
-      const c = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-      setCoords(c);
-      setCenter(c);
-      setZoom(14);
-    },
-    handleError,
-    { enableHighAccuracy: true, timeout: 8000, maximumAge: 0 },
-  );
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- re-run only when the given origin moves
-}, [origin?.lat, origin?.lng]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- re-run only when the given origin moves
+  }, [origin?.lat, origin?.lng]);
 
   /* ── Fetch nearby businesses ───────────────────── */
   useEffect(() => {
@@ -348,7 +348,7 @@ export default function FindStores({ embedded = false, origin = null, originLabe
             <div className="flex items-center gap-3 border-b border-line px-5 py-4">
               <MapPin size={17} className="shrink-0 text-accent" aria-hidden="true" />
               <div className="min-w-0 flex-1">
-                <p className="text-[11px] font-medium uppercase tracking-wider text-faint">Searching around</p>
+                <p className="text-[11px] font-medium  text-faint">Searching around</p>
                 <p className="truncate text-sm font-semibold text-ink">{originLabel || "Your location"}</p>
               </div>
               {onChangeLocation && (
@@ -362,17 +362,17 @@ export default function FindStores({ embedded = false, origin = null, originLabe
               )}
             </div>
           ) : (
-          <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-4">
-            <Logo height={24} />
-            <button
-              type="button"
-              onClick={() => navigate("/")}
-              aria-label="Back to home"
-              className="grid h-9 w-9 place-items-center rounded-full border border-line text-muted transition-colors hover:bg-accent-soft hover:text-ink"
-            >
-              <ArrowLeft size={17} />
-            </button>
-          </div>
+            <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-4">
+              <Logo height={24} />
+              <button
+                type="button"
+                onClick={() => navigate("/")}
+                aria-label="Back to home"
+                className="grid h-9 w-9 place-items-center rounded-full border border-line text-muted transition-colors hover:bg-accent-soft hover:text-ink"
+              >
+                <ArrowLeft size={17} />
+              </button>
+            </div>
           )}
 
 
@@ -466,9 +466,9 @@ export default function FindStores({ embedded = false, origin = null, originLabe
           </div>
 
           {!embedded && (
-          <div className="border-t border-line p-4">
-            <DownloadAppPrompt variant="sidebar" />
-          </div>
+            <div className="border-t border-line p-4">
+              <DownloadAppPrompt variant="sidebar" />
+            </div>
           )}
         </aside>
 
@@ -510,20 +510,20 @@ export default function FindStores({ embedded = false, origin = null, originLabe
           )}
 
           {!embedded && (
-          <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-start justify-between gap-3 p-4 sm:p-6 lg:hidden">
-            <button
-              type="button"
-              onClick={() => navigate("/")}
-              aria-label="Back to home"
-              className="pointer-events-auto grid h-11 w-11 place-items-center rounded-full border border-line bg-surface/90 text-ink shadow-sm backdrop-blur transition-colors hover:bg-accent-soft"
-            >
-              <ArrowLeft size={19} />
-            </button>
-            <div className="pointer-events-auto rounded-2xl border border-line bg-surface/90 px-4 py-2 shadow-sm backdrop-blur">
-              <Logo height={22} />
+            <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-start justify-between gap-3 p-4 sm:p-6 lg:hidden">
+              <button
+                type="button"
+                onClick={() => navigate("/")}
+                aria-label="Back to home"
+                className="pointer-events-auto grid h-11 w-11 place-items-center rounded-full border border-line bg-surface/90 text-ink shadow-sm backdrop-blur transition-colors hover:bg-accent-soft"
+              >
+                <ArrowLeft size={19} />
+              </button>
+              <div className="pointer-events-auto rounded-2xl border border-line bg-surface/90 px-4 py-2 shadow-sm backdrop-blur">
+                <Logo height={22} />
+              </div>
+              <div className="pointer-events-none h-11 w-11" />
             </div>
-            <div className="pointer-events-none h-11 w-11" />
-          </div>
           )}
 
           <div className={`absolute inset-x-0 z-30 flex justify-center px-4 lg:hidden ${embedded ? "top-4" : "top-20 sm:top-24"}`}>

@@ -21,108 +21,108 @@ export default function PlayStoreSection() {
           className="relative isolate overflow-hidden rounded-4xl border border-line bg-surface px-7 py-14 shadow-[0_12px_35px_-20px_rgba(4,67,149,0.18),0_35px_75px_-45px_rgba(6,111,242,0.16)] transition-colors duration-300 sm:px-12 sm:py-16 lg:px-20 lg:py-20"
         >
 
-{/* Flowing gradient background path */}
-<div className="pointer-events-none absolute inset-0 z-0 overflow-hidden opacity-60 dark:opacity-75">
-  <svg
-    viewBox="0 0 1200 650"
-    preserveAspectRatio="xMidYMid slice"
-    className="absolute inset-0 h-full w-full"
-    fill="none"
-    aria-hidden="true"
-  >
-    <defs>
-      <linearGradient id="insanjoPathGradient" x1="150" y1="100" x2="1100" y2="600" gradientUnits="userSpaceOnUse">
-        <stop offset="0%" stopColor="#044395" stopOpacity="0.05" />
-        <stop offset="35%" stopColor="#066FF2" />
-        <stop offset="70%" stopColor="#05F1DB" />
-        <stop offset="100%" stopColor="#066FF2" stopOpacity="0.15" />
-      </linearGradient>
+          {/* Flowing gradient background path */}
+          <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden opacity-60 dark:opacity-75">
+            <svg
+              viewBox="0 0 1200 650"
+              preserveAspectRatio="xMidYMid slice"
+              className="absolute inset-0 h-full w-full"
+              fill="none"
+              aria-hidden="true"
+            >
+              <defs>
+                <linearGradient id="insanjoPathGradient" x1="150" y1="100" x2="1100" y2="600" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stopColor="#044395" stopOpacity="0.05" />
+                  <stop offset="35%" stopColor="#066FF2" />
+                  <stop offset="70%" stopColor="#05F1DB" />
+                  <stop offset="100%" stopColor="#066FF2" stopOpacity="0.15" />
+                </linearGradient>
 
-      <linearGradient id="insanjoSecondaryGradient" x1="200" y1="0" x2="1000" y2="650" gradientUnits="userSpaceOnUse">
-        <stop offset="0%" stopColor="#066FF2" stopOpacity="0" />
-        <stop offset="50%" stopColor="#05F1DB" stopOpacity="0.65" />
-        <stop offset="100%" stopColor="#066FF2" stopOpacity="0" />
-      </linearGradient>
+                <linearGradient id="insanjoSecondaryGradient" x1="200" y1="0" x2="1000" y2="650" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stopColor="#066FF2" stopOpacity="0" />
+                  <stop offset="50%" stopColor="#05F1DB" stopOpacity="0.65" />
+                  <stop offset="100%" stopColor="#066FF2" stopOpacity="0" />
+                </linearGradient>
 
-      <filter id="insanjoPathGlow" x="-50%" y="-50%" width="200%" height="200%">
-        <feGaussianBlur stdDeviation="13" />
-      </filter>
+                <filter id="insanjoPathGlow" x="-50%" y="-50%" width="200%" height="200%">
+                  <feGaussianBlur stdDeviation="13" />
+                </filter>
 
-      <pattern id="insanjoPathDots" width="12" height="12" patternUnits="userSpaceOnUse">
-        <circle cx="1" cy="1" r="0.8" fill="#066FF2" fillOpacity="0.25" />
-      </pattern>
-    </defs>
+                <pattern id="insanjoPathDots" width="12" height="12" patternUnits="userSpaceOnUse">
+                  <circle cx="1" cy="1" r="0.8" fill="#066FF2" fillOpacity="0.25" />
+                </pattern>
+              </defs>
 
-    {/* Soft glowing path */}
-    <path
-      d="M 420 -100
+              {/* Soft glowing path */}
+              <path
+                d="M 420 -100
          C 700 20, 900 30, 1020 160
          C 1140 290, 960 340, 820 250
          C 680 160, 600 250, 720 370
          C 850 500, 1120 390, 1260 570"
-      stroke="url(#insanjoPathGradient)"
-      strokeWidth="34"
-      strokeLinecap="round"
-      filter="url(#insanjoPathGlow)"
-      opacity="0.45"
-    />
+                stroke="url(#insanjoPathGradient)"
+                strokeWidth="34"
+                strokeLinecap="round"
+                filter="url(#insanjoPathGlow)"
+                opacity="0.45"
+              />
 
-    {/* Main flowing path */}
-    <path
-      d="M 420 -100
+              {/* Main flowing path */}
+              <path
+                d="M 420 -100
          C 700 20, 900 30, 1020 160
          C 1140 290, 960 340, 820 250
          C 680 160, 600 250, 720 370
          C 850 500, 1120 390, 1260 570"
-      stroke="url(#insanjoPathGradient)"
-      strokeWidth="2"
-      strokeLinecap="round"
-      opacity="0.7"
-    />
+                stroke="url(#insanjoPathGradient)"
+                strokeWidth="2"
+                strokeLinecap="round"
+                opacity="0.7"
+              />
 
-    {/* Fine parallel texture */}
-    <path
-      d="M 400 -80
+              {/* Fine parallel texture */}
+              <path
+                d="M 400 -80
          C 680 40, 880 50, 1000 180
          C 1120 310, 940 360, 800 270
          C 660 180, 580 270, 700 390
          C 830 520, 1100 410, 1240 590"
-      stroke="url(#insanjoSecondaryGradient)"
-      strokeWidth="1"
-      strokeDasharray="2 8"
-      strokeLinecap="round"
-      opacity="0.8"
-    />
+                stroke="url(#insanjoSecondaryGradient)"
+                strokeWidth="1"
+                strokeDasharray="2 8"
+                strokeLinecap="round"
+                opacity="0.8"
+              />
 
-    {/* Secondary looping curve */}
-    <path
-      d="M 650 -80
+              {/* Secondary looping curve */}
+              <path
+                d="M 650 -80
          C 920 40, 1080 130, 1060 270
          C 1040 410, 850 430, 790 550"
-      stroke="url(#insanjoSecondaryGradient)"
-      strokeWidth="1.2"
-      strokeLinecap="round"
-      opacity="0.45"
-    />
+                stroke="url(#insanjoSecondaryGradient)"
+                strokeWidth="1.2"
+                strokeLinecap="round"
+                opacity="0.45"
+              />
 
-    {/* Subtle dotted texture field */}
-    <path
-      d="M 550 0 C 900 80, 1000 250, 900 400 C 800 550, 1000 600, 1200 650"
-      stroke="url(#insanjoPathGradient)"
-      strokeWidth="28"
-      strokeDasharray="1 8"
-      strokeLinecap="round"
-      opacity="0.25"
-    />
-  </svg>
-</div>
+              {/* Subtle dotted texture field */}
+              <path
+                d="M 550 0 C 900 80, 1000 250, 900 400 C 800 550, 1000 600, 1200 650"
+                stroke="url(#insanjoPathGradient)"
+                strokeWidth="28"
+                strokeDasharray="1 8"
+                strokeLinecap="round"
+                opacity="0.25"
+              />
+            </svg>
+          </div>
 
           {/* Ambient blue and cyan lighting */}
           <div className="pointer-events-none absolute -right-24 -top-32 -z-10 h-96 w-96 rounded-full bg-[#066ff2]/12 blur-[110px] dark:bg-[#066ff2]/[0.22]" />
           <div className="pointer-events-none absolute -bottom-40 left-1/3 -z-10 h-96 w-96 rounded-full bg-cyan/8 blur-[110px] dark:bg-[#05f1db]/[0.14]" />
 
           {/* Subtle grid texture */}
-        
+
 
           <div className="relative z-10 grid items-center gap-12 lg:grid-cols-[1.15fr_0.85fr]">
             {/* Copy */}
@@ -170,7 +170,7 @@ export default function PlayStoreSection() {
                   </svg>
 
                   <span>
-                    <span className="block text-[10px] font-medium uppercase tracking-wider opacity-65">
+                    <span className="block text-[10px] font-medium  opacity-65">
                       Get it on
                     </span>
                     <span className="block text-base font-bold leading-tight">
@@ -264,7 +264,7 @@ export default function PlayStoreSection() {
                 </div>
               </motion.div>
             </div> */}
-            <img src='/wearelive.png'/>
+            <img src='/wearelive.png' />
           </div>
         </motion.div>
       </div>

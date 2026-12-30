@@ -134,7 +134,7 @@ export default function InviteVendors() {
               {/* Code */}
               <div className="flex items-center justify-between gap-3 rounded-xl border border-accent/30 bg-accent-soft px-4 py-3.5">
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-wider text-faint">Your referral code</p>
+                  <p className="text-xs font-semibold  text-faint">Your referral code</p>
                   <p className="mt-0.5 font-mono text-xl font-semibold tracking-wider text-ink">{code}</p>
                 </div>
                 <button
@@ -149,7 +149,7 @@ export default function InviteVendors() {
 
               {/* Link */}
               <div>
-                <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-faint">Invite link</p>
+                <p className="mb-2 text-xs font-semibold  text-faint">Invite link</p>
                 <div className="flex items-center gap-2">
                   <div className="flex min-w-0 flex-1 items-center gap-2 rounded-lg border border-line bg-surface px-3.5 py-3">
                     <Link2 size={15} className="shrink-0 text-faint" />
@@ -169,7 +169,7 @@ export default function InviteVendors() {
 
               {/* Message preview */}
               <div>
-                <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-faint">Message</p>
+                <p className="mb-2 text-xs font-semibold  text-faint">Message</p>
                 <div className="whitespace-pre-wrap wrap-break-word rounded-lg border border-line bg-surface px-3.5 py-3 text-sm leading-relaxed text-muted">
                   {message}
                 </div>
@@ -220,7 +220,7 @@ export default function InviteVendors() {
               {/* Who joined */}
               <div className="border-t border-line pt-5">
                 <div className="mb-3 flex items-center justify-between">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-faint">Joined with your link</p>
+                  <p className="text-xs font-semibold  text-faint">Joined with your link</p>
                   {referrals && <span className="text-xs font-semibold text-ink">{referrals.length}</span>}
                 </div>
                 {referrals === null ? (

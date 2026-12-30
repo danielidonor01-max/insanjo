@@ -24,7 +24,7 @@ export function CustomerStores() {
   return (
     <WaitForLocation>
       {(location) => (
-        <FindStores embedded origin={location} originLabel={location.label} onChangeLocation={openLocationPicker} />
+        <FindStores isCustomerProtected embedded origin={location} originLabel={location.label} onChangeLocation={openLocationPicker} />
       )}
     </WaitForLocation>
   );

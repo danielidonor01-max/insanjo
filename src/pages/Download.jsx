@@ -126,7 +126,7 @@ function PhoneShowcase({ onAppStoreClick }) {
 
       {/* Store panel */}
       <div className="relative z-20 -mt-8 overflow-hidden rounded-2xl border border-white/10 bg-[#0d1b2a]/95 p-4 shadow-[0_25px_60px_-18px_rgba(2,8,20,0.95)] backdrop-blur-md">
-        <p className="relative text-center text-[10px] font-semibold uppercase tracking-wider text-white/40">
+        <p className="relative text-center text-[10px] font-semibold  text-white/40">
           Get the app
         </p>
 

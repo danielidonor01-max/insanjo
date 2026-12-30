@@ -227,80 +227,80 @@ export default function Receipt() {
 
 
 
-const handleShareImage = async () => {
-  const element = receiptRef.current;
+  const handleShareImage = async () => {
+    const element = receiptRef.current;
 
-  if (!element || !convertedItems.length || converting || exportingImage) {
-    return;
-  }
-
-  setExportingImage(true);
-
-  try {
-    // Wait for fonts and layout to finish rendering
-    if (document.fonts?.ready) {
-      await document.fonts.ready;
+    if (!element || !convertedItems.length || converting || exportingImage) {
+      return;
     }
 
-    await new Promise((resolve) =>
-      requestAnimationFrame(() =>
-        requestAnimationFrame(resolve)
-      )
-    );
+    setExportingImage(true);
 
-    // Measure the complete receipt, not just its visible portion
-    const rect = element.getBoundingClientRect();
+    try {
+      // Wait for fonts and layout to finish rendering
+      if (document.fonts?.ready) {
+        await document.fonts.ready;
+      }
 
-    const width = Math.ceil(rect.width);
-    const height = Math.ceil(
-      Math.max(
-        element.scrollHeight,
-        element.offsetHeight,
-        rect.height
-      )
-    );
+      await new Promise((resolve) =>
+        requestAnimationFrame(() =>
+          requestAnimationFrame(resolve)
+        )
+      );
 
-    if (!width || !height) {
-      throw new Error("Receipt dimensions could not be determined.");
+      // Measure the complete receipt, not just its visible portion
+      const rect = element.getBoundingClientRect();
+
+      const width = Math.ceil(rect.width);
+      const height = Math.ceil(
+        Math.max(
+          element.scrollHeight,
+          element.offsetHeight,
+          rect.height
+        )
+      );
+
+      if (!width || !height) {
+        throw new Error("Receipt dimensions could not be determined.");
+      }
+
+      const dataUrl = await toPng(element, {
+        cacheBust: true,
+        pixelRatio: 2,
+        // backgroundColor: "#ffffff",
+        width,
+        height,
+
+        // Apply these styles to the export clone only.
+        style: {
+          width: `${width}px`,
+          height: `${height}px`,
+          maxHeight: "none",
+          overflow: "visible",
+          transform: "none",
+          margin: "0",
+        },
+      });
+
+      const link = document.createElement("a");
+
+      link.download = `insanjo-receipt-${Date.now()}.png`;
+      link.href = dataUrl;
+
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+
+    } catch (error) {
+      console.error("Receipt image export failed:", error);
+
+      window.alert(
+        "Unable to generate the receipt image. Please try again."
+      );
+    } finally {
+      setExportingImage(false);
     }
-
-    const dataUrl = await toPng(element, {
-      cacheBust: true,
-      pixelRatio: 2,
-      // backgroundColor: "#ffffff",
-      width,
-      height,
-
-      // Apply these styles to the export clone only.
-      style: {
-        width: `${width}px`,
-        height: `${height}px`,
-        maxHeight: "none",
-        overflow: "visible",
-        transform: "none",
-        margin: "0",
-      },
-    });
-
-    const link = document.createElement("a");
-
-    link.download = `insanjo-receipt-${Date.now()}.png`;
-    link.href = dataUrl;
-
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-
-  } catch (error) {
-    console.error("Receipt image export failed:", error);
-
-    window.alert(
-      "Unable to generate the receipt image. Please try again."
-    );
-  } finally {
-    setExportingImage(false);
-  }
-};
+  };
 
 
 
@@ -399,7 +399,7 @@ const handleShareImage = async () => {
             </div>
           </div>
           <div className="mt-6">
-            <h2 className="mb-2 text-[11px] font-bold uppercase tracking-wider text-muted">
+            <h2 className="mb-2 text-[11px] font-bold  text-muted">
               Items
             </h2>
             {convertedItems.map((item, index) => (

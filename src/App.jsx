@@ -64,6 +64,7 @@ import CustomerFavorites from "./pages/customer/Favorites";
 import CustomerSettings from "./pages/customer/Settings";
 import CustomerSupport from "./pages/customer/Support";
 import VendorGetStarted from "./pages/vendor/GetStarted";
+import CusStore from "./pages/customer/Store";
 
 const App = () => {
   return (
@@ -123,6 +124,8 @@ const App = () => {
           <Route path="favorites" element={<CustomerFavorites />} />
           <Route path="settings" element={<CustomerSettings />} />
           <Route path="support" element={<CustomerSupport />} />
+          <Route path="storeDetails/:storeId" element={<CusStore />} />
+
         </Route>
 
         {/* Referral and invitation routes */}

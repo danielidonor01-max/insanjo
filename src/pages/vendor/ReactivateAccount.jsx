@@ -189,7 +189,7 @@ export default function ReactivateAccount() {
     "w-full rounded-lg border border-line bg-canvas px-4 py-3 text-sm text-ink placeholder:text-faint transition-all duration-200 focus:border-accent focus:outline-none focus:ring-[3px] focus:ring-accent/15";
 
   const labelClass =
-    "mb-2 block text-xs font-semibold uppercase tracking-wider text-faint";
+    "mb-2 block text-xs font-semibold  text-faint";
 
   return (
     <>
@@ -289,7 +289,7 @@ export default function ReactivateAccount() {
                 </div>
 
                 <div className="mb-6 rounded-xl border border-line bg-card p-4">
-                  <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-faint">
+                  <p className="mb-2 text-[11px] font-semibold  text-faint">
                     Account email
                   </p>
 

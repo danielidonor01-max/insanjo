@@ -1,17 +1,20 @@
 import { useEffect, useRef } from "react";
-import { Menu, Search, X, PanelLeft, Moon, Sun } from "lucide-react";
+import { Menu, Search, X, PanelLeft, Moon, Sun, ArrowLeft } from "lucide-react";
 import { useTheme } from "../../hooks/useTheme";
+import { useNavigate } from "react-router-dom";
 
 export default function TopHeader({
   sidebarCollapsed,
   onExpandSidebar,
   onMobileMenuClick,
+  showMobileMenu,
   searchValue,
   onSearchChange,
   searchPlaceholder = "Search products in this store…",
 }) {
   const { isDark, toggleTheme } = useTheme();
   const inputRef = useRef(null);
+  const Navigate = useNavigate()
 
   useEffect(() => {
     const onKeyDown = (e) => {
@@ -28,14 +31,21 @@ export default function TopHeader({
   return (
     <header className="sticky top-0 z-20 border-b border-store-border bg-store-bg/90 px-5 py-3.5 backdrop-blur-xl sm:px-8">
       <div className="flex items-center gap-3">
-        <button
+        {showMobileMenu ? <button
           type="button"
           onClick={onMobileMenuClick}
           aria-label="Open menu"
           className="grid h-10 w-10 shrink-0 place-items-center rounded-store-control border border-store-border bg-store-surface text-store-fg transition-colors hover:bg-store-surface-hover lg:hidden"
         >
           <Menu size={17} />
-        </button>
+        </button> : <button
+          type="button"
+          onClick={() => Navigate(-1)}
+          aria-label="Open menu"
+          className="grid h-10 w-10 shrink-0 place-items-center rounded-store-control border border-store-border bg-store-surface text-store-fg transition-colors hover:bg-store-surface-hover lg:hidden"
+        >
+          <ArrowLeft size={17} />
+        </button>}
 
         {sidebarCollapsed && (
           <button

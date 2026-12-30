@@ -524,7 +524,7 @@ export default function TermsAndPrivacy() {
                             <div className="w-full border-t border-line" />
                         </div>
                         <div className="relative flex justify-center">
-                            <span className="bg-canvas px-4 text-xs font-semibold uppercase tracking-wider text-faint">
+                            <span className="bg-canvas px-4 text-xs font-semibold  text-faint">
                                 Privacy Policy
                             </span>
                         </div>

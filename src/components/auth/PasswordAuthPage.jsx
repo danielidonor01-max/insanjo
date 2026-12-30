@@ -240,7 +240,7 @@ export default function PasswordAuthPage({
               <div>
                 <label
                   htmlFor="new-password"
-                  className="mb-2 block text-xs font-semibold uppercase tracking-wider text-faint"
+                  className="mb-2 block text-xs font-semibold  text-faint"
                 >
                   New password
                 </label>
@@ -278,7 +278,7 @@ export default function PasswordAuthPage({
               <div>
                 <label
                   htmlFor="confirm-password"
-                  className="mb-2 block text-xs font-semibold uppercase tracking-wider text-faint"
+                  className="mb-2 block text-xs font-semibold  text-faint"
                 >
                   Confirm password
                 </label>

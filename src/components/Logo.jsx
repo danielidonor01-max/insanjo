@@ -26,7 +26,7 @@ export default function Logo({ className = "", height = 28, deactivateLink = fal
         src={isDark ? "/insanjo-logo.svg" : "/insanjo-logo.svg"}
         alt="Insanjo"
         height={height}
-        style={{ height  , filter: isDark? "brightness(300%)":""}}
+        style={{ height  , filter: isDark? "brightness(200%)":""}}
         className="w-auto"
       /></div>)
   return (
@@ -39,7 +39,7 @@ export default function Logo({ className = "", height = 28, deactivateLink = fal
         src={isDark ? "/insanjo-logo.svg" : "/insanjo-logo.svg"}
         alt="Insanjo"
         height={height}
-        style={{ height  , filter: isDark? "brightness(300%)":""}}
+        style={{ height  , filter: isDark? "brightness(200%)":""}}
         className="w-auto"
       />
     </Link>

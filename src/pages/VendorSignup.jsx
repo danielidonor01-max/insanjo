@@ -387,7 +387,7 @@ export default function VendorSignup() {
     "w-full rounded-lg border border-line bg-canvas py-3 pl-11 pr-4 text-sm text-ink placeholder:text-faint transition-all duration-200 focus:border-accent focus:outline-none focus:ring-[3px] focus:ring-accent/15";
 
   const labelClass =
-    "mb-2 block text-xs font-semibold uppercase tracking-wider text-faint";
+    "mb-2 block text-xs font-semibold  text-faint";
 
   const iconClass =
     "pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-faint";

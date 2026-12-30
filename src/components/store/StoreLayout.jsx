@@ -14,7 +14,7 @@ function getInitialCollapsed() {
   }
 }
 
-export default function StoreLayout({ children, searchValue, onSearchChange }) {
+export default function StoreLayout({ children, searchValue, onSearchChange , showMobileMenu = true}) {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(getInitialCollapsed);
 
@@ -47,6 +47,7 @@ export default function StoreLayout({ children, searchValue, onSearchChange }) {
           onMobileMenuClick={() => setMobileNavOpen(true)}
           searchValue={searchValue}
           onSearchChange={onSearchChange}
+          showMobileMenu = {showMobileMenu}
         />
         {children}
       </div>

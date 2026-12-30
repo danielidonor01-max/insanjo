@@ -84,18 +84,16 @@ function ActionCard({ type, onClick }) {
         <button
             type="button"
             onClick={onClick}
-            className={`group flex w-full items-center gap-4 rounded-xl border p-5 text-left transition hover:bg-surface-hover ${
-                isDelete
+            className={`group flex w-full items-center gap-4 rounded-xl border p-5 text-left transition hover:bg-surface-hover ${isDelete
                     ? "border-red-500/20 bg-red-500/[0.035] hover:border-red-500/40"
                     : "border-amber-500/20 bg-amber-500/[0.035] hover:border-amber-500/40"
-            }`}
+                }`}
         >
             <div
-                className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${
-                    isDelete
+                className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${isDelete
                         ? "bg-red-500/10 text-red-500"
                         : "bg-amber-500/10 text-amber-600"
-                }`}
+                    }`}
             >
                 <Icon size={22} />
             </div>
@@ -127,7 +125,7 @@ function StepIndicator({ step, action }) {
     return (
         <div className="mb-7">
             <div className="mb-3 flex items-center justify-between">
-                <span className="text-xs font-semibold uppercase tracking-wider text-muted">
+                <span className="text-xs font-semibold  text-muted">
                     Step {step + 1} of 2
                 </span>
 
@@ -139,9 +137,8 @@ function StepIndicator({ step, action }) {
             <div className="flex gap-2">
                 <div className={`h-1.5 flex-1 rounded-full ${activeColor}`} />
                 <div
-                    className={`h-1.5 flex-1 rounded-full ${
-                        step === 1 ? activeColor : "bg-surface-hover"
-                    }`}
+                    className={`h-1.5 flex-1 rounded-full ${step === 1 ? activeColor : "bg-surface-hover"
+                        }`}
                 />
             </div>
         </div>
@@ -476,7 +473,7 @@ export default function DeleteAccount() {
                     >
                         <div className="flex items-center justify-between border-b border-line px-5 py-4 sm:px-6">
                             <div>
-                                <p className="text-xs font-medium uppercase tracking-wider text-muted">
+                                <p className="text-xs font-medium  text-muted">
                                     Account security
                                 </p>
 
@@ -511,11 +508,10 @@ export default function DeleteAccount() {
                                 <>
                                     <div className="text-center">
                                         <div
-                                            className={`mx-auto flex h-14 w-14 items-center justify-center rounded-full ${
-                                                isDelete
+                                            className={`mx-auto flex h-14 w-14 items-center justify-center rounded-full ${isDelete
                                                     ? "bg-red-500/10 text-red-500"
                                                     : "bg-amber-500/10 text-amber-600"
-                                            }`}
+                                                }`}
                                         >
                                             {isDelete ? (
                                                 <Trash2 size={25} />
@@ -571,11 +567,10 @@ export default function DeleteAccount() {
                                 <>
                                     <div className="text-center">
                                         <div
-                                            className={`mx-auto flex h-14 w-14 items-center justify-center rounded-full ${
-                                                isDelete
+                                            className={`mx-auto flex h-14 w-14 items-center justify-center rounded-full ${isDelete
                                                     ? "bg-red-500/10 text-red-500"
                                                     : "bg-amber-500/10 text-amber-600"
-                                            }`}
+                                                }`}
                                         >
                                             <LockKeyhole size={25} />
                                         </div>
@@ -793,11 +788,10 @@ export default function DeleteAccount() {
                                             setSuccess("");
                                         }}
                                         disabled={!isPhraseValid}
-                                        className={`flex-1 rounded-lg px-4 py-3 text-sm font-semibold text-white transition disabled:cursor-not-allowed disabled:opacity-40 ${
-                                            isDelete
+                                        className={`flex-1 rounded-lg px-4 py-3 text-sm font-semibold text-white transition disabled:cursor-not-allowed disabled:opacity-40 ${isDelete
                                                 ? "bg-red-500 hover:bg-red-600"
                                                 : "bg-amber-600 hover:bg-amber-700"
-                                        }`}
+                                            }`}
                                     >
                                         Continue
                                     </button>
@@ -806,11 +800,10 @@ export default function DeleteAccount() {
                                         type="button"
                                         onClick={handleConfirmAction}
                                         disabled={!canConfirm}
-                                        className={`flex-1 inline-flex items-center justify-center gap-2 rounded-lg px-4 py-3 text-sm font-semibold text-white transition disabled:cursor-not-allowed disabled:opacity-40 ${
-                                            isDelete
+                                        className={`flex-1 inline-flex items-center justify-center gap-2 rounded-lg px-4 py-3 text-sm font-semibold text-white transition disabled:cursor-not-allowed disabled:opacity-40 ${isDelete
                                                 ? "bg-red-500 hover:bg-red-600"
                                                 : "bg-amber-600 hover:bg-amber-700"
-                                        }`}
+                                            }`}
                                     >
                                         {loading ? (
                                             <>

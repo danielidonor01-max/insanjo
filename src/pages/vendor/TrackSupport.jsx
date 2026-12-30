@@ -195,8 +195,8 @@ function SupportDetailsModal({ item, onClose }) {
                         <div className="mb-2 flex flex-wrap items-center gap-2">
                             <span
                                 className={`rounded-full px-2.5 py-1 text-xs font-medium ${isComplaint
-                                        ? "bg-red-500/10 text-red-500"
-                                        : "bg-accent-soft text-accent"
+                                    ? "bg-red-500/10 text-red-500"
+                                    : "bg-accent-soft text-accent"
                                     }`}
                             >
                                 {getTypeLabel(item.type)}
@@ -229,7 +229,7 @@ function SupportDetailsModal({ item, onClose }) {
 
                 <div className="space-y-5 p-5 sm:p-6">
                     <section>
-                        <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted">
+                        <h3 className="mb-2 text-xs font-semibold  text-muted">
                             Your message
                         </h3>
 
@@ -246,7 +246,7 @@ function SupportDetailsModal({ item, onClose }) {
                                 size={15}
                                 className="text-accent"
                             />
-                            <h3 className="text-xs font-semibold uppercase tracking-wider text-muted">
+                            <h3 className="text-xs font-semibold  text-muted">
                                 Admin response
                             </h3>
                         </div>
@@ -410,8 +410,8 @@ export default function TrackSupport() {
                                 type="button"
                                 onClick={() => setStatusFilter(status)}
                                 className={`rounded-xl border p-4 text-left transition ${active
-                                        ? "border-accent bg-accent-soft"
-                                        : "border-line bg-surface hover:bg-surface-hover"
+                                    ? "border-accent bg-accent-soft"
+                                    : "border-line bg-surface hover:bg-surface-hover"
                                     }`}
                             >
                                 <p className="text-xs font-medium capitalize text-muted">
@@ -464,8 +464,8 @@ export default function TrackSupport() {
                                         type="button"
                                         onClick={() => setStatusFilter(status)}
                                         className={`rounded-full px-3.5 py-1.5 text-xs font-medium capitalize transition ${active
-                                                ? "bg-accent text-white"
-                                                : "bg-canvas text-muted hover:bg-surface-hover hover:text-ink"
+                                            ? "bg-accent text-white"
+                                            : "bg-canvas text-muted hover:bg-surface-hover hover:text-ink"
                                             }`}
                                     >
                                         {status === "all"
@@ -529,8 +529,8 @@ export default function TrackSupport() {
                                         <div className="flex items-start gap-3">
                                             <div
                                                 className={`mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${isComplaint
-                                                        ? "bg-red-500/10 text-red-500"
-                                                        : "bg-accent-soft text-accent"
+                                                    ? "bg-red-500/10 text-red-500"
+                                                    : "bg-accent-soft text-accent"
                                                     }`}
                                             >
                                                 {isComplaint ? (

@@ -611,7 +611,7 @@ export default function Sales() {
                   <EmptySales filtered={hasFilters} />
                 ) : (
                   <>
-                    <div className="hidden grid-cols-[minmax(0,1.7fr)_minmax(115px,0.8fr)_minmax(110px,0.7fr)_minmax(120px,0.8fr)] gap-4 border-b border-line bg-canvas px-5 py-3 text-[11px] font-semibold uppercase tracking-wider text-muted lg:grid">
+                    <div className="hidden grid-cols-[minmax(0,1.7fr)_minmax(115px,0.8fr)_minmax(110px,0.7fr)_minmax(120px,0.8fr)] gap-4 border-b border-line bg-canvas px-5 py-3 text-[11px] font-semibold  text-muted lg:grid">
                       <span>Transaction</span>
                       <span>Date</span>
                       <span>Status</span>
