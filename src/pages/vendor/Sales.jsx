@@ -1,5 +1,5 @@
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowDownRight,
@@ -179,14 +179,14 @@ function SaleRow({ sale, index, currency, convertedAmount }) {
         </div>
 
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-semibold text-ink transition-colors group-hover:text-accent">
-            {getSaleTitle(sale) || "No items"}
-          </p>
+          <h3 className="truncate text-sm font-semibold text-ink">
+            {isReturn ? "ID-RET" : "ID-INV"}{String(sale?.receiptNumber).padStart(5, "0") || "No items"}
+            <span className="text-muted font-light  text-xs"> • {getSalePaymentMethod(sale)}</span>
+          </h3>
 
-          <p className="mt-1 truncate text-xs text-muted">
-            {getSaleItemCount(sale)} item(s)
-            <span className="mx-1.5 text-faint">·</span>
-            {getSalePaymentMethod(sale)}
+
+          <p className="mt-1 truncate text-sm text-muted">
+            {getSaleTitle(sale) || "No items"}
           </p>
         </div>
       </div>
@@ -317,6 +317,7 @@ export default function Sales() {
   const [selectedDate, setSelectedDate] = useState("");
   const [convertedAmounts, setConvertedAmounts] = useState({});
   const [conversionLoading, setConversionLoading] = useState(false);
+  const dateInputRef = useRef(null);
 
   const baseCurrency = getCurrencyCode(
     dashboard.business?.businessProfile?.base_currency
@@ -414,6 +415,8 @@ export default function Sales() {
       .filter(({ sale }) => {
         if (!query) return true;
 
+        const isReturn = isReturnSale(sale);
+
         const items = Array.isArray(sale?.items) ? sale.items : [];
 
         const itemNames = items
@@ -428,13 +431,21 @@ export default function Sales() {
           .toLowerCase();
 
         const transactionId = String(getSaleId(sale)).toLowerCase();
+        const receiptNumber = String(sale?.receiptNumber).toLowerCase();
+        const receiptId = isReturn
+          ? `ID-RET${String(sale?.receiptNumber).padStart(5, "0")}`
+          : `ID-INV${String(sale?.receiptNumber).padStart(5, "0")}`;
         const paymentMethod = String(
           getSalePaymentMethod(sale)
         ).toLowerCase();
 
+
+
         return (
           itemNames.includes(query) ||
           transactionId.includes(query) ||
+          receiptNumber.includes(query) ||
+          receiptId.toLowerCase().includes(query.toLowerCase()) ||
           paymentMethod.includes(query)
         );
       })
@@ -550,8 +561,9 @@ export default function Sales() {
                 </p>
               </div>
 
-              <div className="flex flex-col gap-3 rounded-xl focus-within:ring-2 focus-within:ring-accent/20 focus-within:border-accent  bg-canvas  sm:flex-row sm:items-center p-2">
-                <div className="relative min-w-0 flex-1">
+              <div className="rounded-2xl border border-line bg-canvas p-2.5 sm:p-2">
+                {/* Search */}
+                <div className="relative">
                   <Search
                     size={17}
                     className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted"
@@ -561,36 +573,67 @@ export default function Sales() {
                     type="search"
                     value={searchText}
                     onChange={(event) => setSearchText(event.target.value)}
-                    placeholder="Search by product, transaction ID or payment method"
-                    className="h-11 w-full rounded-xl   pl-10 pr-4 text-sm text-ink outline-none transition-colors placeholder:text-muted focus:border-accent"
+                    placeholder="Search transactions..."
+                    aria-label="Search transactions"
+                    className="h-11 w-full rounded-xl border border-transparent bg-transparent pl-10 pr-4 text-sm text-ink outline-none transition-colors placeholder:text-muted focus:border-accent/50 focus:bg-canvas"
                   />
                 </div>
 
-                <div className="relative sm:w-52 sm:shrink-0">
-                  <CalendarDays
-                    size={16}
-                    className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted"
-                  />
+                {/* Filters */}
+                <div className="mt-2 flex items-center gap-2 sm:mt-0 sm:justify-end">
+                  {/* Date filter */}
+                  <div className="relative min-w-0 flex-1 sm:w-52 sm:flex-none">
+                    <CalendarDays
+                      size={16}
+                      className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted"
+                    />
 
-                  <input
-                    type="date"
-                    value={selectedDate}
-                    onChange={(event) => setSelectedDate(event.target.value)}
-                    aria-label="Filter transactions by date"
-                    className="h-11 w-full rounded-xl border border-line bg-canvas pl-10 pr-3 text-sm text-ink outline-none focus:border-accent"
-                  />
+                    <button
+                      type="button"
+                      onClick={() => dateInputRef.current?.showPicker?.()}
+                      className="flex h-10 w-full items-center rounded-xl border border-line bg-canvas pl-10 pr-3 text-left text-sm font-medium text-ink transition-colors hover:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/20"
+                      aria-label={`Filter by date: ${selectedDate
+                        ? new Date(`${selectedDate}T00:00:00`).toLocaleDateString("en-GB")
+                        : "Select date"
+                        }`}
+                    >
+                      <span className="truncate">
+                        {selectedDate
+                          ? new Date(`${selectedDate}T00:00:00`).toLocaleDateString(
+                            "en-GB",
+                            {
+                              day: "2-digit",
+                              month: "short",
+                              year: "numeric",
+                            }
+                          )
+                          : "Select date"}
+                      </span>
+                    </button>
+
+                    <input
+                      ref={dateInputRef}
+                      type="date"
+                      value={selectedDate}
+                      onChange={(event) => setSelectedDate(event.target.value)}
+                      tabIndex={-1}
+                      aria-hidden="true"
+                      className="pointer-events-none absolute h-0 w-0 overflow-hidden opacity-0"
+                    />
+                  </div>
+
+                  {/* Clear filters */}
+                  {hasFilters && (
+                    <button
+                      type="button"
+                      onClick={clearFilters}
+                      className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-line px-3 text-sm font-medium text-muted transition-colors hover:border-red-200 hover:bg-red-50 hover:text-red-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/20"
+                    >
+                      <X size={15} />
+                      <span>Clear</span>
+                    </button>
+                  )}
                 </div>
-
-                {hasFilters && (
-                  <button
-                    type="button"
-                    onClick={clearFilters}
-                    className="inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-xl px-3 text-sm font-medium text-muted transition-colors hover:bg-canvas hover:text-ink"
-                  >
-                    <X size={15} />
-                    Clear
-                  </button>
-                )}
               </div>
 
               <div className="mt-4 flex items-center justify-between gap-3">

@@ -53,6 +53,22 @@ function getItemQuantity(item) {
   return Number(item?.quantity ?? 1) || 1;
 }
 
+function getItemProfit(item) {
+  const value =
+    item?.profit ??
+    item?.totalProfit ??
+    item?.total_profit ??
+    item?.profitAmount ??
+    item?.profit_amount ??
+    item?.estimatedProfit ??
+    item?.estimated_profit ??
+    0;
+
+  const profit = Number(value);
+
+  return Number.isFinite(profit) ? profit : 0;
+}
+
 function formatDate(value) {
   const date = getDate(value);
 
@@ -80,11 +96,11 @@ function getBusinessName(dashboard) {
   );
 }
 
-function DetailRow({ label, value }) {
+function DetailRow({ label, value, textClassName }) {
   return (
     <div className="flex items-center justify-between gap-4 py-3">
       <span className="text-sm text-muted">{label}</span>
-      <span className="text-right text-sm font-medium text-ink">
+      <span className={`text-right text-sm font-semibold ${textClassName || "text-ink"}`}>
         {value}
       </span>
     </div>
@@ -95,14 +111,14 @@ export default function TransactionDetails({ documentType = "sale" }) {
   const isReturn = documentType === "return";
   const { saleId, returnId } = useParams();
   const transactionId = isReturn ? returnId : saleId;
-
+  const [convertedProfit, setConvertedProfit] = useState(0);
   const navigate = useNavigate();
   const { user } = useAuthContext();
 
   const userId =
+    user?.userId ||
     user?._id ||
     user?.id ||
-    user?.userId ||
     user?.user_id ||
     null;
 
@@ -116,7 +132,7 @@ export default function TransactionDetails({ documentType = "sale" }) {
   const [conversionLoading, setConversionLoading] = useState(false);
 
   const baseCurrency = getCurrencyCode(
-    dashboard.business?.businessProfile?.base_currency
+    dashboard?.business?.businessProfile?.base_currency
   );
 
   const currency = getCurrencyCode(
@@ -159,8 +175,8 @@ export default function TransactionDetails({ documentType = "sale" }) {
         if (active) {
           setError(
             requestError?.response?.data?.message ||
-              requestError?.message ||
-              "Unable to load this transaction."
+            requestError?.message ||
+            "Unable to load this transaction."
           );
         }
       } finally {
@@ -176,6 +192,47 @@ export default function TransactionDetails({ documentType = "sale" }) {
       active = false;
     };
   }, [transactionId, isReturn]);
+  useEffect(() => {
+    let active = true;
+
+    async function convertProfit() {
+      const profit = Number(transaction?.profit);
+
+      if (!Number.isFinite(profit)) {
+        setConvertedProfit(0);
+        return;
+      }
+
+      if (currency === baseCurrency) {
+        setConvertedProfit(profit);
+        return;
+      }
+
+      try {
+        const converted = await convertCurrency(
+          profit,
+          baseCurrency,
+          currency
+        );
+
+        if (active) {
+          setConvertedProfit(Number(converted) || 0);
+        }
+      } catch (error) {
+        console.error("Profit currency conversion failed:", error);
+
+        if (active) {
+          setConvertedProfit(profit);
+        }
+      }
+    }
+
+    convertProfit();
+
+    return () => {
+      active = false;
+    };
+  }, [transaction?.profit, baseCurrency, currency]);
 
   const items = useMemo(() => {
     if (!transaction) return [];
@@ -191,6 +248,7 @@ export default function TransactionDetails({ documentType = "sale" }) {
           quantity: getItemQuantity(transaction),
           price: getItemPrice(transaction),
           discount: getItemDiscount(transaction),
+          profit: 0,
           productId:
             transaction.productId ||
             transaction.product_id ||
@@ -208,6 +266,7 @@ export default function TransactionDetails({ documentType = "sale" }) {
       quantity: getItemQuantity(item),
       price: getItemPrice(item),
       discount: getItemDiscount(item),
+      profit: getItemProfit(item),
       productId:
         item?.productId ||
         item?.product_id ||
@@ -243,6 +302,14 @@ export default function TransactionDetails({ documentType = "sale" }) {
     0
   );
 
+  // Total profit in the business base currency.
+  const baseProfit = isReturn
+    ? 0
+    : receiptItems.reduce(
+      (sum, item) => sum + item.profit,
+      0
+    );
+
   // Convert transaction amounts to the app-wide display currency.
   useEffect(() => {
     let active = true;
@@ -250,6 +317,7 @@ export default function TransactionDetails({ documentType = "sale" }) {
     async function convertTransactionAmounts() {
       if (!receiptItems.length) {
         setConvertedItems([]);
+        setConversionLoading(false);
         return;
       }
 
@@ -264,17 +332,24 @@ export default function TransactionDetails({ documentType = "sale" }) {
       try {
         const converted = await Promise.all(
           receiptItems.map(async (item) => {
-            const [price, discount, lineTotal] = await Promise.all([
+            const [
+              price,
+              discount,
+              lineTotal,
+              profit,
+            ] = await Promise.all([
               convertCurrency(item.price, baseCurrency, currency),
               convertCurrency(item.discount, baseCurrency, currency),
               convertCurrency(item.lineTotal, baseCurrency, currency),
+              convertCurrency(item.profit, baseCurrency, currency),
             ]);
 
             return {
               ...item,
-              price,
-              discount,
-              lineTotal,
+              price: Number(price) || 0,
+              discount: Number(discount) || 0,
+              lineTotal: Number(lineTotal) || 0,
+              profit: Number(profit) || 0,
             };
           })
         );
@@ -320,13 +395,20 @@ export default function TransactionDetails({ documentType = "sale" }) {
     0
   );
 
+  const displayedProfit = isReturn
+    ? 0
+    : convertedItems.reduce(
+      (sum, item) => sum + item.profit,
+      0
+    );
+
   const transactionDate = isReturn
     ? transaction?.returnDate ||
-      transaction?.return_date ||
-      transaction?.createdAt
+    transaction?.return_date ||
+    transaction?.createdAt
     : transaction?.saleDate ||
-      transaction?.sale_date ||
-      transaction?.date;
+    transaction?.sale_date ||
+    transaction?.date;
 
   const paymentType =
     transaction?.paymentType ||
@@ -340,7 +422,9 @@ export default function TransactionDetails({ documentType = "sale" }) {
       state: {
         receiptData: {
           documentType: isReturn ? "return" : "sale",
-          transactionId: String(transactionId),
+          transactionId: `${isReturn ? "ID-RET" : "ID-INV"}${String(
+            transaction?.receiptNumber ?? ""
+          ).padStart(5, "0") || "No items"}`,
           items: receiptItems,
           subtotal,
           discountTotal,
@@ -394,11 +478,11 @@ export default function TransactionDetails({ documentType = "sale" }) {
   }
 
   return (
-    <main className=" min-h-dvh bg-surface  min-w-0">
+    <main className="min-h-dvh min-w-0 bg-canvas">
       <DashboardHeader showBackButton title="Transaction Details" />
-      <div className=" px-4 py-8 sm:px-6 lg:px-8">
+
+      <div className="px-4 py-8 sm:px-6 lg:px-8">
         <div className="mb-7 flex flex-wrap items-center justify-end gap-3">
-        
           <button
             type="button"
             onClick={handleOpenReceipt}
@@ -408,28 +492,41 @@ export default function TransactionDetails({ documentType = "sale" }) {
             View receipt
           </button>
         </div>
+
         <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
           <div>
             <p className="text-sm text-muted">
               {isReturn ? "Return details" : "Sale details"}
             </p>
+
             <h1 className="mt-1 text-2xl font-semibold tracking-tight text-ink">
               {isReturn ? "Returned transaction" : "Completed sale"}
             </h1>
+
             <p className="mt-2 break-all text-xs text-muted">
-              Transaction ID: {transactionId}
+              {isReturn ? "ID-RET" : "ID-INV"}
+              {String(transaction?.receiptNumber ?? "").padStart(5, "0") || "No items"}
+
+              {isReturn && (
+                <>
+                  <br />
+                  This transaction represents a return on Item ID-INV
+                  {String(transaction?.receiptNumber ?? "").padStart(5, "0")}
+                </>
+              )}
             </p>
           </div>
+
           <span
-            className={`rounded-full px-3 py-1.5 text-xs font-semibold ${
-              isReturn
+            className={`rounded-full px-3 py-1.5 text-xs font-semibold ${isReturn
                 ? "bg-[#FFE0E0] text-[#EF3D3D]"
                 : "bg-[#C7FFE7] text-[#00A861]"
-            }`}
+              }`}
           >
             {isReturn ? "Returned" : "Completed"}
           </span>
         </div>
+
         <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_300px]">
           <section className="overflow-hidden rounded-2xl border border-line bg-surface">
             <div className="border-b border-line px-5 py-4">
@@ -438,10 +535,12 @@ export default function TransactionDetails({ documentType = "sale" }) {
                   <h2 className="font-semibold text-ink">
                     Items
                   </h2>
+
                   <p className="mt-1 text-xs text-muted">
                     Amounts displayed in {currency}.
                   </p>
                 </div>
+
                 {currency !== baseCurrency && (
                   <span className="rounded-full bg-accent-soft px-3 py-1 text-xs font-medium text-accent">
                     Converted from {baseCurrency}
@@ -449,6 +548,7 @@ export default function TransactionDetails({ documentType = "sale" }) {
                 )}
               </div>
             </div>
+
             <div className="divide-y divide-line">
               {convertedItems.map((item, index) => (
                 <div
@@ -459,10 +559,12 @@ export default function TransactionDetails({ documentType = "sale" }) {
                     <p className="text-sm font-semibold text-ink">
                       {item.name}
                     </p>
+
                     <p className="mt-1 text-xs text-muted">
                       {item.quantity} ×{" "}
                       {formatCurrency(item.price, currency)}
                     </p>
+
                     {item.discount > 0 && (
                       <p className="mt-1 text-xs text-muted">
                         Discount:{" "}
@@ -470,53 +572,64 @@ export default function TransactionDetails({ documentType = "sale" }) {
                       </p>
                     )}
                   </div>
+
                   <p className="text-sm font-semibold tabular-nums text-ink">
                     {formatCurrency(item.lineTotal, currency)}
                   </p>
                 </div>
               ))}
+
               {conversionLoading && (
                 <div className="px-5 py-3 text-xs text-muted">
                   Updating currency conversion...
                 </div>
               )}
             </div>
+
             <div className="space-y-1 border-t border-line px-5 py-4">
               <DetailRow
                 label="Subtotal"
                 value={formatCurrency(displayedSubtotal, currency)}
               />
+
               <DetailRow
                 label="Discount"
                 value={formatCurrency(displayedDiscountTotal, currency)}
               />
+
               <div className="flex items-center justify-between gap-4 border-t border-line pt-4">
                 <span className="font-semibold text-ink">
                   {isReturn ? "Total refunded" : "Total"}
                 </span>
+
                 <span className="text-lg font-bold tabular-nums text-ink">
                   {formatCurrency(displayedTotal, currency)}
                 </span>
               </div>
             </div>
           </section>
+
           <aside className="h-fit rounded-2xl border border-line bg-surface p-5">
             <h2 className="font-semibold text-ink">
               Transaction information
             </h2>
+
             <div className="mt-3 divide-y divide-line">
               <DetailRow
                 label="Date"
                 value={formatDate(transactionDate)}
               />
+
               <DetailRow
                 label={isReturn ? "Refund method" : "Payment method"}
                 value={paymentType}
               />
+
               <DetailRow
                 label="Items"
                 value={String(items.length)}
               />
+
               <DetailRow
                 label="Quantity"
                 value={String(
@@ -526,20 +639,34 @@ export default function TransactionDetails({ documentType = "sale" }) {
                   )
                 )}
               />
+
               <DetailRow
                 label="Base currency"
                 value={baseCurrency}
               />
+
               <DetailRow
                 label="Display currency"
                 value={currency}
               />
+
+              {!isReturn && (
+                <DetailRow
+                  label="Profit / Loss"
+                  value={formatCurrency(convertedProfit, currency)}
+                  textClassName={convertedProfit < 0 ? "text-[#EF3D3D] font-bold" : "text-[#00A861] font-bold"}
+                />
+              )}
+
+
             </div>
+
             {(transaction?.paymentNote || transaction?.payment_note) && (
               <div className="mt-4 border-t border-line pt-4">
                 <p className="text-xs font-semibold uppercase tracking-wide text-muted">
                   Payment note
                 </p>
+
                 <p className="mt-2 text-sm text-ink">
                   {transaction.paymentNote || transaction.payment_note}
                 </p>

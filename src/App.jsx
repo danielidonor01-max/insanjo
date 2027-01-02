@@ -14,6 +14,7 @@ import ReturnSales from "./pages/vendor/ReturnSales";
 import Notifications from "./pages/vendor/Notifications";
 import NotificationSettings from "./pages/vendor/NotificationSettings";
 
+
 import Sales from "./pages/vendor/Sales";
 import NewSale from "./pages/vendor/NewSale";
 import CustomerReactivateAccount from "./pages/customer/CustomerReactivateAccount";
@@ -45,6 +46,7 @@ import VendorHome from "./pages/vendor/VendorHome";
 import VendorInventory from "./pages/vendor/VendorInventory";
 import AddNewItem from "./pages/vendor/AddNewItem";
 import ShareInventory from "./pages/vendor/ShareInventory";
+import Activity from "./pages/vendor/Activity";
 
 import ProtectedRoute from "./components/ProtectedRoute";
 import VendorLayout from "./components/vendor/VendorLayout";
@@ -179,6 +181,7 @@ const App = () => {
           }
 
         >
+          <Route path="activity" element={<Activity />} />
           <Route path="returns" element={<ReturnSales />} />
           <Route path="dashboard" element={<VendorHome />} />
 

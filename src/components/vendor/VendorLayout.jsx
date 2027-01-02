@@ -21,7 +21,7 @@ import {
     Headset,
     FileText,
     Trash2,
-    Menu,
+    ActivityIcon,
     X,
     MoreHorizontal,
     LogOut,
@@ -207,6 +207,11 @@ function VendorLayout() {
             label: "Business profile",
             path: "/vendor/business-profile",
             icon: Store,
+        },
+        {
+            label: "Activity",
+            path: "/vendor/Activity",
+            icon: ActivityIcon,
         },
         {
             label: "Support",
@@ -747,6 +752,11 @@ function VendorLayout() {
                                     label: "Track support requests",
                                     path: "/vendor/support/track",
                                     icon: FileText,
+                                })}
+                                 {renderMobileLink({
+                                    label: "Recent Activity",
+                                    path: "/vendor/Activity",
+                                    icon: ActivityIcon,
                                 })}
                             </div>
                         </section>

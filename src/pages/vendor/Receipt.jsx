@@ -333,7 +333,7 @@ export default function Receipt() {
   }
 
   return (
-    <div className="min-h-dvh bg-surface min-w-0">
+    <div className="min-h-dvh bg-canvas min-w-0">
       <DashboardHeader showBackButton title="Receipt" />
       <main className=" px-4 py-7 sm:px-6 lg:px-8">
         <div className="mb-6 flex flex-wrap items-center  gap-3 print:hidden">
@@ -368,40 +368,31 @@ export default function Receipt() {
             <p className="text-xs text-muted">Converting receipt...</p>
           )}
         </div>
+
+
         <section
           ref={receiptRef}
-          className="mx-auto box-border max-w-xl rounded-2xl border border-line bg-surface p-6 text-ink sm:p-9"
+          className="mx-auto box-border max-w-md font-mono rounded-2xl border border-line bg-surface p-6 text-ink sm:p-9"
         >
-          <div className="flex items-center justify-between gap-4">
-            <Logo height={32} className="w-auto" />
-            <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted">
-              Powered by Insanjo
-            </span>
+          <div className="flex items-center font-bold gap-2">
+            {receiptData.transactionId} {receiptData.paymentType && (
+              <span className="text-xs text-muted font-light">•   {receiptData.paymentType}</span>
+            )}
           </div>
-          <div className="mt-8 flex flex-wrap items-start justify-between gap-4 border-b border-dashed border-line pb-5">
-            <div>
-              <p className="text-sm font-semibold ">
-                {businessName}
-              </p>
-              <h1 className="mt-1 text-lg font-bold ">
-                {isReturn ? "Returns Receipt" : "Sales Receipt"}
-              </h1>
-            </div>
-            <div className="text-right">
-              <p className="text-xs text-muted">
-                {formatDate(receiptData.saleDate)}
-              </p>
-              {receiptData.transactionId && (
-                <p className="mt-1 break-all text-[10px]">
-                  ID: {receiptData.transactionId}
-                </p>
-              )}
-            </div>
+
+          <div className="mt-8 flex flex-col  items-center justify-center gap-2 border-b border-dashed border-line pb-5">
+
+            <p className="text-xl font-semibold ">
+              {businessName}
+            </p>
+            <p className="text-sm text-muted">
+            {isReturn ? "Return Receipt" : "Sale Receipt"} •  {formatDate(receiptData.saleDate)}
+            </p>
+
+
           </div>
           <div className="mt-6">
-            <h2 className="mb-2 text-[11px] font-bold  text-muted">
-              Items
-            </h2>
+           
             {convertedItems.map((item, index) => (
               <div
                 key={`${item.productId || item.name}-${index}`}
@@ -456,12 +447,12 @@ export default function Receipt() {
             </p>
           )}
           <div className="mt-8 border-t border-dashed border-line pt-5 text-center">
-            <p className="text-xs text-muted">
-              Thank you for your business.
+            <p className="mt-2 text-xs text-slate-400">
+              Powered by
             </p>
-            <p className="mt-2 text-[10px] text-slate-400">
-              Powered by Insanjo
-            </p>
+            <Logo height={32} className="w-auto" />
+
+
           </div>
         </section>
         <div className="mx-auto mt-6 flex max-w-xl flex-col gap-3 sm:flex-row print:hidden">

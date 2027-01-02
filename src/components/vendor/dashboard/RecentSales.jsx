@@ -20,6 +20,7 @@ import {
 
 import { formatCurrency } from "../../../utils/vendor/currency";
 import { convertCurrency } from "../../../utils/vendor/currencyConversion";
+import { Title } from "@radix-ui/react-dialog";
 
 function formatSaleDate(date) {
   if (!date) return "Date unavailable";
@@ -71,6 +72,11 @@ function RecentSaleItem({ sale, currency, baseCurrency }) {
   const amount = Math.abs(Number(getSaleAmount(sale)) || 0);
   const paymentMethod = getSalePaymentMethod(sale);
   const title = getSaleTitle(sale);
+  const transactionId = getSaleId(sale);
+
+  const detailPath = isReturn
+    ? `/vendor/returns/${encodeURIComponent(String(transactionId))}`
+    : `/vendor/sales/${encodeURIComponent(String(transactionId))}`;
 
   const originalCurrency = String(
     baseCurrency || "NGN"
@@ -132,24 +138,24 @@ function RecentSaleItem({ sale, currency, baseCurrency }) {
   }, [amount, originalCurrency, displayCurrency]);
 
   return (
-    <article className=" border-b border-line bg-surface px-4 py-4 transition-colors hover:bg-canvas sm:px-5">
-      <div className="flex items-start justify-between gap-3">
+    <Link to={detailPath} className=" border-b border-line bg-surface px-4 py-4 transition-colors hover:bg-canvas sm:px-5">
+      <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <h3 className="truncate text-sm font-semibold text-ink">
-            {title || "No items"}
+            {isReturn ? "ID-RET" : "ID-INV"}{String(sale?.receiptNumber).padStart(5, "0") || "No items"}  <span className="text-muted font-light  text-xs">• {paymentMethod || (isReturn ? "Return" : "Unknown")}</span>
           </h3>
 
-          <p className="mt-1.5 text-xs text-muted">
-            {itemCount} item(s)
-            <span className="mx-1.5 text-faint">·</span>
-            {paymentMethod || (isReturn ? "Return" : "Unknown")}
+          <p className=" text-sm text-muted">
+            {title ?? "No Title"}
+
+
           </p>
         </div>
 
         <span
           className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1.5 text-[11px] font-semibold ${isReturn
-              ? "bg-[#FFE0E0] text-[#EF3D3D]"
-              : "bg-[#C7FFE7] text-[#00A861]"
+            ? "bg-[#FFE0E0] text-[#EF3D3D]"
+            : "bg-[#C7FFE7] text-[#00A861]"
             }`}
         >
           {isReturn ? (
@@ -162,7 +168,7 @@ function RecentSaleItem({ sale, currency, baseCurrency }) {
         </span>
       </div>
 
-      <div className="mt-4 flex items-end justify-between gap-3">
+      <div className="mt-2 flex items-end justify-between gap-3">
         <p className="text-xs text-muted">
           {formatSaleDate(date)}
         </p>
@@ -177,7 +183,7 @@ function RecentSaleItem({ sale, currency, baseCurrency }) {
             : formatCurrency(convertedAmount, displayCurrency)}
         </p>
       </div>
-    </article>
+    </Link>
   );
 }
 

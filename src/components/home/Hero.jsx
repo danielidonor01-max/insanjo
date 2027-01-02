@@ -101,7 +101,7 @@ export default function Hero() {
               </a>
 
               <a
-                href="/get-started"
+                href="/login"
                 className="inline-flex w-full items-center justify-center gap-2 rounded-full border bg-line bg-surface px-7 py-3.5 text-sm font-semibold text-ink transition-colors hover:border-ink sm:w-auto"
               >
                 Register Your Business
